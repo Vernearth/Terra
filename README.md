@@ -9,13 +9,13 @@ This is an unofficial, modified version, started from Terra 6.6.1. It is not mad
 
 ## Showcase
 
-![A valley with a stream, made by the example pack](docs/images/valleys-valley.jpg)
+![A stone arch over a stream, with flowering bushes](docs/images/screenshots/stone-arch.jpg)
 
 | | |
 |---|---|
-| ![Karst](docs/images/landscape-karst.jpg) | ![Mesa](docs/images/landscape-mesa.jpg) |
+| ![A turquoise lake with steps of water](docs/images/screenshots/terraced-lake.jpg) | ![A pine forest below a cliff](docs/images/screenshots/pine-forest.jpg) |
 
-More in the [showcase](docs/showcase.md). They come from two small packs in [examples](examples), drawn by the preview tool.
+Screenshots from the game. More in the [showcase](docs/showcase.md), with the landscapes of the two packs in [examples](examples).
 
 ## What this fork adds
 

@@ -1,25 +1,28 @@
 # Showcase
 
-<!--
-SCREENSHOTS FROM THE GAME
-1. Put the pictures in docs/images/screenshots/ (jpg, about 1920 wide).
-2. Copy the block below out of this comment, to the line after it, and change the names.
+## In the game
 
-## Screenshots
+Screenshots of worlds made with this fork.
 
-![What it shows](images/screenshots/my-picture.jpg)
-*Name of the place, name of the pack. One line about what the fork does there.*
+![A stone arch over a stream, with flowering bushes](images/screenshots/stone-arch.jpg)
+*A stone arch over a stream.*
+
+![A turquoise lake with steps of water and a house on the shore](images/screenshots/terraced-lake.jpg)
+*A lake that goes down in steps, with a house on the shore.*
 
 | | |
 |---|---|
-| ![What it shows](images/screenshots/first.jpg) | ![What it shows](images/screenshots/second.jpg) |
-| First place | Second place |
--->
+| ![Rocky mountains around a green valley](images/screenshots/mountain-valley.jpg) | ![A pine forest with a stream below a cliff](images/screenshots/pine-forest.jpg) |
+| A green valley between rocky mountains | A pine forest below a cliff |
 
-The pictures of this page come from the [preview tool](biome-preview.md): the real blocks of the generator, drawn without a server. In the game
+<!-- New screenshots: put the file in docs/images/screenshots/ and copy one of the lines above. -->
+
+## From the preview tool
+
+The pictures from here on come from the [preview tool](biome-preview.md): the real blocks of the generator, drawn without a server. In the game
 the light and the sky are different. The two packs are in [examples](../examples), so you can walk in these places yourself.
 
-## One landscape, one file
+### One landscape, one file
 
 The [valleys pack](../examples/valleys). Its land, rivers, biomes, ground and plants come from [one world file](../examples/valleys/math/world.math), and
 its trees are grown by rule, without schematics.
@@ -35,7 +38,7 @@ its trees are grown by rule, without schematics.
 ![A map of 3000 blocks](images/valleys-map.jpg)
 *3000 blocks from above: worn mountains, and rivers that run to the sea.*
 
-## Ready landscapes
+### Ready landscapes
 
 The [landscapes pack](../examples/landscapes): each one is a single line, with `include "recipes"`.
 
