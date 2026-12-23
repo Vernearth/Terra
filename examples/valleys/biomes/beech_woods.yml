@@ -1,0 +1,19 @@
+id: BEECH_WOODS
+type: BIOME
+extends: BASE
+vanilla: minecraft:forest
+color: 0x4F8F3A
+climate: { precipitation: true, temperature: 0.6, downfall: 0.8 }
+colors: { grass: 0x74A83C, foliage: 0x7FB53A }
+palette:
+  - FOREST_FLOOR: 383
+  - "BLOCK:minecraft:deepslate": 0
+  - "BLOCK:minecraft:bedrock": -64
+events:
+  - type: ambient_burst          # crickets around the player at night
+    probability: 0.4
+    player-cooldown: 7
+    conditions: { time: night, sky-visible: true, weather: clear }
+    distance: { min: 5, max: 14 }
+    height: { min: 0, max: 1 }
+    sounds: [ { id: minecraft:block.firefly_bush.idle, volume: 0.5, pitch: 0.9 } ]

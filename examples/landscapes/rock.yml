@@ -1,0 +1,9 @@
+id: ROCK
+type: PALETTE
+layers:
+  - materials: [ minecraft:tuff: 2, minecraft:andesite: 3, minecraft:stone: 4, minecraft:diorite: 1 ]
+    layers: 1
+    sampler:
+      dimensions: 3
+      type: EXPRESSION
+      expression: clamp(fract(floor((y + noise(x / 60, z / 60) * 6) / 6) * 0.37) * 2 - 1 + (random(x, y, z) - 0.5) * 0.3, -1, 1)

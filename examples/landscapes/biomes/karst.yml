@@ -1,0 +1,15 @@
+id: KARST
+type: BIOME
+vanilla: minecraft:jungle
+color: 0x4F9F3A
+terrain:
+  sampler:
+    dimensions: 3
+    type: EXPRESSION
+    expression: |
+      include "recipes"
+      karst(xyz, 66, 70, 60)
+ocean: { palette: "BLOCK:minecraft:water", level: 62 }
+palette:
+  - TURF: 319
+  - "BLOCK:minecraft:bedrock": -64

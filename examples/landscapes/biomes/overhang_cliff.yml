@@ -1,0 +1,15 @@
+id: OVERHANG_CLIFF
+type: BIOME
+vanilla: minecraft:windswept_hills
+color: 0x808A80
+terrain:
+  sampler:
+    dimensions: 3
+    type: EXPRESSION
+    expression: |
+      include "recipes"
+      overhangCliff(xyz, 66, 60, 18)
+ocean: { palette: "BLOCK:minecraft:water", level: 62 }
+palette:
+  - TURF: 319
+  - "BLOCK:minecraft:bedrock": -64

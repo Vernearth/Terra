@@ -1,0 +1,16 @@
+id: MESA
+type: BIOME
+tags: [ RED ]
+vanilla: minecraft:badlands
+color: 0xC8682F
+terrain:
+  sampler:
+    dimensions: 3
+    type: EXPRESSION
+    expression: |
+      include "recipes"
+      mesa(xyz, 70, 60, 220)
+ocean: { palette: "BLOCK:minecraft:water", level: 62 }
+palette:
+  - RED_ROCK: 319
+  - "BLOCK:minecraft:bedrock": -64

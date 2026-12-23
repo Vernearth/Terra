@@ -1,0 +1,9 @@
+id: RED_ROCK
+type: PALETTE
+layers:
+  - materials: [ minecraft:red_sandstone: 3, minecraft:orange_terracotta: 2, minecraft:terracotta: 3, minecraft:yellow_terracotta: 1, minecraft:red_terracotta: 2 ]
+    layers: 1
+    sampler:
+      dimensions: 3
+      type: EXPRESSION
+      expression: clamp(fract(floor((y + noise(x / 60, z / 60) * 4) / 4) * 0.37) * 2 - 1, -1, 1)

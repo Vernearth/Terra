@@ -1,0 +1,64 @@
+# A small complete pack: one landscape with a sea, valleys with rivers, woods and snowy crests.
+# Copy the folder to plugins/Terra/packs. The generator of the world is Terra:VALLEYS.
+id: VALLEYS
+version: 1.0.0
+author: Vernearth
+generator: NOISE_3D
+
+addons:
+  biome-provider-pipeline-v2: "1.+"
+  chunk-generator-noise-3d: "1.+"
+  config-biome: "1.+"
+  config-noise-function: "1.+"
+  config-palette: "1.+"
+  config-distributors: "1.+"
+  config-locators: "1.+"
+  config-feature: "1.+"
+  language-yaml: "1.+"
+  palette-block-shortcut: "1.+"
+  structure-block-shortcut: "1.+"
+
+vanilla:
+  structures: false
+  decorations: false
+  mobs: true
+  caves: false
+
+# A world of its own, higher than the one of the game, with a sunset of its own.
+dimension:
+  base: overworld
+  min-y: -64
+  height: 448
+  sea-level: 63
+  timelines:
+    - "#minecraft:in_overworld"
+    - name: dusk
+      tracks:
+        sky-color:
+          modifier: multiply
+          keyframes: { 6000: 0xFFFFFF, 12500: 0xFFB890, 18000: 0x8090D0 }
+
+# Maps, rivers, biomes, ground and plants are in one file.
+world: math/world.math
+biomes:
+  type: PIPELINE
+  resolution: 4
+  blend: { amplitude: 4, sampler: { type: OPEN_SIMPLEX_2, frequency: 0.05 } }
+  pipeline: { source: { type: WORLD }, stages: [] }
+
+natural:
+  interpolation: { smooth: true }
+  palette-blend: 4                                                  # the ground of two biomes mixes at the border
+  water-layers: true                                                # rivers go down an eighth of a block at a time
+  waters: { dimensions: 2, type: EXPRESSION, expression: water }    # the map water of the world file
+
+stages:
+  - { id: landmarks, type: SITE, site: elder, structures: { ELDER_BEECH: 1 } }
+  - { id: trees, type: FEATURE }
+  - { id: flora, type: FEATURE }
+
+# Saplings grow into the trees of the pack
+saplings:
+  enabled: true
+  trees: { oak: [ BEECH ], spruce: [ PINE ] }
+  without-room: WAIT

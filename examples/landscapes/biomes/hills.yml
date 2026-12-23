@@ -1,0 +1,15 @@
+id: HILLS
+type: BIOME
+vanilla: minecraft:plains
+color: 0x86B84A
+terrain:
+  sampler:
+    dimensions: 3
+    type: EXPRESSION
+    expression: |
+      include "recipes"
+      hills(xyz, 70, 20, 200)
+ocean: { palette: "BLOCK:minecraft:water", level: 62 }
+palette:
+  - TURF: 319
+  - "BLOCK:minecraft:bedrock": -64

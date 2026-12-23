@@ -1,0 +1,7 @@
+id: PINE_SLOPES
+type: BIOME
+extends: BASE
+vanilla: minecraft:taiga
+color: 0x3F7050
+climate: { precipitation: true, temperature: 0.3, downfall: 0.6 }
+colors: { grass: 0x7FA85A, foliage: 0x4F7F4A }

@@ -1,0 +1,20 @@
+# The ten landscapes of  include "recipes", one biome each, in squares of 384 blocks.
+id: LANDSCAPES
+version: 1.0.0
+author: Vernearth
+generator: NOISE_3D
+addons:
+  biome-provider-pipeline-v2: "1.+"
+  chunk-generator-noise-3d: "1.+"
+  config-biome: "1.+"
+  config-noise-function: "1.+"
+  config-palette: "1.+"
+  language-yaml: "1.+"
+  palette-block-shortcut: "1.+"
+vanilla: { structures: false, decorations: false, mobs: true, caves: false }
+world: world.math
+biomes:
+  type: PIPELINE
+  resolution: 4
+  pipeline: { source: { type: WORLD }, stages: [] }
+stages: []

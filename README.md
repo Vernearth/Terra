@@ -7,6 +7,16 @@ This is an unofficial, modified version, started from Terra 6.6.1. It is not mad
 - **Runs on:** Paper 26.3, Java 25. Only the Bukkit platform is kept; for Fabric and others, use the original.
 - **Original:** Terra has moved on to 7.0.0, and this fork does not include everything that is new there.
 
+## Showcase
+
+![A valley with a stream, made by the example pack](docs/images/valleys-valley.jpg)
+
+| | |
+|---|---|
+| ![Karst](docs/images/landscape-karst.jpg) | ![Mesa](docs/images/landscape-mesa.jpg) |
+
+More in the [showcase](docs/showcase.md). They come from two small packs in [examples](examples), drawn by the preview tool.
+
 ## What this fork adds
 
 None of these were found in the original's code as of its commit `05ddc8b` (November 2026).
@@ -42,6 +52,32 @@ None of these were found in the original's code as of its commit `05ddc8b` (Nove
 - **`/terraprofiler`** and **`/terraevents`**.
 - **Biome previews without a server:** pictures and measurements, straight from the generator code.
 
+## A taste of it
+
+A canyon, in one line of a biome:
+
+```yaml
+terrain:
+  sampler:
+    dimensions: 3
+    type: EXPRESSION
+    expression: |
+      include "recipes"
+      canyon(xyz, 110, 70, 30)
+```
+
+Biomes, ground and plants of the whole world, in one file:
+
+```
+map height = 64 + fbm(x / 300, z / 300, 5) * 90
+
+biome { if height < 63 { SHALLOWS } else if height > 130 { SNOW_CRESTS } else { MEADOWS } }
+ground { if slope > 1.1 { stone } else { biome.ground } }
+plants trees { if moisture > 0.4 && chance(0.01) { BEECHES } }
+```
+
+Rivers, trees, villages, biome events, dimensions and two complete packs are in the [examples](docs/examples.md).
+
 ## Building
 
 You need JDK 25. This fork uses our fork of Paralithic, which is not in a public Maven repository, so publish it to your computer first:
@@ -61,6 +97,7 @@ The plugin is `platforms/bukkit/build/libs/Terra.jar`. It needs no other plugin;
 
 ## Documentation
 
+- [Examples](docs/examples.md) of everything that is new, and [pictures](docs/showcase.md)
 - [Expressions](docs/expressions.md) and [the world file](docs/world-math.md)
 - [Biomes](docs/biomes.md), with [an example of the newest options](docs/biome-example.yml)
 - [Structures](docs/better-structures.md)

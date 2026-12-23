@@ -1,0 +1,12 @@
+# Beds of rock that go on through the whole mountain
+id: STONE_LAYERS
+type: PALETTE
+layers:
+  - materials: [ minecraft:tuff: 2, minecraft:andesite: 3, minecraft:stone: 4, minecraft:diorite: 1 ]
+    layers: 1
+    sampler:
+      dimensions: 3
+      type: EXPRESSION
+      expression: |
+        let bed = (y + noise(x / 60, z / 60) * 6) / 7;
+        clamp(fract(floor(bed) * 0.37) * 2 - 1 + (random(x, y, z) - 0.5) * 0.3, -1, 1)

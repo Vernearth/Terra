@@ -1,0 +1,3 @@
+id: PINE
+type: BETTER_STRUCTURE
+tree: { wood: minecraft:spruce_wood, leaves: minecraft:spruce_leaves, height: 14..22, crown: CONE, crown-from: 0.2, width: 3..5, branches: 14..20, trunk: 0.8 }

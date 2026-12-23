@@ -1,0 +1,15 @@
+id: VOLCANO
+type: BIOME
+vanilla: minecraft:stony_peaks
+color: 0x504848
+terrain:
+  sampler:
+    dimensions: 3
+    type: EXPRESSION
+    expression: |
+      include "recipes"
+      volcano(xyz, 68, 120, 130)
+ocean: { palette: "BLOCK:minecraft:water", level: 62 }
+palette:
+  - "BLOCK:minecraft:basalt": 319
+  - "BLOCK:minecraft:bedrock": -64

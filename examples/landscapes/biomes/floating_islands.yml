@@ -1,0 +1,15 @@
+id: FLOATING_ISLANDS
+type: BIOME
+vanilla: minecraft:meadow
+color: 0x90C8F0
+terrain:
+  sampler:
+    dimensions: 3
+    type: EXPRESSION
+    expression: |
+      include "recipes"
+      floatingIslands(xyz, 160, 150, 50)
+ocean: { palette: "BLOCK:minecraft:water", level: 62 }
+palette:
+  - TURF: 319
+  - "BLOCK:minecraft:bedrock": -64

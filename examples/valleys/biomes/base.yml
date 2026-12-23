@@ -1,0 +1,26 @@
+id: BASE
+type: BIOME
+abstract: true
+
+terrain:
+  sampler: { dimensions: 3, type: EXPRESSION, expression: -y }
+  sampler-2d: { dimensions: 2, type: EXPRESSION, expression: height }   # the map of the world file
+
+# Winding tunnels that stay away from the surface
+carving:
+  sampler:
+    dimensions: 3
+    type: EXPRESSION
+    expression: |
+      let deep = smoothstep(minHeight + 4, minHeight + 14, y) * (1 - smoothstep(40, 54, y));
+      if deep <= 0 { -1 } else {
+        0.08 * deep - hypot(noise(x / 74, y / 48, z / 74), noise(x / 74 + 90, y / 48 + 9, z / 74))
+      }
+
+ocean: { palette: "BLOCK:minecraft:water", level: 62 }
+palette:
+  - GRASS: 383
+  - "BLOCK:minecraft:deepslate": 0
+  - "BLOCK:minecraft:bedrock": -64
+
+colors: { water: 0x3F9FB0, water-fog: 0x1C4F5C, grass: 0x8FBF4A, foliage: 0x6FA23A }

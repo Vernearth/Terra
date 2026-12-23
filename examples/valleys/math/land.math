@@ -1,0 +1,13 @@
+// What the land is before the rivers cut it. Any expression or world file can include this file.
+
+// Low under the sea, a shelf at the coast, high inland
+fn shore(c) = spline(c, [-0.6: 24, -0.2: 48, -0.1: 62, -0.03: 68, 0.12: 78, 0.6: 104]);
+
+// Crests that only rise far from the coast
+fn crests(px, pz, c) {
+    let inland = smoothstep(0.04, 0.32, c);
+    if inland <= 0 { 0 } else {
+        let bent = noise(px / 180, pz / 180) * 40;
+        pow(ridged((px + bent) / 330, (pz - bent) / 330, 5), 1.5) * 150 * inland
+    }
+}

@@ -1,0 +1,17 @@
+# One in each place of "sites elder". The server remembers it.
+id: ELDER_BEECH
+type: BETTER_STRUCTURE
+tree:
+  wood: minecraft:pale_oak_wood
+  leaves: [ minecraft:oak_leaves, minecraft:oak_leaves, minecraft:azalea_leaves ]
+  height: 30..36
+  crown: WIDE
+  crown-from: 0.34
+  width: 13..16
+  branches: 16..20
+  trunk: 2.8
+  roots: 5..7
+memory:
+  name: The Elder Beech
+  discover: true                       # a title, the first time a player walks in
+  protect: [ BREAK, PLACE, EXPLODE ]

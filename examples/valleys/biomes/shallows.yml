@@ -1,0 +1,10 @@
+id: SHALLOWS
+type: BIOME
+extends: BASE
+vanilla: minecraft:ocean
+color: 0x3F9FB0
+climate: { precipitation: true, temperature: 0.6, downfall: 0.6 }
+palette:
+  - SEABED: 383
+  - "BLOCK:minecraft:deepslate": 0
+  - "BLOCK:minecraft:bedrock": -64

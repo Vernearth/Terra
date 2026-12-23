@@ -1,0 +1,12 @@
+id: PINES
+type: FEATURE
+# Where it goes is decided by "plants" in math/world.math. The locator only says on which block.
+distributor: { type: SAMPLER, threshold: 0, sampler: { dimensions: 2, type: CONSTANT, value: -1 } }
+locator:
+  type: AND
+  locators:
+    - { type: SURFACE, range: &range { min: 63, max: 383 } }
+    - { type: PATTERN, range: *range, pattern: { type: MATCH_SET, blocks: [ minecraft:grass_block, minecraft:podzol, minecraft:moss_block, minecraft:coarse_dirt ], offset: -1 } }
+structures:
+  distribution: { type: WHITE_NOISE, salt: 12 }
+  structures: { PINE: 1 }

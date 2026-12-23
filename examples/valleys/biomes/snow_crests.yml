@@ -1,0 +1,23 @@
+id: SNOW_CRESTS
+type: BIOME
+extends: BASE
+vanilla: minecraft:snowy_slopes
+color: 0xE8F0F4
+climate: { precipitation: true, temperature: -0.3, downfall: 0.8 }
+palette:
+  - "BLOCK:minecraft:snow_block": 383
+  - "BLOCK:minecraft:deepslate": 0
+  - "BLOCK:minecraft:bedrock": -64
+attributes:
+  star-brightness: 1.0
+events:
+  - type: aurora
+    probability: 0.05
+    global-cooldown: 45
+    player-cooldown: 900
+    duration: { min: 120, max: 240 }
+    colors: [ 0x5CF2D6, 0x4FA8FF, 0x8C7CFF ]
+    height: 75
+    width: 110
+    bands: 2
+    conditions: { time: night, sky-visible: true }

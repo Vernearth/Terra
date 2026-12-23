@@ -1,0 +1,15 @@
+id: ARCHIPELAGO
+type: BIOME
+vanilla: minecraft:beach
+color: 0xE8DCA0
+terrain:
+  sampler:
+    dimensions: 3
+    type: EXPRESSION
+    expression: |
+      include "recipes"
+      archipelago(xyz, 63, 50, 260)
+ocean: { palette: "BLOCK:minecraft:water", level: 62 }
+palette:
+  - TURF: 319
+  - "BLOCK:minecraft:bedrock": -64

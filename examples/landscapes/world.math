@@ -1,0 +1,11 @@
+let n = floor(random(floor(x / 384), floor(z / 384)) * 10);
+biome {
+  if n == 0 { HILLS } else if n == 1 { MESA } else if n == 2 { CANYON } else if n == 3 { FJORD }
+  else if n == 4 { KARST } else if n == 5 { ARCHIPELAGO } else if n == 6 { VOLCANO }
+  else if n == 7 { FLOATING_ISLANDS } else if n == 8 { OVERHANG_CLIFF } else { NATURAL_ARCH }
+}
+ground {
+  if slope < 1.2 { biome.ground }
+  else if hasTag("RED") { RED_ROCK }
+  else { ROCK }
+}

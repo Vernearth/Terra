@@ -1,0 +1,15 @@
+id: FJORD
+type: BIOME
+vanilla: minecraft:taiga
+color: 0x3F7050
+terrain:
+  sampler:
+    dimensions: 3
+    type: EXPRESSION
+    expression: |
+      include "recipes"
+      fjord(xyz, 63, 110, 70)
+ocean: { palette: "BLOCK:minecraft:water", level: 62 }
+palette:
+  - TURF: 319
+  - "BLOCK:minecraft:bedrock": -64

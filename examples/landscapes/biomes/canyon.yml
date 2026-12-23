@@ -1,0 +1,16 @@
+id: CANYON
+type: BIOME
+tags: [ RED ]
+vanilla: minecraft:savanna
+color: 0xB08040
+terrain:
+  sampler:
+    dimensions: 3
+    type: EXPRESSION
+    expression: |
+      include "recipes"
+      canyon(xyz, 110, 70, 30)
+ocean: { palette: "BLOCK:minecraft:water", level: 62 }
+palette:
+  - RED_ROCK: 319
+  - "BLOCK:minecraft:bedrock": -64

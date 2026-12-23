@@ -1,0 +1,60 @@
+include "math/land.math"
+
+// ---- The land. A map is calculated once for each column and read by everything below ----
+map continent every 8 = fbm(x / 1100, z / 1100, 3) + fbm(x / 170, z / 170, 3) * 0.05
+map raised every 4 = shore(continent) + crests(x, z, continent)
+
+// Rain wears the crests: gullies where water gathers, flat ground where it stops
+region worn 512 step 8 {
+  grid h = raised
+  erode(h, 24, 1.5)
+}
+map land = raised + (worn - raised) * smoothstep(90, 140, raised) + fbm(x / 70, z / 70, 3) * 3
+
+// ---- A place for the elder beech: flat already, and made flatter ----
+sites elder 420 wide 18 steep 8 = raised when raised > 70 && raised < 120
+map ready = elder < 20 ? lerp(elderLevel, land, smoothstep(0, 20, elder)) : land
+
+// ---- Rivers, from the springs to the sea ----
+rivers stream 170 from 2 wide 1.6 forks 0.3 = raised
+let away = max(stream, 0);
+let valley = streamValley + 0.8 + away * 0.1 + away * away * 0.011;
+let levee = streamLevel + 0.7 - max(away - 3, 0) * 0.4;
+let bed = streamLevel - 0.9 - min(-stream * 0.42, 3.8);
+let carved = stream < 0 ? min(ready, bed) : max(min(ready, valley), levee);
+let cut = stream >= 165 ? ready : lerp(carved, ready, smoothstep(110, 165, stream));
+map height = lerp(ready, cut, smoothstep(58, 63, ready))          // nothing is cut under the sea
+map water = stream < 0 && ready > 62 ? streamLevel : -1000
+
+map wood every 4 = noise(x / 210 + 30, z / 210)
+
+// ---- Which biome goes where ----
+biome {
+  if height < 63 { SHALLOWS }
+  else if height > 168 + noise(x / 60, z / 60) * 10 { SNOW_CRESTS }
+  else if height > 128 + noise(x / 50, z / 50) * 10 { PINE_SLOPES }
+  else if wood > 0 { BEECH_WOODS }
+  else { MEADOWS }
+}
+
+// ---- The blocks on top ----
+ground {
+  if waterDistance < 2 && depth < 2 { random(x, z) < 0.6 ? gravel : coarse_dirt }
+  else if slope > 1.1 { STONE_LAYERS }                                  // cliffs
+  else if slope > 0.75 && random(x, z) < 0.6 { andesite }               // and stones above them
+  else { biome.ground }
+}
+
+// ---- What grows, by shade, moisture and height over the water ----
+plants trees {
+  if slope < 0.8 && !taken {
+    if height > 118 && height < 172 && chance(0.012) { PINES }
+    if height < 132 && overWater > 1 && chance(wood > 0 ? 0.013 : 0.0012) { BEECHES }
+  }
+}
+plants flora {
+  if overWater < 2 && chance(0.35) { REEDS }
+  if shade > 0.5 && moisture > 0.4 && chance(0.2) { FERNS }
+  if noise(x / 14, z / 14) > 0.45 && chance(0.3) { FLOWERS }
+  if height < 165 && chance(0.25 + moisture * 0.3) { GRASS }
+}

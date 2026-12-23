@@ -1,0 +1,15 @@
+id: NATURAL_ARCH
+type: BIOME
+vanilla: minecraft:plains
+color: 0x9A9A60
+terrain:
+  sampler:
+    dimensions: 3
+    type: EXPRESSION
+    expression: |
+      include "recipes"
+      naturalArch(xyz, 68, 26, 7)
+ocean: { palette: "BLOCK:minecraft:water", level: 62 }
+palette:
+  - TURF: 319
+  - "BLOCK:minecraft:bedrock": -64

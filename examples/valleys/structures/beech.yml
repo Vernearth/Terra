@@ -1,0 +1,12 @@
+# Grown by rule, without a schematic. No two are the same.
+id: BEECH
+type: BETTER_STRUCTURE
+tree:
+  wood: minecraft:pale_oak_wood
+  leaves: [ minecraft:oak_leaves, minecraft:oak_leaves, minecraft:azalea_leaves ]
+  height: 13..19
+  crown: ROUND
+  crown-from: 0.35
+  width: 5..7
+  branches: 8..12
+  trunk: 1.1
