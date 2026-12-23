@@ -37,7 +37,7 @@ public class WhileKeyword implements Keyword<Block.ReturnInfo<?>> {
     }
 
     @Override
-    public Position getPosition() {
+    public Position position() {
         return position;
     }
 

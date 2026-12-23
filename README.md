@@ -1,101 +1,102 @@
-<img align="left" width="64" height="64" src="https://raw.githubusercontent.com/wiki/PolyhedralDev/Terra/images/terra_logo.png" alt="Terra Logo">
+# Terra, Vernearth fork
 
-# Terra
+A fork of [Terra](https://github.com/PolyhedralDev/Terra) by Polyhedral Development, the data-driven world generator for Minecraft.
 
-Terra is a modern world generation modding platform, primarily for Minecraft.
-Terra allows complete customization of world generation with an advanced API,
-tightly integrated with a powerful configuration system.
+This is an unofficial, modified version, started from Terra 6.6.1. It is not made or supported by Polyhedral Development. Please report problems with this fork here, not to them.
 
-Terra consists of several parts:
+- **Runs on:** Paper 26.3, Java 25. Only the Bukkit platform is kept; for Fabric and others, use the original.
+- **Original:** Terra has moved on to 7.0.0, and this fork does not include everything that is new there.
 
-* A voxel world generation API with emphasis on configuration and extensibility
-* Several platform implementations, the layer between the API and the platform
-  it's running on.
-* An addon loader, which allows addons to interface with the Terra API in a
-  platform-agnostic setting
-* Several "core addons," which implement the "default" configurations of Terra.
-  These addons can be thought of as the config "standard library"
+## What this fork adds
 
-Terra currently officially supports the Fabric mod loader and the Bukkit API
-(Paper and friends). We welcome Pull Requests implementing additional platforms!
+None of these were found in the original's code as of its commit `05ddc8b` (November 2026).
 
-## Downloads:
+### Terrain
+- **A full expression language**, from [our fork of Paralithic](https://github.com/Vernearth/Paralithic): variables, `if`, loops, functions, vectors, curves, 3D shapes and files to include. Ready recipes cover mesas, canyons, fjords, karst, volcanoes and floating islands.
+- **`borderDistance(x, z)`**, so mountains can come down before the next biome.
+- **`world.math`**, one file for the maps, regions, biomes, ground and plants of a whole pack.
+- **Rivers in layers**, with streams, waterfalls, lakes at any height, and tunnels through mountains.
+- **Natural terrain options**, all off by default: erosion, underground water tables, warped biome blending, surface layers of varying depth, rough cave walls and blended ground at biome borders.
+- **More noise types:** `BILLOW`, `HYBRID_MULTI`, `CHECKERBOARD`, `FOLDED_PLANE` and others.
 
-* Fabric: [Modrinth](https://modrinth.com/mod/terra)
-  / [CurseForge](https://www.curseforge.com/minecraft/mc-mods/terra-world-generator)
-* Paper+ servers (Paper, Tuinity, Purpur,
-  etc): [SpigotMC](https://www.spigotmc.org/resources/85151/)
+### Structures and plants
+- **Foundations that fit the land:** stilts, bridges, terraces, mangrove roots, underground, sunken and more.
+- **Variation:** ruins, seasons, sizes, and materials taken from the region.
+- **Villages and dungeons** built from pieces joined by their doors.
+- **Memory:** discovery, protection, loot that comes back and bosses.
+- **Plants that read the place:** shade, wind, moisture and height over the water.
+- **Saplings grow into the trees of the pack.**
 
-## Building and Running Terra
+### Biomes
+- **Vanilla features inside packs**, with `VANILLA_FEATURE`.
+- **Biome events:** storms, auroras, meteors, wind, low oxygen and more.
+- **MythicMobs** in natural spawning.
 
-To build, simply run `./gradlew build` (`gradlew.bat build` on Windows). This
-will build all platforms, and produce JARs in `platforms/<platform>/build/libs`
+### Changing a pack on a live world
+- **No cuts in the terrain:** new chunks slope from the older ones, and a new biome changes only the area it needs.
+- **`/packs regen`** makes the chunks around you again.
+- **Clear errors:** file, line, reason and a suggestion. One broken pack no longer stops the others.
 
-### Production JARs:
+### Tools
+- **`/terra expr`** shows what every variable is worth where you stand, and what it costs.
+- **`/terraprofiler`** and **`/terraevents`**.
+- **Biome previews without a server:** pictures and measurements, straight from the generator code.
 
-* Bukkit: `Terra-<version>-shaded.jar`
-* Fabric: `Terra-<version>-shaded-mapped.jar`
+## Building
 
-### Building a Specific Platform
+You need JDK 25. This fork uses our fork of Paralithic, which is not in a public Maven repository, so publish it to your computer first:
 
-To build a specific platform, run `gradlew :platforms:<platform>:build`.
+```sh
+git clone https://github.com/Vernearth/Paralithic
+cd Paralithic
+./gradlew publishToMavenLocal
 
-JARs are produced in `platforms/<platform>/build/libs`.
+cd ..
+git clone https://github.com/Vernearth/Terra
+cd Terra
+./gradlew shadowJar --no-configuration-cache
+```
 
-### Running Minecraft in the IDE
+The plugin is `platforms/bukkit/build/libs/Terra.jar`. It needs no other plugin; MythicMobs is optional.
 
-To run Minecraft with Terra in the IDE (for testing) use the following tasks:
+## Documentation
 
-* Bukkit
-    * `runServer` - Run the Paper test server with Terra installed.
-* Fabric
-    * `runClient` - Run a Minecraft Fabric client with Terra installed.
-    * `runServer` - Run a Minecraft Fabric server with Terra installed.
+- [Expressions](docs/expressions.md) and [the world file](docs/world-math.md)
+- [Biomes](docs/biomes.md), with [an example of the newest options](docs/biome-example.yml)
+- [Structures](docs/better-structures.md)
+- [Biome previews](docs/biome-preview.md)
 
-## Contributing
+For everything the original already did, see [its wiki](https://github.com/PolyhedralDev/Terra/wiki).
 
-Contributions are welcome! If you want to see a feature in Terra, please, open
-an issue, or implement it yourself and submit a PR!
-Join the discord [here](https://discord.gg/PXUEbbF) if you would like to talk
-more about the project!
+## Performance
 
-## Licensing
+Measured on 20 and 21 December 2026, on the version we run ourselves, before this public copy was made. **None of this compares with Terra 7.0.0.** Results depend on the pack.
 
-Parts of Terra are licensed under either the MIT License or the GNU General
-Public License, version 3.0.
+**Terrain noise per chunk**, original Paralithic against our fork, on a desktop PC. The terrain came out the same, apart from rounding.
 
-* Our API is licensed under the [MIT License](LICENSE), to ensure that everyone
-  is able to freely use it however they want.
-* Our core addons are also licensed under the [MIT License](LICENSE), to ensure
-  that people can freely use code from them to learn and make their own addons,
-  without worrying about GPL infection.
-* Our platform-agnostic implementations and platform implementations are
-  licensed under
-  the [GNU General Public License, version 3.0](common/implementation/LICENSE),
-  to ensure that they remain free software wherever they are used.
+| Pack | Before | After | |
+|---|---|---|---|
+| Oblivion | 16.3 ms | 2.0 ms | 8x |
+| TheMare | 1.64 ms | 0.67 ms | 2.5x |
+| TheOverOver | 3.03 ms | 1.42 ms | 2.1x |
+| Factions | 1.83 ms | 0.59 to 1.17 ms | 1.6x to 3x |
+| Substratum | 0.31 ms | 0.25 ms | about the same |
 
-If you're not sure which license a particular file is under, check:
+**Other gains**, this fork before and after each change:
 
-* The file's header
-* The LICENSE file in the closest parent folder of the file in question
+| What | Before | After | |
+|---|---|---|---|
+| Whole Oblivion chunk, without trees and structures (desktop) | 50 ms | 27.7 ms | 1.8x |
+| CPU for the same 256 Oblivion chunks (test server, profiler samples) | 1888 | 1296 | -31% |
+| `/locate` while a 9 s search runs | 249 ms | 33 ms | 7.5x |
 
-## Beta
+Noise is only one part of a chunk, so the gains do not add up.
 
-Terra is still in beta! While it is stable, it is not feature-complete. There is
-a lot to be added!
+## License
 
-## Special Thanks
+This fork keeps the licenses of the original:
 
-[![YourKit-Logo](https://www.yourkit.com/images/yklogo.png)](https://www.yourkit.com/)
+- **API and core addons:** [MIT](LICENSE)
+- **`common/implementation` and `platforms`:** [GNU GPL v3](common/implementation/LICENSE)
 
-YourKit has granted Polyhedral Development an open-source license to their
-outstanding Java profiler, allowing us to make our software as performant as it
-can be!
-
-YourKit supports open source projects with innovative and intelligent tools for
-monitoring and profiling Java and .NET applications. YourKit is the creator of
-the
-[YourKit Java Profiler](https://www.yourkit.com/java/profiler/),
-[YourKit .NET Profiler](https://www.yourkit.com/.net/profiler/),
-and [YourKit YouMonitor](https://www.yourkit.com/youmonitor/).
-
+If you are not sure about a file, check its header, then the nearest `LICENSE` above it. Terra is copyright of Polyhedral Development and its contributors; changes in this fork are by Vernearth. [Paralithic](https://github.com/PolyhedralDev/Paralithic) is MIT, copyright dfsek.

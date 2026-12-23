@@ -41,7 +41,7 @@ public class ZeroArgFunctionBuilder<T> implements FunctionBuilder<Function<T>> {
             }
 
             @Override
-            public Position getPosition() {
+            public Position position() {
                 return position;
             }
         };

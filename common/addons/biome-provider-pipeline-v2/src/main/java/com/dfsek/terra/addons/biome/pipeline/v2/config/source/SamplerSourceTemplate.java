@@ -8,6 +8,7 @@
 package com.dfsek.terra.addons.biome.pipeline.v2.config.source;
 
 import com.dfsek.tectonic.api.config.template.annotations.Description;
+import com.dfsek.tectonic.api.config.template.annotations.Default;
 import com.dfsek.tectonic.api.config.template.annotations.Value;
 
 import com.dfsek.terra.addons.biome.pipeline.v2.api.Source;
@@ -27,8 +28,13 @@ public class SamplerSourceTemplate extends SourceTemplate {
     @Description("The biomes to be distributed.")
     private @Meta ProbabilityCollection<@Meta PipelineBiome> biomes;
 
+    @Value("keep-places")
+    @Default
+    @Description("Whether the biomes stay where they are when the list changes. Turn it off when the sampler decides by the place in the list.")
+    private @Meta boolean keepPlaces = true;
+
     @Override
     public Source get() {
-        return new SamplerSource(biomes, noise);
+        return new SamplerSource(biomes, noise, keepPlaces);
     }
 }

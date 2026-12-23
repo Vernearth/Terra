@@ -7,12 +7,11 @@
 
 package com.dfsek.terra.addons.noise.paralithic.defined;
 
-import com.dfsek.paralithic.Expression;
 import com.dfsek.paralithic.eval.parser.Parser;
 import com.dfsek.paralithic.eval.parser.Scope;
 import com.dfsek.paralithic.eval.tokenizer.ParseException;
-import com.dfsek.paralithic.functions.dynamic.Context;
-import com.dfsek.paralithic.functions.dynamic.DynamicFunction;
+import com.dfsek.paralithic.functions.Function;
+import com.dfsek.paralithic.lang.Definition;
 import com.dfsek.paralithic.node.Statefulness;
 
 import java.util.HashMap;
@@ -20,53 +19,37 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 import com.dfsek.terra.addons.noise.config.templates.FunctionTemplate;
+import com.dfsek.terra.addons.noise.paralithic.ExpressionEnvironment;
 
 
-public class UserDefinedFunction implements DynamicFunction {
-    private static final Map<FunctionTemplate, UserDefinedFunction> CACHE = new HashMap<>();
-    private final Expression expression;
-    private final int args;
+/** A function of a pack. It is written into the expressions that call it, so what they have in common is calculated once. */
+public class UserDefinedFunction implements Definition.Source {
+    private final Definition definition;
 
-    protected UserDefinedFunction(Expression expression, int args) {
-        this.expression = expression;
-        this.args = args;
+    protected UserDefinedFunction(Definition definition) {
+        this.definition = definition;
     }
 
-    public static UserDefinedFunction newInstance(FunctionTemplate template) throws ParseException {
-        UserDefinedFunction function = CACHE.get(template);
-        if(function == null) {
-            Parser parser = new Parser(template.getParseOptions());
-            Scope parent = new Scope();
-
-            Scope functionScope = new Scope().withParent(parent);
-
-            template.getArgs().forEach(functionScope::addInvocationVariable);
-
-            for(Entry<String, FunctionTemplate> entry : template.getFunctions().entrySet()) {
-                String id = entry.getKey();
-                FunctionTemplate nest = entry.getValue();
-                parser.registerFunction(id, newInstance(nest));
-            }
-
-            function = new UserDefinedFunction(parser.parse(template.getFunction(), functionScope), template.getArgs().size());
-            CACHE.put(template, function);
+    public static UserDefinedFunction newInstance(FunctionTemplate template, ExpressionEnvironment environment, Map<String, Double> constants)
+    throws ParseException {
+        Map<String, Function> nested = new HashMap<>();
+        for(Entry<String, FunctionTemplate> entry : template.getFunctions().entrySet()) {
+            nested.put(entry.getKey(), environment.defined(entry.getValue()));
         }
-        return function;
+        Parser parser = environment.parser(nested);
+        Scope scope = new Scope();
+        constants.forEach(scope::create);
+        return new UserDefinedFunction(parser.define(template.getFunction(), template.getArgs(), scope));
     }
 
     @Override
-    public double eval(double... args) {
-        return expression.evaluate(args);
-    }
-
-    @Override
-    public double eval(Context context, double... args) {
-        return expression.evaluate(context, args);
+    public Definition definition() {
+        return definition;
     }
 
     @Override
     public int getArgNumber() {
-        return args;
+        return definition.parameters().size();
     }
 
     @Override

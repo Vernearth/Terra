@@ -7,29 +7,43 @@
 
 package com.dfsek.terra.api.world.chunk.generation;
 
-import org.jetbrains.annotations.NotNull;
-
+import com.dfsek.terra.api.world.chunk.generation.util.TerrainBlend;
 import com.dfsek.terra.api.block.state.BlockState;
-import com.dfsek.terra.api.util.vector.Vector3;
-import com.dfsek.terra.api.util.vector.Vector3Int;
+import com.dfsek.terra.api.util.vector.*;
 import com.dfsek.terra.api.world.biome.generation.BiomeProvider;
 import com.dfsek.terra.api.world.chunk.generation.util.Palette;
 import com.dfsek.terra.api.world.info.WorldProperties;
+import org.jetbrains.annotations.NotNull;
 
 
 public interface ChunkGenerator {
-    void generateChunkData(@NotNull ProtoChunk chunk, @NotNull WorldProperties world, @NotNull BiomeProvider biomeProvider,
-                           int chunkX, int chunkZ);
-
-    BlockState getBlock(WorldProperties world, int x, int y, int z, BiomeProvider biomeProvider);
-
-    default BlockState getBlock(WorldProperties world, Vector3 vector3, BiomeProvider biomeProvider) {
-        return getBlock(world, vector3.getBlockX(), vector3.getBlockY(), vector3.getBlockZ(), biomeProvider);
-    }
-
-    default BlockState getBlock(WorldProperties world, Vector3Int vector3, BiomeProvider biomeProvider) {
-        return getBlock(world, vector3.getX(), vector3.getY(), vector3.getZ(), biomeProvider);
-    }
-
-    Palette getPalette(int x, int y, int z, WorldProperties world, BiomeProvider biomeProvider);
+  void generateChunkData(@NotNull ProtoChunk chunk, @NotNull WorldProperties world, @NotNull BiomeProvider biomeProvider,
+                         int chunkX, int chunkZ);
+  
+  BlockState getBlock(WorldProperties world, int x, int y, int z, BiomeProvider biomeProvider);
+  
+  default BlockState getBlock(WorldProperties world, Vector3 vector3, BiomeProvider biomeProvider) {
+    return getBlock(world, vector3.getBlockX(), vector3.getBlockY(), vector3.getBlockZ(), biomeProvider);
+  }
+  
+  default BlockState getBlock(WorldProperties world, Vector3Int vector3, BiomeProvider biomeProvider) {
+    return getBlock(world, vector3.getX(), vector3.getY(), vector3.getZ(), biomeProvider);
+  }
+  
+  Palette getPalette(int x, int y, int z, WorldProperties world, BiomeProvider biomeProvider);
+  
+  /**
+   * Generates a chunk that touches terrain from before the pack changed.
+   *
+   * @param blend how to join it, or null. A generator that doesn't know it makes the normal terrain
+   */
+  default void generateChunkData(@NotNull ProtoChunk chunk, @NotNull WorldProperties world, @NotNull BiomeProvider biomeProvider,
+                                 int chunkX, int chunkZ, TerrainBlend blend) {
+    generateChunkData(chunk, world, biomeProvider, chunkX, chunkZ);
+  }
+  
+  /** Highest block of the ground, without trees or other features, or {@link TerrainBlend#NONE}. */
+  default int groundHeight(WorldProperties world, int x, int z, BiomeProvider biomeProvider) {
+    return TerrainBlend.ground(y -> getBlock(world, x, y, z, biomeProvider).isSolid(), world.getMinHeight(), world.getMaxHeight());
+  }
 }

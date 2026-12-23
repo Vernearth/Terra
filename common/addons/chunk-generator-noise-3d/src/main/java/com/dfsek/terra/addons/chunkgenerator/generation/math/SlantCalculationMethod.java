@@ -53,6 +53,31 @@ public enum SlantCalculationMethod {
         public boolean floorToThreshold() {
             return true;
         }
+    },
+
+    /**
+     * (4) Real steepness from the density gradient, by central differences one and a half blocks apart (the other
+     * methods sample 0.55 blocks away, which mostly lands in the same interpolation cell and gives blocky results).
+     * Returns 0 on flat ground and 1 on a vertical wall, so thresholds read as "fraction of vertical":
+     * 0.5 is about 45 degrees.
+     */
+    Gradient {
+        private static final double D = 1.5;
+
+        @Override
+        public double slant(Sampler3D sampler, double x, double y, double z) {
+            double gx = sampler.sample(x + D, y, z) - sampler.sample(x - D, y, z);
+            double gy = sampler.sample(x, y + D, z) - sampler.sample(x, y - D, z);
+            double gz = sampler.sample(x, y, z + D) - sampler.sample(x, y, z - D);
+            double length = Math.sqrt(gx * gx + gy * gy + gz * gz);
+            if(length == 0) return 0;
+            return 1 - Math.abs(gy) / length;
+        }
+
+        @Override
+        public boolean floorToThreshold() {
+            return true;
+        }
     };
 
     private static final double DERIVATIVE_DIST = 0.55;

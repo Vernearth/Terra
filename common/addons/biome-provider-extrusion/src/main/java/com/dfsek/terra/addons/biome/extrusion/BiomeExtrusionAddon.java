@@ -10,6 +10,8 @@ import com.dfsek.terra.addons.biome.extrusion.config.BiomeExtrusionTemplate;
 import com.dfsek.terra.addons.biome.extrusion.config.ReplaceableBiomeLoader;
 import com.dfsek.terra.addons.biome.extrusion.config.extrusions.ReplaceExtrusionTemplate;
 import com.dfsek.terra.addons.biome.extrusion.config.extrusions.SetExtrusionTemplate;
+import com.dfsek.terra.addons.biome.extrusion.config.extrusions.SkipTemplate;
+import com.dfsek.terra.addons.biome.extrusion.extrusions.ReplaceExtrusion;
 import com.dfsek.terra.addons.manifest.api.AddonInitializer;
 import com.dfsek.terra.api.Platform;
 import com.dfsek.terra.api.addon.BaseAddon;
@@ -52,6 +54,7 @@ public class BiomeExtrusionAddon implements AddonInitializer {
                 CheckedRegistry<Supplier<ObjectTemplate<Extrusion>>> extrusionRegistry = event.getPack().getOrCreateRegistry(
                     EXTRUSION_REGISTRY_KEY);
                 extrusionRegistry.register(addon.key("SET"), SetExtrusionTemplate::new);
+                event.getPack().applyLoader(ReplaceExtrusion.Skip.class, SkipTemplate::new);
                 extrusionRegistry.register(addon.key("REPLACE"), ReplaceExtrusionTemplate::new);
             })
             .failThrough();

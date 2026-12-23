@@ -7,64 +7,60 @@
 
 package com.dfsek.terra.addons.noise.config.templates.normalizer;
 
-import com.dfsek.paralithic.eval.parser.Parser.ParseOptions;
 import com.dfsek.paralithic.eval.tokenizer.ParseException;
-import com.dfsek.tectonic.api.config.template.annotations.Default;
-import com.dfsek.tectonic.api.config.template.annotations.Value;
-
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.Map;
-
+import com.dfsek.tectonic.api.config.template.annotations.*;
 import com.dfsek.terra.addons.noise.config.DimensionApplicableNoiseSampler;
 import com.dfsek.terra.addons.noise.config.templates.FunctionTemplate;
 import com.dfsek.terra.addons.noise.normalizer.ExpressionNormalizer;
+import com.dfsek.terra.addons.noise.paralithic.ExpressionEnvironment;
 import com.dfsek.terra.api.config.meta.Meta;
 import com.dfsek.terra.api.noise.NoiseSampler;
+
+import java.util.*;
 
 import static com.dfsek.terra.addons.noise.paralithic.FunctionUtil.convertFunctionsAndSamplers;
 
 
-@SuppressWarnings({ "unused", "FieldMayBeFinal" })
+@SuppressWarnings({"unused", "FieldMayBeFinal"})
 public class ExpressionNormalizerTemplate extends NormalizerTemplate<ExpressionNormalizer> {
-
-    private final Map<String, DimensionApplicableNoiseSampler> globalSamplers;
-    private final Map<String, FunctionTemplate> globalFunctions;
-    private final ParseOptions parseOptions;
-
-    @Value("expression")
-    private @Meta String expression;
-
-    @Value("variables")
-    @Default
-    private @Meta Map<String, @Meta Double> vars = new HashMap<>();
-
-    @Value("samplers")
-    @Default
-    private @Meta LinkedHashMap<String, @Meta DimensionApplicableNoiseSampler> samplers = new LinkedHashMap<>();
-
-    @Value("functions")
-    @Default
-    private @Meta LinkedHashMap<String, @Meta FunctionTemplate> functions = new LinkedHashMap<>();
-
-    public ExpressionNormalizerTemplate(Map<String, DimensionApplicableNoiseSampler> globalSamplers,
-                                        Map<String, FunctionTemplate> globalFunctions,
-                                        ParseOptions parseOptions) {
-        this.globalSamplers = globalSamplers;
-        this.globalFunctions = globalFunctions;
-        this.parseOptions = parseOptions;
+  
+  private final Map<String, DimensionApplicableNoiseSampler> globalSamplers;
+  private final Map<String, FunctionTemplate> globalFunctions;
+  private final ExpressionEnvironment environment;
+  
+  @Value("expression")
+  private @Meta String expression;
+  
+  @Value("variables")
+  @Default
+  private @Meta Map<String, @Meta Double> vars = new HashMap<>();
+  
+  @Value("samplers")
+  @Default
+  private @Meta LinkedHashMap<String, @Meta DimensionApplicableNoiseSampler> samplers = new LinkedHashMap<>();
+  
+  @Value("functions")
+  @Default
+  private @Meta LinkedHashMap<String, @Meta FunctionTemplate> functions = new LinkedHashMap<>();
+  
+  public ExpressionNormalizerTemplate(Map<String, DimensionApplicableNoiseSampler> globalSamplers,
+                                      Map<String, FunctionTemplate> globalFunctions,
+                                      ExpressionEnvironment environment) {
+    this.globalSamplers = globalSamplers;
+    this.globalFunctions = globalFunctions;
+    this.environment = environment;
+  }
+  
+  @Override
+  public NoiseSampler get() {
+    var mergedFunctions = new HashMap<>(globalFunctions);
+    mergedFunctions.putAll(functions);
+    var mergedSamplers = new HashMap<>(globalSamplers);
+    mergedSamplers.putAll(samplers);
+    try {
+      return new ExpressionNormalizer(function, convertFunctionsAndSamplers(mergedFunctions, mergedSamplers, environment), expression, vars, environment);
+    } catch (ParseException e) {
+      throw new RuntimeException(ExpressionEnvironment.explain("The expression", expression, e), e);
     }
-
-    @Override
-    public NoiseSampler get() {
-        var mergedFunctions = new HashMap<>(globalFunctions);
-        mergedFunctions.putAll(functions);
-        var mergedSamplers = new HashMap<>(globalSamplers);
-        mergedSamplers.putAll(samplers);
-        try {
-            return new ExpressionNormalizer(function, convertFunctionsAndSamplers(mergedFunctions, mergedSamplers), expression, vars, parseOptions);
-        } catch(ParseException e) {
-            throw new RuntimeException("Failed to parse expression.", e);
-        }
-    }
+  }
 }

@@ -8,19 +8,18 @@
 package com.dfsek.terra.addons.ore;
 
 import com.dfsek.tectonic.api.exception.LoadException;
-
 import com.dfsek.terra.addons.ore.ores.VanillaScatteredOre;
 import com.dfsek.terra.api.Platform;
 import com.dfsek.terra.api.block.state.BlockState;
-import com.dfsek.terra.api.config.ConfigFactory;
+import com.dfsek.terra.api.config.*;
 import com.dfsek.terra.api.structure.Structure;
 
 
 public class ScatteredOreFactory implements ConfigFactory<ScatteredOreTemplate, Structure> {
-    @Override
-    public Structure build(ScatteredOreTemplate config, Platform platform) throws LoadException {
-        BlockState m = config.getMaterial();
-        return new VanillaScatteredOre(m, config.getSize(), config.getReplaceable(), config.doPhysics(), config.isExposed(),
-            config.getMaterialOverrides(), config.getSpread());
-    }
+  @Override
+  public Structure build(ScatteredOreTemplate config, Platform platform, ConfigPack pack, String id) throws LoadException {
+    BlockState m = config.getMaterial();
+    return new VanillaScatteredOre(m, config.getSize(), config.getReplaceable(), config.doPhysics(), config.isExposed(),
+      config.getMaterialOverrides(), config.getSpread());
+  }
 }

@@ -7,6 +7,8 @@
 
 package com.dfsek.terra.addons.biome.pipeline.v2.stage.mutators;
 
+import com.dfsek.terra.addons.biome.pipeline.v2.stable.StableWeights;
+import com.dfsek.terra.addons.biome.pipeline.v2.stable.Weighted;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -19,10 +21,10 @@ import com.dfsek.terra.api.noise.NoiseSampler;
 import com.dfsek.terra.api.util.collection.ProbabilityCollection;
 
 
-public class ReplaceListStage implements Stage {
-    private final Map<PipelineBiome, ProbabilityCollection<PipelineBiome>> replace;
+public class ReplaceListStage implements Stage, Weighted {
+    private Map<PipelineBiome, ProbabilityCollection<PipelineBiome>> replace;
     private final NoiseSampler sampler;
-    private final ProbabilityCollection<PipelineBiome> replaceDefault;
+    private ProbabilityCollection<PipelineBiome> replaceDefault;
     private final String defaultTag;
 
     public ReplaceListStage(Map<PipelineBiome, ProbabilityCollection<PipelineBiome>> replace, String defaultTag,
@@ -74,5 +76,13 @@ public class ReplaceListStage implements Stage {
             return terraBiome;
         }).toList()));
         return biomeSet;
+    }
+    
+    @Override
+    public void keepPlaces(StableWeights places) {
+        replaceDefault = places.keep("replace_list " + defaultTag, sampler, replaceDefault);
+        Map<PipelineBiome, ProbabilityCollection<PipelineBiome>> kept = new java.util.HashMap<>();
+        replace.forEach((biome, list) -> kept.put(biome, places.keep("replace_list " + defaultTag + " " + biome.getID(), sampler, list)));
+        replace = kept;
     }
 }

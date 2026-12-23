@@ -304,6 +304,22 @@ public class CellularSampler extends NoiseFunction {
         };
     }
 
+    /** The most any part of the vectors moves a point. */
+    private static final double LONGEST_3D = longest(RAND_VECS_3D);
+
+    private static double longest(double[] vectors) {
+        double most = 0;
+        for(double part : vectors) most = Math.max(most, Math.abs(part));
+        return most;
+    }
+
+    private static boolean onlyNearest(ReturnType type) {
+        return switch(type) {
+            case CellValue, Distance, NoiseLookup, LocalNoiseLookup, Angle -> true;
+            default -> false;
+        };
+    }
+
     @Override
     public double getNoiseRaw(long sl, double x, double y, double z) {
         int seed = (int) sl;
@@ -322,17 +338,46 @@ public class CellularSampler extends NoiseFunction {
         int yPrimedBase = (yr - 1) * PRIME_Y;
         int zPrimedBase = (zr - 1) * PRIME_Z;
 
+        // When only the nearest point matters, the cells that are all farther than the point of the middle one can't have it.
+        // They are left out in the same order, so the result is the same to the last digit.
+        double reach = Math.abs(cellularJitter) * LONGEST_3D;
+        double bound = Double.POSITIVE_INFINITY;
+        if((distanceFunction == DistanceFunction.Euclidean || distanceFunction == DistanceFunction.EuclideanSq) && onlyNearest(returnType)) {
+            int middle = hash(seed, xr * PRIME_X, yr * PRIME_Y, zr * PRIME_Z) & (255 << 2);
+            double toX = (xr - x) + RAND_VECS_3D[middle] * cellularJitter;
+            double toY = (yr - y) + RAND_VECS_3D[middle | 1] * cellularJitter;
+            double toZ = (zr - z) + RAND_VECS_3D[middle | 2] * cellularJitter;
+            bound = (toX * toX + toY * toY + toZ * toZ) * (1 + 1e-9);
+        }
+
         double centerX = x;
         double centerY = y;
         double centerZ = z;
 
         for(int xi = xr - 1; xi <= xr + 1; xi++) {
+            double nearX = Math.max(0, Math.abs(xi - x) - reach);
+            nearX *= nearX;
+            if(nearX > bound) {
+                xPrimed += PRIME_X;
+                continue;
+            }
             int yPrimed = yPrimedBase;
 
             for(int yi = yr - 1; yi <= yr + 1; yi++) {
+                double nearY = Math.max(0, Math.abs(yi - y) - reach);
+                nearY = nearX + nearY * nearY;
+                if(nearY > bound) {
+                    yPrimed += PRIME_Y;
+                    continue;
+                }
                 int zPrimed = zPrimedBase;
 
                 for(int zi = zr - 1; zi <= zr + 1; zi++) {
+                    double nearZ = Math.max(0, Math.abs(zi - z) - reach);
+                    if(nearY + nearZ * nearZ > bound) {
+                        zPrimed += PRIME_Z;
+                        continue;
+                    }
                     int hash = hash(seed, xPrimed, yPrimed, zPrimed);
                     int idx = hash & (255 << 2);
 
@@ -420,5 +465,16 @@ public class CellularSampler extends NoiseFunction {
         Distance3Mul,
         Distance3Div,
         Angle
+    }
+
+    /**
+     * The places nearest to a point are a convex shape: if both ends of a line are in it, so is the line. The points that are looked at
+     * must be the same ones for that, which they are while the height rounds to the same cell.
+     */
+    @Override
+    public boolean sameBetween(double y0, double y1, double first, double second) {
+        return returnType == ReturnType.CellValue && first == second
+               && (distanceFunction == DistanceFunction.EuclideanSq || distanceFunction == DistanceFunction.Euclidean)
+               && Math.round(y0 * frequency) == Math.round(y1 * frequency);
     }
 }

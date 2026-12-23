@@ -11,5 +11,5 @@ import com.dfsek.tectonic.api.TypeRegistry;
 
 
 public interface LoaderRegistrar {
-    void register(TypeRegistry registry);
+  void register(TypeRegistry registry);
 }

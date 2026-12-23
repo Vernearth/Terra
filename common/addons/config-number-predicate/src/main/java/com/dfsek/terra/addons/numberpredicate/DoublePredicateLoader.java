@@ -31,9 +31,9 @@ public class DoublePredicateLoader implements TypeLoader<DoublePredicate> {
             scope.addInvocationVariable("value");
             try {
                 Expression expression = new Parser(parseOptions).parse(expressionString, scope);
-                return d -> expression.evaluate(d) != 0; // Paralithic expressions treat '!= 0' as true
+                return d -> expression.evaluate(Expression.DEFAULT_CONTEXT, d) != 0; // Paralithic expressions treat '!= 0' as true
             } catch(ParseException e) {
-                throw new LoadException("Failed to parse double predicate expression", e, depthTracker);
+                throw new LoadException("Failed to parse double predicate expression: " + e.getMessage(), e, depthTracker);
             }
         } else {
             throw new LoadException("Double predicates must be defined as a string. E.g. 'value > 3'", depthTracker);

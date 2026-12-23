@@ -1,0 +1,27 @@
+{
+  "about": "The limits that '*' of preview.mjs checks: change them to your taste. Biomes in 'except' may break a rule on purpose. A group in 'groups' is a share of the ground that some blocks may take.",
+  "groups": [
+    {
+      "name": "white rock",
+      "most": 0.45,
+      "blocks": [
+        "calcite",
+        "diorite",
+        "quartz_block"
+      ],
+      "except": []
+    }
+  ],
+  "wall": {
+    "most": 105,
+    "within": 40,
+    "except": []
+  },
+  "thin": {
+    "most": 24,
+    "except": []
+  },
+  "color": {
+    "most": 120
+  }
+}

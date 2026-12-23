@@ -7,14 +7,11 @@
 
 package com.dfsek.terra.addons.terrascript.parser;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 import com.dfsek.terra.addons.terrascript.parser.exceptions.ParseException;
 import com.dfsek.terra.addons.terrascript.parser.lang.Returnable;
 import com.dfsek.terra.addons.terrascript.tokenizer.Token;
+
+import java.util.*;
 
 
 public class ParserUtil {
@@ -29,20 +26,20 @@ public class ParserUtil {
         Token.Type.GREATER_THAN_OR_EQUALS_OPERATOR);
 
     static { // Setup precedence
-        Map<Token.Type, Boolean> add = new HashMap<>(); // Addition/subtraction before Multiplication/division.
+        Map<Token.Type, Boolean> add = new EnumMap<>(Token.Type.class); // Addition/subtraction before Multiplication/division.
         add.put(Token.Type.MULTIPLICATION_OPERATOR, true);
         add.put(Token.Type.DIVISION_OPERATOR, true);
 
         PRECEDENCE.put(Token.Type.ADDITION_OPERATOR, add);
         PRECEDENCE.put(Token.Type.SUBTRACTION_OPERATOR, add);
 
-        Map<Token.Type, Boolean> numericBoolean = new HashMap<>();
+        Map<Token.Type, Boolean> numericBoolean = new EnumMap<>(Token.Type.class);
 
         ARITHMETIC.forEach(op -> numericBoolean.put(op, true)); // Numbers before comparison
         COMPARISON.forEach(op -> PRECEDENCE.put(op, numericBoolean));
 
 
-        Map<Token.Type, Boolean> booleanOps = new HashMap<>();
+        Map<Token.Type, Boolean> booleanOps = new EnumMap<>(Token.Type.class);
         ARITHMETIC.forEach(op -> booleanOps.put(op, true)); // Everything before boolean
         COMPARISON.forEach(op -> booleanOps.put(op, true));
 
@@ -58,7 +55,7 @@ public class ParserUtil {
 
     public static void checkReturnType(Returnable<?> returnable, Returnable.ReturnType... types) {
         for(Returnable.ReturnType type : types) if(returnable.returnType().equals(type)) return;
-        throw new ParseException("Expected " + Arrays.toString(types) + " but found " + returnable.returnType(), returnable.getPosition());
+        throw new ParseException("Expected " + Arrays.toString(types) + " but found " + returnable.returnType(), returnable.position());
     }
 
     public static void checkArithmeticOperation(Returnable<?> left, Returnable<?> right, Token operation) {

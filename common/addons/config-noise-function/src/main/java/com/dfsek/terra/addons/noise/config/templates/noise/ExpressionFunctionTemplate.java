@@ -7,60 +7,69 @@
 
 package com.dfsek.terra.addons.noise.config.templates.noise;
 
-import com.dfsek.paralithic.eval.parser.Parser.ParseOptions;
 import com.dfsek.paralithic.eval.tokenizer.ParseException;
-import com.dfsek.tectonic.api.config.template.annotations.Default;
-import com.dfsek.tectonic.api.config.template.annotations.Value;
-
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.Map;
-
+import com.dfsek.tectonic.api.config.template.annotations.*;
 import com.dfsek.terra.addons.noise.config.DimensionApplicableNoiseSampler;
-import com.dfsek.terra.addons.noise.config.templates.FunctionTemplate;
-import com.dfsek.terra.addons.noise.config.templates.SamplerTemplate;
+import com.dfsek.terra.addons.noise.config.templates.*;
 import com.dfsek.terra.addons.noise.samplers.noise.ExpressionFunction;
+import com.dfsek.terra.addons.noise.paralithic.ExpressionEnvironment;
 import com.dfsek.terra.api.config.meta.Meta;
 import com.dfsek.terra.api.noise.NoiseSampler;
+
+import java.util.*;
 
 import static com.dfsek.terra.addons.noise.paralithic.FunctionUtil.convertFunctionsAndSamplers;
 
 
-@SuppressWarnings({ "FieldMayBeFinal", "unused" })
+@SuppressWarnings({"FieldMayBeFinal", "unused"})
 public class ExpressionFunctionTemplate extends SamplerTemplate<ExpressionFunction> {
-    private final Map<String, DimensionApplicableNoiseSampler> globalSamplers;
-    private final Map<String, FunctionTemplate> globalFunctions;
-    private final ParseOptions parseOptions;
-    @Value("variables")
-    @Default
-    private @Meta Map<String, @Meta Double> vars = new HashMap<>();
-    @Value("expression")
-    private @Meta String expression;
-    @Value("samplers")
-    @Default
-    private @Meta LinkedHashMap<String, @Meta DimensionApplicableNoiseSampler> samplers = new LinkedHashMap<>();
-    @Value("functions")
-    @Default
-    private @Meta LinkedHashMap<String, @Meta FunctionTemplate> functions = new LinkedHashMap<>();
-
-    public ExpressionFunctionTemplate(Map<String, DimensionApplicableNoiseSampler> globalSamplers,
-                                      Map<String, FunctionTemplate> globalFunctions,
-                                      ParseOptions parseOptions) {
-        this.globalSamplers = globalSamplers;
-        this.globalFunctions = globalFunctions;
-        this.parseOptions = parseOptions;
+  
+  private final Map<String, DimensionApplicableNoiseSampler> globalSamplers;
+  private final Map<String, FunctionTemplate> globalFunctions;
+  private final ExpressionEnvironment environment;
+  
+  @Value("variables")
+  @Default
+  private @Meta Map<String, @Meta Double> vars = new HashMap<>();
+  
+  @Value("expression")
+  private @Meta String expression;
+  
+  /** A part of the expression with out in front of it: with one text a sampler can be its terrain and another its caves. */
+  @Value("output")
+  @Default
+  private @Meta String output = null;
+  
+  @Value("samplers")
+  @Default
+  private @Meta LinkedHashMap<String, @Meta DimensionApplicableNoiseSampler> samplers = new LinkedHashMap<>();
+  
+  @Value("functions")
+  @Default
+  private @Meta LinkedHashMap<String, @Meta FunctionTemplate> functions = new LinkedHashMap<>();
+  
+  public ExpressionFunctionTemplate(Map<String, DimensionApplicableNoiseSampler> globalSamplers, Map<String, FunctionTemplate> globalFunctions, ExpressionEnvironment environment) {
+    this.globalSamplers = globalSamplers;
+    this.globalFunctions = globalFunctions;
+    this.environment = environment;
+  }
+  
+  @Override
+  public NoiseSampler get() {
+    var mergedFunctions = new HashMap<>(globalFunctions);
+    mergedFunctions.putAll(functions);
+    var mergedSamplers = new HashMap<>(globalSamplers);
+    mergedSamplers.putAll(samplers);
+    try {
+      var converted = convertFunctionsAndSamplers(mergedFunctions, mergedSamplers, environment);
+      var compiled = environment.compile(expression, converted, vars, "x", "y", "z");
+      if (output != null && !compiled.outputs().contains(output)) {
+        throw new IllegalArgumentException("The expression has no output '" + output + "'. " + (compiled.outputs().isEmpty()
+            ? "Write one in it, as: out " + output + " = ...;" : "It has " + String.join(", ", compiled.outputs())));
+      }
+      return new ExpressionFunction(compiled, output, new ExpressionFunction.Text(expression, converted, vars));
+    } catch (ParseException e) {
+      throw new RuntimeException(ExpressionEnvironment.explain("The expression", expression, e), e);
     }
-
-    @Override
-    public NoiseSampler get() {
-        var mergedFunctions = new HashMap<>(globalFunctions);
-        mergedFunctions.putAll(functions);
-        var mergedSamplers = new HashMap<>(globalSamplers);
-        mergedSamplers.putAll(samplers);
-        try {
-            return new ExpressionFunction(convertFunctionsAndSamplers(mergedFunctions, mergedSamplers), expression, vars, parseOptions);
-        } catch(ParseException e) {
-            throw new RuntimeException("Failed to parse expression.", e);
-        }
-    }
+  }
 }

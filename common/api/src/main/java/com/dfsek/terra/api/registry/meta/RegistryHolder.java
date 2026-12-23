@@ -7,20 +7,20 @@
 
 package com.dfsek.terra.api.registry.meta;
 
-import java.lang.reflect.Type;
-
 import com.dfsek.terra.api.registry.Registry;
 import com.dfsek.terra.api.util.reflection.TypeKey;
 
+import java.lang.reflect.Type;
+
 
 public interface RegistryHolder {
-    default <T> Registry<T> getRegistry(Class<T> clazz) {
-        return getRegistry((Type) clazz);
-    }
-
-    default <T> Registry<T> getRegistry(TypeKey<T> type) {
-        return getRegistry(type.getType());
-    }
-
-    <T> Registry<T> getRegistry(Type type);
+  default <T> Registry<T> getRegistry(Class<T> clazz) {
+    return getRegistry((Type) clazz);
+  }
+  
+  default <T> Registry<T> getRegistry(TypeKey<T> type) {
+    return getRegistry(type.getType());
+  }
+  
+  <T> Registry<T> getRegistry(Type type);
 }

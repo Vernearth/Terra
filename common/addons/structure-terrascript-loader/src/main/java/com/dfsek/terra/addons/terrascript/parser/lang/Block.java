@@ -33,7 +33,7 @@ public class Block implements Item<Block.ReturnInfo<?>> {
     }
 
     @Override
-    public Position getPosition() {
+    public Position position() {
         return position;
     }
 

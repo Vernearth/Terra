@@ -159,7 +159,7 @@ public class Tokenizer {
             return new Token(reader.consume().toString(), Token.Type.BOOLEAN_NOT, new Position(reader.getLine(), reader.getIndex()));
 
         StringBuilder token = new StringBuilder();
-        while(!reader.current().isEOF() && !isSyntaxSignificant(reader.current().getCharacter())) {
+        while(!reader.current().isEOF() && !isSyntaxSignificant(reader.current().character())) {
             Char c = reader.consume();
             if(c.isWhitespace()) break;
             token.append(c);

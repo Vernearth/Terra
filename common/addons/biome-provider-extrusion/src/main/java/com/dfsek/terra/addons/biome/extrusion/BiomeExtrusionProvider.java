@@ -1,5 +1,6 @@
 package com.dfsek.terra.addons.biome.extrusion;
 
+import com.dfsek.terra.api.world.biome.generation.BiomeAreas;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -11,14 +12,18 @@ import com.dfsek.terra.api.world.biome.Biome;
 import com.dfsek.terra.api.world.biome.generation.BiomeProvider;
 
 
-public class BiomeExtrusionProvider implements BiomeProvider {
+public class BiomeExtrusionProvider implements BiomeProvider, BiomeAreas {
     private final BiomeProvider delegate;
+    private final BiomeAreas columns;
+    private final Set<Biome> ofColumns;
     private final Set<Biome> biomes;
     private final List<Extrusion> extrusions;
     private final int resolution;
 
     public BiomeExtrusionProvider(BiomeProvider delegate, List<Extrusion> extrusions, int resolution) {
         this.delegate = delegate;
+        this.columns = BiomeAreas.of(delegate);
+        this.ofColumns = delegate.stream().collect(Collectors.toSet());
         this.biomes = delegate.stream().collect(Collectors.toSet());
         extrusions.forEach(e -> biomes.addAll(e.getBiomes()));
         this.extrusions = extrusions;
@@ -63,5 +68,38 @@ public class BiomeExtrusionProvider implements BiomeProvider {
 
     public BiomeProvider getDelegate() {
         return delegate;
+    }
+
+    Extrusion.InColumn[] inColumn(int x, int z, long seed) {
+        Extrusion.InColumn[] column = new Extrusion.InColumn[extrusions.size()];
+        for(int i = 0; i < column.length; i++) column[i] = extrusions.get(i).inColumn(x, z, seed);
+        return column;
+    }
+
+    // ---- looking for biomes: the columns come from below, the rest is only known at each height
+
+    @Override
+    public int areaSize() {
+        return columns.areaSize();
+    }
+
+    @Override
+    public int areaStep() {
+        return columns.areaStep();
+    }
+
+    @Override
+    public Biome[] area(int areaX, int areaZ, long seed) {
+        return columns.area(areaX, areaZ, seed);
+    }
+
+    @Override
+    public Biome atHeight(Biome column, int x, int y, int z, long seed) {
+        return extrude(column, x, y, z, seed);
+    }
+
+    @Override
+    public boolean onlyAtHeight(Biome biome) {
+        return !ofColumns.contains(biome);
     }
 }

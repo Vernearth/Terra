@@ -7,6 +7,8 @@
 
 package com.dfsek.terra.addons.chunkgenerator.palette.slant;
 
+import com.dfsek.terra.api.world.chunk.generation.util.Palette;
+
 
 import java.util.List;
 import java.util.NavigableMap;
@@ -21,6 +23,7 @@ import com.dfsek.terra.addons.chunkgenerator.palette.PaletteHolder;
 public class MultipleSlantHolder extends SlantHolderImpl {
     private final NavigableMap<Double, PaletteHolder> layers;
     private final double slantThreshold;
+    private final PaletteHolder[] holders;
 
     MultipleSlantHolder(List<SlantHolder.Layer> slant, int slantDepth, SlantCalculationMethod calculationMethod) {
         super(slantDepth, calculationMethod);
@@ -31,6 +34,7 @@ public class MultipleSlantHolder extends SlantHolderImpl {
                                 thresholds.min(Double::compare).orElseThrow() :
                                 thresholds.max(Double::compare).orElseThrow();
         this.layers = layers;
+        this.holders = layers.values().toArray(new PaletteHolder[0]);
         this.slantThreshold = slantThreshold;
     }
 
@@ -45,5 +49,11 @@ public class MultipleSlantHolder extends SlantHolderImpl {
                 layers.floorEntry(slant) :
                 layers.ceilingEntry(slant)
         ).getValue();
+    }
+
+    @Override
+    public boolean always(Palette palette, int y) {
+        for(PaletteHolder holder : holders) if(holder.getPalette(y) != palette) return false;
+        return true;
     }
 }

@@ -52,7 +52,7 @@ public class CheckBlockFunction implements Function<String> {
     }
 
     @Override
-    public Position getPosition() {
+    public Position position() {
         return position;
     }
 

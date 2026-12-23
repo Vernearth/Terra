@@ -44,7 +44,7 @@ public class ForKeyword implements Keyword<Block.ReturnInfo<?>> {
     }
 
     @Override
-    public Position getPosition() {
+    public Position position() {
         return position;
     }
 

@@ -24,12 +24,12 @@ public class VanillaScatteredOre extends VanillaOre {
     }
 
     @Override
-    public boolean generate(Vector3Int location, WritableWorld world, Random random, Rotation rotation) {
+    public boolean generate(Vector3Int pos, WritableWorld world, Random random, Rotation rotation) {
         int i = random.nextInt((int) (size + 1));
         Vector3Int.Mutable mutable = Vector3Int.zero().mutable();
 
         for(int j = 0; j < i; ++j) {
-            this.setPos(mutable, random, location, Math.min(j, spread));
+            this.setPos(mutable, random, pos, Math.min(j, spread));
             BlockType block = world.getBlockState(mutable).getBlockType();
             if(shouldPlace(getReplaceable(), block, exposed, random, world, mutable.getX(), mutable.getY(), mutable.getZ())) {
                 world.setBlockState(mutable, getMaterial(block), isApplyGravity());

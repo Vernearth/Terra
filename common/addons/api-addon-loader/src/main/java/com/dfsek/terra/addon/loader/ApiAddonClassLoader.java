@@ -7,16 +7,15 @@
 
 package com.dfsek.terra.addon.loader;
 
-import java.net.URL;
-import java.net.URLClassLoader;
+import java.net.*;
 
 
 public class ApiAddonClassLoader extends URLClassLoader {
-    static {
-        ClassLoader.registerAsParallelCapable();
-    }
-
-    public ApiAddonClassLoader(URL[] urls, ClassLoader parent) {
-        super(urls, parent);
-    }
+  static {
+    registerAsParallelCapable();
+  }
+  
+  public ApiAddonClassLoader(URL[] urls, ClassLoader parent) {
+    super(urls, parent);
+  }
 }

@@ -7,20 +7,16 @@
 
 package com.dfsek.terra.addons.flora.flora.gen;
 
-import java.util.ArrayList;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Random;
-
 import com.dfsek.terra.api.block.state.BlockState;
 import com.dfsek.terra.api.block.state.properties.enums.Direction;
 import com.dfsek.terra.api.noise.NoiseSampler;
 import com.dfsek.terra.api.structure.Structure;
 import com.dfsek.terra.api.util.Rotation;
-import com.dfsek.terra.api.util.collection.MaterialSet;
-import com.dfsek.terra.api.util.collection.ProbabilityCollection;
+import com.dfsek.terra.api.util.collection.*;
 import com.dfsek.terra.api.util.vector.Vector3Int;
 import com.dfsek.terra.api.world.WritableWorld;
+
+import java.util.*;
 
 
 public class TerraFlora implements Structure {
@@ -45,8 +41,8 @@ public class TerraFlora implements Structure {
 
         this.layers = new ArrayList<>();
         layers.forEach(layer -> {
-            for(int i = 0; i < layer.getLayers(); i++) {
-                this.layers.add(layer.getBlocks());
+            for(int i = 0; i < layer.layers(); i++) {
+                this.layers.add(layer.blocks());
             }
         });
     }
@@ -71,24 +67,24 @@ public class TerraFlora implements Structure {
     }
 
     @Override
-    public boolean generate(Vector3Int location, WritableWorld world, Random random, Rotation rotation) {
+    public boolean generate(Vector3Int pos, WritableWorld world, Random random, Rotation rotation) {
         boolean doRotation = testRotation.size() > 0;
         int size = layers.size();
         int c = ceiling ? -1 : 1;
 
-        EnumSet<Direction> faces = doRotation ? getFaces(location.mutable().add(0, c, 0).immutable(), world) : EnumSet.noneOf(
+        EnumSet<Direction> faces = doRotation ? getFaces(pos.mutable().add(0, c, 0).immutable(), world) : EnumSet.noneOf(
             Direction.class);
         if(doRotation && faces.size() == 0) return false; // Don't plant if no faces are valid.
 
         for(int i = 0; Math.abs(i) < size; i += c) { // Down if ceiling, up if floor
             int lvl = (Math.abs(i));
-            BlockState data = getStateCollection((ceiling ? lvl : size - lvl - 1)).get(distribution, location.getX(), location.getY(),
-                location.getZ(), world.getSeed());
+            BlockState data = getStateCollection((ceiling ? lvl : size - lvl - 1)).get(distribution, pos.getX(), pos.getY(),
+                pos.getZ(), world.getSeed());
             if(doRotation) {
                 Direction oneFace = new ArrayList<>(faces).get(
-                    new Random(location.getX() ^ location.getZ()).nextInt(faces.size())); // Get random face.
+                    new Random(pos.getX() ^ pos.getZ()).nextInt(faces.size())); // Get random face.
             }
-            world.setBlockState(location.mutable().add(0, i + c, 0).immutable(), data, physics);
+            world.setBlockState(pos.mutable().add(0, i + c, 0).immutable(), data, physics);
         }
         return true;
     }

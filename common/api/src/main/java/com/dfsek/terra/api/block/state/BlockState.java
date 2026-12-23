@@ -7,112 +7,207 @@
 
 package com.dfsek.terra.api.block.state;
 
-import java.util.function.Consumer;
-
 import com.dfsek.terra.api.Handle;
 import com.dfsek.terra.api.block.BlockType;
 import com.dfsek.terra.api.block.state.properties.Property;
+import com.dfsek.terra.api.util.Rotation;
+
+import java.util.function.Consumer;
 
 
 /**
  * Contains basic data about a {@link BlockType} in the world
  */
 public interface BlockState extends Handle {
-
-    /**
-     * Whether this {@link BlockState} matches another.
-     * <p>
-     * "matches" is defined as this {@link BlockState} holding a matching {@link #getBlockType()}.
-     *
-     * @param other Other {@link BlockState}
-     *
-     * @return Whether this state matches the other
-     */
-    boolean matches(BlockState other);
-
-    /**
-     * Check whether this {@link BlockState} has a {@link Property}.
-     *
-     * @param property Property to check for
-     *
-     * @return Whether this state has the property.
-     */
-    <T extends Comparable<T>> boolean has(Property<T> property);
-
-    /**
-     * Get the value of a {@link Property} on this state.
-     *
-     * @param property Property to get
-     *
-     * @return Value of the property
-     */
-    <T extends Comparable<T>> T get(Property<T> property);
-
-    /**
-     * Return a new {@link BlockState} with a {@link Property} set to a value.
-     *
-     * @param property Property to set
-     * @param value    Value of property
-     *
-     * @return New {@link BlockState} with property set.
-     */
-    <T extends Comparable<T>> BlockState set(Property<T> property, T value);
-
-    /**
-     * Perform an action on this {@link BlockState} if it contains a {@link Property}
-     *
-     * @param property Property to check for
-     * @param action   Action to perform if property is present
-     *
-     * @return This {@link BlockState}
-     */
-    default <T extends Comparable<T>> BlockState ifProperty(Property<T> property, Consumer<BlockState> action) {
-        if(has(property)) action.accept(this);
-        return this;
-    }
-
-    /**
-     * Set the value of a {@link Property} on this {@link BlockState} if it is present.
-     *
-     * @param property Property to check for/set.
-     * @param value    Value to set if property is present.
-     *
-     * @return Thie {@link BlockState}
-     */
-    default <T extends Comparable<T>> BlockState setIfPresent(Property<T> property, T value) {
-        if(has(property)) set(property, value);
-        return this;
-    }
-
-    /**
-     * Get the {@link BlockType} this state applies to.
-     *
-     * @return Block type.
-     */
-    BlockType getBlockType();
-
-    /**
-     * Get this state and its properties as a String
-     *
-     * @return String representation of this state
-     */
-    default String getAsString() {
-        return getAsString(true);
-    }
-
-    /**
-     * Get this state and its properties as a String
-     *
-     * @param properties Whether to include properties
-     *
-     * @return String representation of this state
-     */
-    String getAsString(boolean properties);
-
-    /**
-     * Get whether this BlockState is air
-     *
-     * @return Whether this state is air
-     */
-    boolean isAir();
+  
+  /**
+   * Whether this {@link BlockState} matches another.
+   * <p>
+   * "matches" is defined as this {@link BlockState} holding a matching {@link #getBlockType()}.
+   *
+   * @param other Other {@link BlockState}
+   * @return Whether this state matches the other
+   */
+  boolean matches(BlockState other);
+  
+  /**
+   * Check whether this {@link BlockState} has a {@link Property}.
+   *
+   * @param property Property to check for
+   * @return Whether this state has the property.
+   */
+  <T extends Comparable<T>> boolean has(Property<T> property);
+  
+  /**
+   * Get the value of a {@link Property} on this state.
+   *
+   * @param property Property to get
+   * @return Value of the property
+   */
+  <T extends Comparable<T>> T get(Property<T> property);
+  
+  /**
+   * Return a new {@link BlockState} with a {@link Property} set to a value.
+   *
+   * @param property Property to set
+   * @param value    Value of property
+   * @return New {@link BlockState} with property set.
+   */
+  <T extends Comparable<T>> BlockState set(Property<T> property, T value);
+  
+  /**
+   * Rotate this block state.
+   *
+   * @param rotation Rotation to apply
+   */
+  default void rotate(Rotation rotation) {
+    throw new UnsupportedOperationException("Block state " + this + " does not support rotation");
+  }
+  
+  /**
+   * Rotate this block state and return a new {@link BlockState}.
+   *
+   * @param rotation Rotation to apply
+   */
+  default BlockState rotateCopy(Rotation rotation) {
+    throw new UnsupportedOperationException("Block state " + this + " does not support rotation");
+  }
+  
+  /**
+   * Perform an action on this {@link BlockState} if it contains a {@link Property}
+   *
+   * @param property Property to check for
+   * @param action   Action to perform if property is present
+   * @return This {@link BlockState}
+   */
+  default <T extends Comparable<T>> BlockState ifProperty(Property<T> property, Consumer<BlockState> action) {
+    if (has(property)) action.accept(this);
+    return this;
+  }
+  
+  /**
+   * Set the value of a {@link Property} on this {@link BlockState} if it is present.
+   *
+   * @param property Property to check for/set.
+   * @param value    Value to set if property is present.
+   * @return Thie {@link BlockState}
+   */
+  default <T extends Comparable<T>> BlockState setIfPresent(Property<T> property, T value) {
+    if (has(property)) set(property, value);
+    return this;
+  }
+  
+  /**
+   * Get the {@link BlockType} this state applies to.
+   *
+   * @return Block type.
+   */
+  BlockType getBlockType();
+  
+  /**
+   * Get this state and its properties as a String
+   *
+   * @return String representation of this state
+   */
+  default String getAsString() {
+    return getAsString(true);
+  }
+  
+  /**
+   * Get this state and its properties as a String
+   *
+   * @param properties Whether to include properties
+   * @return String representation of this state
+   */
+  String getAsString(boolean properties);
+  
+  /**
+   * Check whether this {@link BlockState} matches a {@link BlockType}.
+   *
+   * @param type Block type to check for
+   * @return Whether this state matches the type
+   */
+  default boolean is(BlockType type) {
+    return false;
+  }
+  
+  /**
+   * Check whether this {@link BlockState} matches a {@link String} tag.
+   *
+   * @param tag Tag to check for
+   * @return Whether this state matches the tag
+   */
+  default boolean is(String tag) {
+    return false;
+  }
+  
+  /**
+   * Get whether this BlockState is air
+   *
+   * @return Whether this state is air
+   */
+  boolean isAir();
+  
+  /**
+   * Get whether this BlockState is solid
+   *
+   * @return Whether this state is solid
+   */
+  default boolean isSolid() {
+    return false;
+  }
+  
+  /**
+   * Get whether this BlockState is occluding
+   *
+   * @return Whether this state is occluding
+   */
+  default boolean isOccluding() {
+    return false;
+  }
+  
+  /**
+   * Get whether this BlockState is a block
+   *
+   * @return Whether this state is a block
+   */
+  default boolean isBlock() {
+    return false;
+  }
+  
+  /**
+   * Get whether this BlockState is a fluid
+   *
+   * @return Whether this state is a fluid
+   */
+  default boolean isLiquid() {
+    return false;
+  }
+  
+  /**
+   * Get whether this BlockState is water
+   *
+   * @return Whether this state is water
+   */
+  default boolean isWater() {
+    return false;
+  }
+  
+  /**
+   * Get whether this BlockState is lava
+   *
+   * @return Whether this state is lava
+   */
+  default boolean isLava() {
+    return false;
+  }
+  
+  /**
+   * Get whether this BlockState is a chest
+   *
+   * @return Whether this state is a chest
+   */
+  default boolean isChest() {
+    return false;
+  }
 }

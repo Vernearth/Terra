@@ -1,6 +1,6 @@
 schema-version: 1
 contributors:
-  - Terra contributors
+  - Terra contributors & Carrara
 id: config-locators
 version: @VERSION@
 entrypoints:
@@ -12,4 +12,3 @@ website:
 license: MIT License
 depends:
   config-feature: "1.+"
-  generation-stage-feature: "1.+"

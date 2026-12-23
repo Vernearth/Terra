@@ -1,0 +1,119 @@
+// Exemplo de uso das funções de rotação 2D e 3D em TerraScript
+
+// --- Exemplo de rotação 2D ---
+// Uso básico: rotate2D(x, z, angle, coordinate)
+// Uso otimizado: rotate2D(x, z, angle, coordinate, cos, sin)
+
+// Bloco original na posição (5, 0, 3)
+block(5, 0, 3, "stone")
+
+// Rotacionar 90 graus e obter apenas coordenada X
+rotatedX = rotate2D(5, 3, 90, "x")
+// rotatedX será -3 (arredondado)
+
+// Rotacionar 90 graus e obter apenas coordenada Z  
+rotatedZ = rotate2D(5, 3, 90, "z")
+// rotatedZ será 5 (arredondado)
+
+// Colocar bloco na posição rotacionada
+block(rotatedX, 0, rotatedZ, "cobblestone")
+
+// Uso otimizado com cos/sin pré-calculados
+cos90 = cos(90 * PI / 180)  // 0
+sin90 = sin(90 * PI / 180)  // 1
+rotatedX_opt = rotate2D(5, 3, 90, "x", cos90, sin90)
+block(rotatedX_opt, 1, rotatedZ, "oak_planks")
+
+// --- Loop com rotação 2D ---
+// Criar círculo de blocos usando rotação
+for(i = 0; i < 8; i = i + 1) {
+    angle = i * 45  // 45 graus entre cada bloco
+    radius = 5
+    
+    // Rotacionar ponto (radius, 0) ao redor da origem
+    circleX = rotate2D(radius, 0, angle, "x")
+    circleZ = rotate2D(radius, 0, angle, "z")
+    
+    block(circleX, 0, circleZ, "gold_block")
+}
+
+// --- Exemplo de rotação 3D ---
+// Uso básico: rotate3D(x, y, z, yaw, pitch, roll, coordinate)
+// Uso otimizado: rotate3D(x, y, z, yaw, pitch, roll, coordinate, cosYaw, sinYaw, cosPitch, sinPitch, cosRoll, sinRoll)
+
+// Bloco original na posição (3, 2, 4)
+block(3, 2, 4, "diamond_block")
+
+// Rotacionar 45 graus em Y (yaw), 30 em X (pitch), 15 em Z (roll)
+rotated3D_X = rotate3D(3, 2, 4, 45, 30, 15, "x")
+rotated3D_Y = rotate3D(3, 2, 4, 45, 30, 15, "y") 
+rotated3D_Z = rotate3D(3, 2, 4, 45, 30, 15, "z")
+
+// Colocar bloco na posição 3D rotacionada
+block(rotated3D_X, rotated3D_Y, rotated3D_Z, "emerald_block")
+
+// Uso otimizado com valores trigonométricos pré-calculados
+yaw = 45 * PI / 180
+pitch = 30 * PI / 180  
+roll = 15 * PI / 180
+
+cosYaw = cos(yaw)
+sinYaw = sin(yaw)
+cosPitch = cos(pitch)
+sinPitch = sin(pitch)
+cosRoll = cos(roll)
+sinRoll = sin(roll)
+
+rotated3D_X_opt = rotate3D(3, 2, 4, 45, 30, 15, "x", cosYaw, sinYaw, cosPitch, sinPitch, cosRoll, sinRoll)
+rotated3D_Y_opt = rotate3D(3, 2, 4, 45, 30, 15, "y", cosYaw, sinYaw, cosPitch, sinPitch, cosRoll, sinRoll)
+rotated3D_Z_opt = rotate3D(3, 2, 4, 45, 30, 15, "z", cosYaw, sinYaw, cosPitch, sinPitch, cosRoll, sinRoll)
+
+block(rotated3D_X_opt, rotated3D_Y_opt + 1, rotated3D_Z_opt, "iron_block")
+
+// --- Estrutura complexa com rotação 3D ---
+// Criar espiral usando rotação 3D
+for(i = 0; i < 20; i = i + 1) {
+    height = i * 2
+    angle = i * 18  // 18 graus por passo
+    
+    // Ponto base (5, height, 0)
+    spiralX = rotate3D(5, height, 0, angle, 0, 0, "x")
+    spiralY = rotate3D(5, height, 0, angle, 0, 0, "y")
+    spiralZ = rotate3D(5, height, 0, angle, 0, 0, "z")
+    
+    block(spiralX, spiralY, spiralZ, "glowstone")
+}
+
+// --- Estrutura simétrica com rotação ---
+// Criar estrutura simétrica rotacionando em múltiplos ângulos
+baseX = 10
+baseZ = 0
+
+for(rotation = 0; rotation < 360; rotation = rotation + 90) {
+    // Rotacionar posição base
+    symX = rotate2D(baseX, baseZ, rotation, "x")
+    symZ = rotate2D(baseX, baseZ, rotation, "z")
+    
+    // Criar linha de blocos
+    for(offset = -2; offset <= 2; offset = offset + 1) {
+        block(symX + offset, 0, symZ, "stone_bricks")
+        block(symX, 1, symZ + offset, "stone_bricks")
+    }
+}
+
+// --- Exemplo de performance: múltiplas rotações com mesmo ângulo ---
+// Calcular cos/sin uma vez e reutilizar
+fixedAngle = 60
+cosFixed = cos(fixedAngle * PI / 180)
+sinFixed = sin(fixedAngle * PI / 180)
+
+// Usar valores pré-calculados para múltiplas rotações
+for(i = 0; i < 10; i = i + 1) {
+    x = i * 3
+    z = 5
+    
+    rotatedX_fast = rotate2D(x, z, fixedAngle, "x", cosFixed, sinFixed)
+    rotatedZ_fast = rotate2D(x, z, fixedAngle, "z", cosFixed, sinFixed)
+    
+    block(rotatedX_fast, 0, rotatedZ_fast, "quartz_block")
+}

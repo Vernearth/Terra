@@ -11,14 +11,17 @@ import com.dfsek.paralithic.functions.dynamic.Context;
 import com.dfsek.paralithic.functions.dynamic.DynamicFunction;
 import com.dfsek.paralithic.node.Statefulness;
 
+import com.dfsek.terra.addons.noise.samplers.noise.ExpressionFunction;
 import com.dfsek.terra.api.noise.NoiseSampler;
 
 
 public class NoiseFunction2 implements DynamicFunction {
     private final NoiseSampler gen;
+    private final ExpressionFunction expression;
 
     public NoiseFunction2(NoiseSampler gen) {
         this.gen = gen;
+        this.expression = gen instanceof ExpressionFunction function ? function : null;
     }
 
     @Override
@@ -28,7 +31,14 @@ public class NoiseFunction2 implements DynamicFunction {
 
     @Override
     public double eval(Context context, double... args) {
-        return gen.noise(((SeedContext) context).getSeed(), args[0], args[1]);
+        return eval(context, args[0], args[1]);
+    }
+
+    /** The one compiled expressions call: without an array for each block. */
+    @Override
+    public double eval(Context context, double a, double b) {
+        SeedContext world = (SeedContext) context;
+        return expression != null ? expression.noise(world, a, b) : gen.noise(world.seed(), a, b);
     }
 
     @Override

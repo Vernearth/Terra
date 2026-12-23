@@ -12,12 +12,5 @@ import com.dfsek.terra.api.world.chunk.ChunkAccess;
 
 
 public interface ProtoChunk extends ChunkAccess {
-    /**
-     * Get the maximum height for the chunk.
-     * <p>
-     * Setting blocks at or above this height will do nothing.
-     *
-     * @return the maximum height
-     */
-    int getMaxHeight();
+
 }

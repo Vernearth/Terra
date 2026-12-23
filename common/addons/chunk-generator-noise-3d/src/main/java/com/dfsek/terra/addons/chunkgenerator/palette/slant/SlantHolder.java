@@ -1,5 +1,6 @@
 package com.dfsek.terra.addons.chunkgenerator.palette.slant;
 
+import com.dfsek.terra.api.world.chunk.generation.util.Palette;
 import java.util.List;
 
 import com.dfsek.terra.addons.chunkgenerator.generation.math.SlantCalculationMethod;
@@ -23,6 +24,11 @@ public interface SlantHolder {
         public PaletteHolder getPalette(double slant) {
             throw new UnsupportedOperationException("Empty holder cannot return a palette");
         }
+
+        @Override
+        public boolean always(Palette palette, int y) {
+            return true;
+        }
     };
 
     static SlantHolder of(List<SlantHolder.Layer> layers, int slantDepth, SlantCalculationMethod calculationMethod) {
@@ -39,6 +45,9 @@ public interface SlantHolder {
     boolean isInSlantThreshold(double slant);
 
     PaletteHolder getPalette(double slant);
+
+    /** Whether every slant has this palette at a height. Then there is no need to know the slant. */
+    boolean always(Palette palette, int y);
 
 
     record Layer(PaletteHolder palette, double threshold) {

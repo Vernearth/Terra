@@ -25,21 +25,11 @@ public class FeatureStageTemplate implements ObjectTemplate<GenerationStage>, Va
 
     @Value("blend.sampler")
     @Default
-    private NoiseSampler blendSampler = new NoiseSampler() {
-        @Override
-        public double noise(long seed, double x, double y) {
-            return 0;
-        }
-
-        @Override
-        public double noise(long seed, double x, double y, double z) {
-            return 0;
-        }
-    };
+    private NoiseSampler blendSampler = NoiseSampler.zero();
 
     @Value("blend.amplitude")
     @Default
-    private double blendAmplitude = 0d;
+    private double blendAmplitude = 0.0d;
 
     public FeatureStageTemplate(Platform platform, PropertyKey<BiomeFeatures> biomeFeaturesKey) {
         this.platform = platform;

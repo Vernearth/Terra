@@ -7,6 +7,9 @@
 
 package com.dfsek.terra.addons.biome.pipeline.v2.config;
 
+import java.nio.file.Path;
+import com.dfsek.terra.addons.biome.pipeline.v2.stable.StableWeights;
+import com.dfsek.terra.addons.biome.pipeline.v2.stable.Weighted;
 import com.dfsek.tectonic.api.config.template.annotations.Default;
 import com.dfsek.tectonic.api.config.template.annotations.Description;
 import com.dfsek.tectonic.api.config.template.annotations.Value;
@@ -48,8 +51,20 @@ public class BiomePipelineTemplate implements ObjectTemplate<BiomeProvider> {
     @Description("A list of pipeline stages to apply to the result of #source")
     private @Meta List<@Meta Stage> stages;
 
+    private final Path layout;
+    
+    /** @param layout file with the places of the biomes of this pack */
+    public BiomePipelineTemplate(Path layout) {
+        this.layout = layout;
+    }
+    
     @Override
     public BiomeProvider get() {
-        return new PipelineBiomeProvider(new PipelineImpl(source, stages, resolution, 128), resolution, blendSampler, blendAmplitude);
+        StableWeights places = new StableWeights(layout);
+        if(source instanceof Weighted weighted) weighted.keepPlaces(places);
+        for(Stage stage : stages) if(stage instanceof Weighted weighted) weighted.keepPlaces(places);
+        BiomeProvider provider = new PipelineBiomeProvider(new PipelineImpl(source, stages, resolution, 128), resolution, blendSampler, blendAmplitude);
+        places.save(); // only now: a distribution with an error must not move anything
+        return provider;
     }
 }

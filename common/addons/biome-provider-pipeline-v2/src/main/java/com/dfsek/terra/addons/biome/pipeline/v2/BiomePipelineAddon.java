@@ -17,6 +17,7 @@ import com.dfsek.terra.addons.biome.pipeline.v2.api.biome.PipelineBiome;
 import com.dfsek.terra.addons.biome.pipeline.v2.config.BiomePipelineTemplate;
 import com.dfsek.terra.addons.biome.pipeline.v2.config.PipelineBiomeLoader;
 import com.dfsek.terra.addons.biome.pipeline.v2.config.source.SamplerSourceTemplate;
+import com.dfsek.terra.addons.biome.pipeline.v2.config.source.WorldSourceTemplate;
 import com.dfsek.terra.addons.biome.pipeline.v2.config.stage.expander.ExpanderStageTemplate;
 import com.dfsek.terra.addons.biome.pipeline.v2.config.stage.mutator.BorderListStageTemplate;
 import com.dfsek.terra.addons.biome.pipeline.v2.config.stage.mutator.BorderStageTemplate;
@@ -60,12 +61,14 @@ public class BiomePipelineAddon implements AddonInitializer {
             .then(event -> {
                 CheckedRegistry<Supplier<ObjectTemplate<BiomeProvider>>> providerRegistry = event.getPack().getOrCreateRegistry(
                     PROVIDER_REGISTRY_KEY);
-                providerRegistry.register(addon.key("PIPELINE"), BiomePipelineTemplate::new);
+                providerRegistry.register(addon.key("PIPELINE"), () -> new BiomePipelineTemplate(
+                    platform.getDataFolder().toPath().resolve("layouts").resolve(event.getPack().getID() + ".txt")));
             })
             .then(event -> {
                 CheckedRegistry<Supplier<ObjectTemplate<Source>>> sourceRegistry = event.getPack().getOrCreateRegistry(
                     SOURCE_REGISTRY_KEY);
                 sourceRegistry.register(addon.key("SAMPLER"), SamplerSourceTemplate::new);
+                sourceRegistry.register(addon.key("WORLD"), () -> new WorldSourceTemplate(event.getPack()));
             })
             .then(event -> {
                 CheckedRegistry<Supplier<ObjectTemplate<Stage>>> stageRegistry = event.getPack().getOrCreateRegistry(

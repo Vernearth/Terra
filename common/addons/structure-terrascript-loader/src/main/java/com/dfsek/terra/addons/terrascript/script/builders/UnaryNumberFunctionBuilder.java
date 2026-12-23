@@ -40,7 +40,7 @@ public class UnaryNumberFunctionBuilder implements FunctionBuilder<Function<Numb
             }
 
             @Override
-            public Position getPosition() {
+            public Position position() {
                 return position;
             }
         };

@@ -23,7 +23,7 @@ public abstract class BinaryOperation<I, O> implements Returnable<O> {
     }
 
     @Override
-    public Position getPosition() {
+    public Position position() {
         return start;
     }
 }

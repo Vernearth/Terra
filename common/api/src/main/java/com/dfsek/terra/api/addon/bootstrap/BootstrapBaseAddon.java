@@ -7,9 +7,9 @@
 
 package com.dfsek.terra.api.addon.bootstrap;
 
-import java.nio.file.Path;
-
 import com.dfsek.terra.api.addon.BaseAddon;
+
+import java.nio.file.Path;
 
 
 /**
@@ -24,13 +24,12 @@ import com.dfsek.terra.api.addon.BaseAddon;
  * @param <T> Type of addon this bootstrap addon loads
  */
 public interface BootstrapBaseAddon<T extends BaseAddon> extends BaseAddon {
-    /**
-     * Load all the relevant addons in the specified path.
-     *
-     * @param addonsFolder Path containing addons.
-     * @param parent       parent class loader
-     *
-     * @return Loaded addons
-     */
-    Iterable<T> loadAddons(Path addonsFolder, BootstrapAddonClassLoader parent);
+  /**
+   * Load all the relevant addons in the specified path.
+   *
+   * @param addonsFolder Path containing addons.
+   * @param parent       parent class loader
+   * @return Loaded addons
+   */
+  Iterable<T> loadAddons(Path addonsFolder, BootstrapAddonClassLoader parent);
 }

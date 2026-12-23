@@ -7,6 +7,8 @@
 
 package com.dfsek.terra.addons.biome.pipeline.v2.stage.mutators;
 
+import com.dfsek.terra.addons.biome.pipeline.v2.stable.StableWeights;
+import com.dfsek.terra.addons.biome.pipeline.v2.stable.Weighted;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -22,12 +24,12 @@ import com.dfsek.terra.api.util.collection.ProbabilityCollection;
 import com.dfsek.terra.api.util.vector.Vector2Int;
 
 
-public class BorderListStage implements Stage {
+public class BorderListStage implements Stage, Weighted {
     private final String border;
     private final NoiseSampler noiseSampler;
-    private final ProbabilityCollection<PipelineBiome> replaceDefault;
+    private ProbabilityCollection<PipelineBiome> replaceDefault;
     private final String defaultReplace;
-    private final Map<PipelineBiome, ProbabilityCollection<PipelineBiome>> replace;
+    private Map<PipelineBiome, ProbabilityCollection<PipelineBiome>> replace;
 
     private final Vector2Int[] borderPoints;
 
@@ -83,5 +85,13 @@ public class BorderListStage implements Stage {
     @Override
     public int maxRelativeReadDistance() {
         return 1;
+    }
+    
+    @Override
+    public void keepPlaces(StableWeights places) {
+        replaceDefault = places.keep("border_list " + border + " " + defaultReplace, noiseSampler, replaceDefault);
+        Map<PipelineBiome, ProbabilityCollection<PipelineBiome>> kept = new java.util.HashMap<>();
+        replace.forEach((biome, list) -> kept.put(biome, places.keep("border_list " + border + " " + defaultReplace + " " + biome.getID(), noiseSampler, list)));
+        replace = kept;
     }
 }

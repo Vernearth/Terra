@@ -32,7 +32,7 @@ public class RecursionsFunction implements Function<Number> {
     }
 
     @Override
-    public Position getPosition() {
+    public Position position() {
         return position;
     }
 }

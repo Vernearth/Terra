@@ -25,7 +25,7 @@ public abstract class VariableAssignmentNode<T> implements Item<T> {
     }
 
     @Override
-    public Position getPosition() {
+    public Position position() {
         return position;
     }
 }

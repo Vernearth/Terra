@@ -34,7 +34,7 @@ public class EntityFunction implements Function<Void> {
                           Position position) {
         this.position = position;
         this.platform = platform;
-        if(!(data instanceof ConstantExpression)) throw new ParseException("Entity data must be constant", data.getPosition());
+        if(!(data instanceof ConstantExpression)) throw new ParseException("Entity data must be constant", data.position());
 
         this.data = platform.getWorldHandle().getEntity(((ConstantExpression<String>) data).getConstant());
         this.x = x;
@@ -59,7 +59,7 @@ public class EntityFunction implements Function<Void> {
     }
 
     @Override
-    public Position getPosition() {
+    public Position position() {
         return position;
     }
 

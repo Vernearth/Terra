@@ -45,7 +45,7 @@ public class GetMarkFunction implements Function<String> {
     }
 
     @Override
-    public Position getPosition() {
+    public Position position() {
         return position;
     }
 

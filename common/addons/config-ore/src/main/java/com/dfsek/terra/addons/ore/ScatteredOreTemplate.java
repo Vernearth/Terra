@@ -8,17 +8,16 @@
 package com.dfsek.terra.addons.ore;
 
 import com.dfsek.tectonic.api.config.template.annotations.Value;
-
 import com.dfsek.terra.api.config.meta.Meta;
 
 
-@SuppressWarnings({ "unused", "FieldMayBeFinal" })
+@SuppressWarnings({"unused", "FieldMayBeFinal"})
 public class ScatteredOreTemplate extends OreTemplate {
-    @Value("size")
-    private @Meta int spread = 7;
-
-
-    public int getSpread() {
-        return spread;
-    }
+  @Value("size")
+  private @Meta int spread = 7;
+  
+  
+  public int getSpread() {
+    return spread;
+  }
 }

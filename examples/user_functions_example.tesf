@@ -1,0 +1,92 @@
+// Exemplo de uso de funções definidas pelo usuário em TerraScript
+
+// Definir uma função simples
+define("square", 
+  [return(x * x)], 
+  ["x"])
+
+// Definir função com múltiplos parâmetros
+define("addAndMultiply", 
+  [return((a + b) * c)], 
+  ["a", "b", "c"])
+
+// Definir função para criar círculo
+define("makeCircle", 
+  [
+    for(angle = 0; angle < 360; angle = angle + step) {
+      x = call("rotate2D", radius, 0, angle, "x")
+      z = call("rotate2D", radius, 0, angle, "z")
+      block(x, y, z, blockType)
+    }
+  ], 
+  ["radius", "y", "step", "blockType"])
+
+// Definir função para criar parede
+define("makeWall", 
+  [
+    for(i = 0; i < length; i = i + 1) {
+      block(x + i, y, z, material)
+      block(x + i, y + 1, z, material)
+    }
+  ], 
+  ["x", "y", "z", "length", "material"])
+
+// Usar as funções definidas
+
+// Criar um quadrado 5x5 na origem
+for(i = -2; i <= 2; i = i + 1) {
+  for(j = -2; j <= 2; j = j + 1) {
+    block(i, 0, j, "stone")
+  }
+}
+
+// Usar função square
+result = call("square", 7)
+block(result + 10, 0, 0, "gold_block") // coloca gold_block na posição 59
+
+// Usar função addAndMultiply
+calc = call("addAndMultiply", 3, 4, 2) // (3 + 4) * 2 = 14
+block(calc, 1, 0, "diamond_block")
+
+// Criar círculo usando função definida
+call("makeCircle", 5, 1, 30, "oak_planks")
+
+// Criar parede usando função definida
+call("makeWall", 0, 0, 10, 8, "cobblestone")
+
+// Definir função recursiva
+define("fibonacci", 
+  [
+    if(n <= 1, 
+      return(n), 
+      return(call("fibonacci", n - 1) + call("fibonacci", n - 2))
+    )
+  ], 
+  ["n"])
+
+// Testar função recursiva
+fib5 = call("fibonacci", 5)
+block(fib5, 2, 0, "emerald_block") // fib5 = 5
+
+// Definir função com lógica complexa
+define("smartBlock", 
+  [
+    height = call("distance", x, y, z, originX(), originY(), originZ())
+    
+    if(range(height, 0, 5), 
+      return("stone"),
+      if(range(height, 5, 10), 
+        return("cobblestone"),
+        return("dirt")
+      )
+    )
+  ], 
+  ["x", "y", "z"])
+
+// Usar função inteligente
+for(i = 0; i < 20; i = i + 1) {
+  for(j = 0; j < 20; j = j + 1) {
+    blockType = call("smartBlock", i - 10, 0, j - 10)
+    block(i - 10, 0, j - 10, blockType)
+  }
+}

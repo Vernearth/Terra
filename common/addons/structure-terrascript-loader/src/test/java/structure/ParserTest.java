@@ -84,7 +84,7 @@ public class ParserTest {
         }
 
         @Override
-        public Position getPosition() {
+        public Position position() {
             return position;
         }
 

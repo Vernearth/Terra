@@ -17,8 +17,8 @@ public class SingletonStructure implements Structure {
     }
 
     @Override
-    public boolean generate(Vector3Int location, WritableWorld world, Random random, Rotation rotation) {
-        world.setBlockState(location, blockState);
+    public boolean generate(Vector3Int pos, WritableWorld world, Random random, Rotation rotation) {
+        world.setBlockState(pos, blockState);
         return true;
     }
 }

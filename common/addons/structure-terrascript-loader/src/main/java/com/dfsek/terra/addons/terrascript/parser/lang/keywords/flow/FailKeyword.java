@@ -14,25 +14,15 @@ import com.dfsek.terra.addons.terrascript.parser.lang.Scope;
 import com.dfsek.terra.addons.terrascript.tokenizer.Position;
 
 
-public class FailKeyword implements Keyword<Block.ReturnInfo<?>> {
-    private final Position position;
-
-    public FailKeyword(Position position) {
-        this.position = position;
-    }
-
-    @Override
-    public Block.ReturnInfo<?> apply(ImplementationArguments implementationArguments, Scope scope) {
-        return new Block.ReturnInfo<>(Block.ReturnLevel.FAIL, null);
-    }
-
-    @Override
-    public Position getPosition() {
-        return position;
-    }
-
-    @Override
-    public ReturnType returnType() {
-        return ReturnType.VOID;
-    }
+public record FailKeyword(Position position) implements Keyword<Block.ReturnInfo<?>> {
+  
+  @Override
+  public Block.ReturnInfo<?> apply(ImplementationArguments implementationArguments, Scope scope) {
+    return new Block.ReturnInfo<>(Block.ReturnLevel.FAIL, null);
+  }
+  
+  @Override
+  public ReturnType returnType() {
+    return ReturnType.VOID;
+  }
 }

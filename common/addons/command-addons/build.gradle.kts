@@ -1,5 +1,6 @@
 version = version("1.0.0")
 
 dependencies {
-    compileOnlyApi(project(":common:addons:manifest-addon-loader"))
+  compileOnlyApi(project(":common:addons:manifest-addon-loader"))
+  compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
 }

@@ -1,6 +1,6 @@
 schema-version: 1
 contributors:
-  - Terra contributors
+  - Terra contributors & Carrara
 id: config-feature
 version: @VERSION@
 entrypoints:
@@ -10,5 +10,3 @@ website:
   source: https://github.com/PolyhedralDev/Terra
   docs: https://terra.polydev.org
 license: MIT License
-depends:
-  generation-stage-feature: "1.+"

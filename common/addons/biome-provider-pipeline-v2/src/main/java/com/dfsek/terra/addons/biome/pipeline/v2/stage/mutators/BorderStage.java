@@ -7,6 +7,8 @@
 
 package com.dfsek.terra.addons.biome.pipeline.v2.stage.mutators;
 
+import com.dfsek.terra.addons.biome.pipeline.v2.stable.StableWeights;
+import com.dfsek.terra.addons.biome.pipeline.v2.stable.Weighted;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -21,10 +23,10 @@ import com.dfsek.terra.api.util.collection.ProbabilityCollection;
 import com.dfsek.terra.api.util.vector.Vector2Int;
 
 
-public class BorderStage implements Stage {
+public class BorderStage implements Stage, Weighted {
     private final String border;
     private final NoiseSampler noiseSampler;
-    private final ProbabilityCollection<PipelineBiome> replace;
+    private ProbabilityCollection<PipelineBiome> replace;
     private final String replaceTag;
     private final Vector2Int[] borderPoints;
 
@@ -77,5 +79,10 @@ public class BorderStage implements Stage {
     @Override
     public int maxRelativeReadDistance() {
         return 1;
+    }
+    
+    @Override
+    public void keepPlaces(StableWeights places) {
+        replace = places.keep("border " + border + " " + replaceTag, noiseSampler, replace);
     }
 }

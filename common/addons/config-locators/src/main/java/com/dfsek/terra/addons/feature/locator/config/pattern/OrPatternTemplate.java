@@ -11,29 +11,28 @@ import com.dfsek.tectonic.api.config.template.ValidatedConfigTemplate;
 import com.dfsek.tectonic.api.config.template.annotations.Value;
 import com.dfsek.tectonic.api.config.template.object.ObjectTemplate;
 import com.dfsek.tectonic.api.exception.ValidationException;
-
-import java.util.List;
-
 import com.dfsek.terra.addons.feature.locator.patterns.Pattern;
 import com.dfsek.terra.api.config.meta.Meta;
 
+import java.util.List;
+
 
 public class OrPatternTemplate implements ObjectTemplate<Pattern>, ValidatedConfigTemplate {
-    @Value("patterns")
-    private @Meta List<@Meta Pattern> patterns;
-
-    @Override
-    public Pattern get() {
-        Pattern current = patterns.remove(0);
-        while(!patterns.isEmpty()) {
-            current = current.or(patterns.remove(0));
-        }
-        return current;
+  @Value("patterns")
+  private @Meta List<@Meta Pattern> patterns;
+  
+  @Override
+  public Pattern get() {
+    Pattern current = patterns.remove(0);
+    while (!patterns.isEmpty()) {
+      current = current.or(patterns.remove(0));
     }
-
-    @Override
-    public boolean validate() throws ValidationException {
-        if(patterns.isEmpty()) throw new ValidationException("AND Pattern must specify at least 1 pattern.");
-        return true;
-    }
+    return current;
+  }
+  
+  @Override
+  public boolean validate() throws ValidationException {
+    if (patterns.isEmpty()) throw new ValidationException("AND Pattern must specify at least 1 pattern.");
+    return true;
+  }
 }

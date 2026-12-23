@@ -44,7 +44,7 @@ public class UnaryBooleanFunctionBuilder implements FunctionBuilder<Function<Voi
             }
 
             @Override
-            public Position getPosition() {
+            public Position position() {
                 return position;
             }
         };

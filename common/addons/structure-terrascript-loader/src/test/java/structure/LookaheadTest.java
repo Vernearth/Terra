@@ -20,10 +20,10 @@ public class LookaheadTest {
         Lookahead lookahead = new Lookahead(new StringReader("Test string..."));
 
         for(int i = 0; lookahead.next(i) != null; i++) {
-            System.out.print(lookahead.next(i).getCharacter());
+            System.out.print(lookahead.next(i).character());
         }
         while(lookahead.next(0) != null) {
-            System.out.print(lookahead.consume().getCharacter());
+            System.out.print(lookahead.consume().character());
         }
     }
 }

@@ -53,7 +53,7 @@ public class SamplerFunction implements Function<Number> {
     }
 
     @Override
-    public Position getPosition() {
+    public Position position() {
         return position;
     }
 

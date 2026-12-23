@@ -7,11 +7,10 @@
 
 package com.dfsek.terra.api.handle;
 
-import org.jetbrains.annotations.Contract;
-import org.jetbrains.annotations.NotNull;
-
+import com.dfsek.terra.api.block.Tag;
 import com.dfsek.terra.api.block.state.BlockState;
 import com.dfsek.terra.api.entity.EntityType;
+import org.jetbrains.annotations.*;
 
 
 /**
@@ -21,6 +20,10 @@ public interface WorldHandle {
     @NotNull
     @Contract("_ -> new")
     BlockState createBlockState(@NotNull String data);
+    
+    @NotNull
+    @Contract("_ -> new")
+    Tag createTag(@NotNull String data);
 
     @NotNull
     @Contract(pure = true)
@@ -28,4 +31,15 @@ public interface WorldHandle {
 
     @NotNull
     EntityType getEntity(@NotNull String id);
+
+    /** The block written like this, or null when there is none, without a word about it. */
+    default BlockState findBlockState(@NotNull String data) {
+        BlockState state = createBlockState(data);
+        return state.isAir() && !data.contains("air") ? null : state;
+    }
+
+    /** The names of all the blocks, without the namespace of the game. */
+    default java.util.Collection<String> blockNames() {
+        return java.util.List.of();
+    }
 }

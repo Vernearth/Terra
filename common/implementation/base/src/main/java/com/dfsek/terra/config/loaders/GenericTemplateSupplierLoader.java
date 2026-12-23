@@ -44,10 +44,15 @@ public class GenericTemplateSupplierLoader<T> implements TypeLoader<T> {
     public T load(@NotNull AnnotatedType t, @NotNull Object c, ConfigLoader loader, DepthTracker depthTracker) throws LoadException {
         Map<String, Object> map = (Map<String, Object>) c;
         String type = (String) map.get("type");
+        if (type == null) throw new LoadException("Value \"type\" was not found in the provided config. Accepted: " + accepted(), depthTracker);
         return loader
             .load(registry.getByID(type)
-                .orElseThrow(() -> new LoadException("No such entry: " + map.get("type"), depthTracker))
+                .orElseThrow(() -> new LoadException("No such Type matching \"" + type + "\" was found in this registry. Registry contains items: " + accepted(), depthTracker))
                 .get(), new MapConfiguration(map), depthTracker.intrinsic("With type \"" + type + "\"")).get();
 
+    }
+
+    private String accepted() {
+        return registry.keys().stream().map(key -> "\n - " + key).sorted().collect(java.util.stream.Collectors.joining());
     }
 }

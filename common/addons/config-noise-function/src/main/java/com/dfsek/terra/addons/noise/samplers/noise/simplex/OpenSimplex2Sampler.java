@@ -357,4 +357,13 @@ public class OpenSimplex2Sampler extends SimplexStyleSampler {
         out[3] *= 32.69428253173828125;
         return out;
     }
+
+    /**
+     * Measured on millions of places, searching uphill from the steepest: at most 6.45 for a distance of 1, and jumps of 0.006 where the
+     * grids meet. A little is added to both.
+     */
+    @Override
+    public double maxSlope() {
+        return 7 * Math.abs(frequency) + 0.01;
+    }
 }

@@ -7,17 +7,36 @@
 
 package com.dfsek.terra.addons.noise.paralithic.noise;
 
-import com.dfsek.paralithic.functions.dynamic.Context;
+import com.dfsek.paralithic.functions.dynamic.KeyedContext;
 
 
-public class SeedContext implements Context {
-    private final long seed;
+/** The world an expression is calculated in. */
+public class SeedContext implements KeyedContext {
+    private final long seed, world;
 
     public SeedContext(long seed) {
-        this.seed = seed;
+        this(seed, seed);
     }
 
-    public long getSeed() {
+    /**
+     * @param seed  the one of the noise, with the salt of the sampler
+     * @param world the one of the world, for what is the same in every sampler
+     */
+    public SeedContext(long seed, long world) {
+        this.seed = seed;
+        this.world = world;
+    }
+
+    public final long seed() {
+        return seed;
+    }
+
+    public final long world() {
+        return world;
+    }
+
+    @Override
+    public final long key() {
         return seed;
     }
 }

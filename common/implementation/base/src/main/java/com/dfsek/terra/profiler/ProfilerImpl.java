@@ -39,6 +39,9 @@ public class ProfilerImpl implements Profiler {
     private static final ThreadLocal<Map<String, List<Long>>> TIMINGS = ThreadLocal.withInitial(HashMap::new);
     private static final ThreadLocal<Boolean> SAFE = ThreadLocal.withInitial(() -> false);
     private static final ThreadLocal<MutableInteger> STACK_SIZE = ThreadLocal.withInitial(() -> new MutableInteger(0));
+    // whether this thread's TIMINGS map is already in accessibleThreadMaps. Checking timingsMap.isEmpty() instead
+    // re-added the map after every reset(), so each thread was counted twice, three times... after resets.
+    private static final ThreadLocal<Boolean> REGISTERED = ThreadLocal.withInitial(() -> false);
     private static boolean instantiated = false;
     private final List<Map<String, List<Long>>> accessibleThreadMaps = new ArrayList<>();
     private volatile boolean running = false;
@@ -71,10 +74,11 @@ public class ProfilerImpl implements Profiler {
 
                 Map<String, List<Long>> timingsMap = TIMINGS.get();
 
-                if(timingsMap.isEmpty()) {
+                if(!REGISTERED.get()) {
                     synchronized(accessibleThreadMaps) {
                         accessibleThreadMaps.add(timingsMap);
                     }
+                    REGISTERED.set(true);
                 }
 
                 Frame top = stack.pop();
@@ -105,7 +109,9 @@ public class ProfilerImpl implements Profiler {
     @Override
     public void reset() {
         logger.info("Resetting Terra profiler");
-        accessibleThreadMaps.forEach(Map::clear);
+        synchronized(accessibleThreadMaps) {
+            accessibleThreadMaps.forEach(Map::clear);
+        }
     }
 
     @Override

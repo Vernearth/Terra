@@ -21,6 +21,7 @@ import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 
 import com.dfsek.terra.addons.chunkgenerator.config.noise.BiomeNoiseProperties;
+import com.dfsek.terra.addons.chunkgenerator.generation.natural.NaturalSettings;
 import com.dfsek.terra.api.Platform;
 import com.dfsek.terra.api.properties.PropertyKey;
 import com.dfsek.terra.api.world.biome.generation.BiomeProvider;
@@ -28,12 +29,20 @@ import com.dfsek.terra.api.world.info.WorldProperties;
 
 
 public class SamplerProvider {
+    private static final ThreadLocal<Boolean> SHAPING = ThreadLocal.withInitial(() -> false);
     private final Cache<WorldContext, Sampler3D> cache;
     private final int elevationSmooth;
     private final PropertyKey<BiomeNoiseProperties> noisePropertiesKey;
     private final int maxBlend;
+    private final NaturalSettings natural;
 
     public SamplerProvider(Platform platform, int elevationSmooth, PropertyKey<BiomeNoiseProperties> noisePropertiesKey, int maxBlend) {
+        this(platform, elevationSmooth, noisePropertiesKey, maxBlend, NaturalSettings.OFF);
+    }
+
+    public SamplerProvider(Platform platform, int elevationSmooth, PropertyKey<BiomeNoiseProperties> noisePropertiesKey, int maxBlend,
+                           NaturalSettings natural) {
+        this.natural = natural;
         cache = Caffeine
             .newBuilder()
             .maximumSize(platform.getTerraConfig().getSamplerCache())
@@ -41,6 +50,20 @@ public class SamplerProvider {
         this.elevationSmooth = elevationSmooth;
         this.noisePropertiesKey = noisePropertiesKey;
         this.maxBlend = maxBlend;
+    }
+
+    /** Whether this thread is in the middle of calculating the shape of some land. */
+    public static boolean shaping() {
+        return SHAPING.get();
+    }
+
+    private Sampler3D make(WorldContext c, BiomeProvider provider) {
+        SHAPING.set(true);
+        try {
+            return new Sampler3D(c.cx, c.cz, c.seed, c.minHeight, c.maxHeight, provider, elevationSmooth, noisePropertiesKey, maxBlend, natural);
+        } finally {
+            SHAPING.set(false);
+        }
     }
 
     public Sampler3D get(int x, int z, WorldProperties world, BiomeProvider provider) {
@@ -51,8 +74,7 @@ public class SamplerProvider {
 
     public Sampler3D getChunk(int cx, int cz, WorldProperties world, BiomeProvider provider) {
         WorldContext context = new WorldContext(cx, cz, world.getSeed(), world.getMinHeight(), world.getMaxHeight());
-        return cache.get(context, c -> new Sampler3D(c.cx, c.cz, c.seed, c.minHeight, c.maxHeight, provider,
-            elevationSmooth, noisePropertiesKey, maxBlend));
+        return cache.get(context, c -> make(c, provider));
     }
 
     private record WorldContext(int cx, int cz, long seed, int minHeight, int maxHeight) {

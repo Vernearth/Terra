@@ -71,8 +71,10 @@ public class BiomeChunkImpl implements BiomeChunk {
             lookupArray = tempArray;
 
             // Apply stage to working grid
-            for(int gridZ = 0; gridZ < gridSize; gridZ = gridZ + 1) {
-                for(int gridX = 0; gridX < gridSize; gridX = gridX + 1) {
+            // x outside and z inside: the array is x-major, so the writes go in order through memory. Each stage only
+            // reads the array of the stage before, so the order does not change the result.
+            for(int gridX = 0; gridX < gridSize; gridX = gridX + 1) {
+                for(int gridZ = 0; gridZ < gridSize; gridZ = gridZ + 1) {
                     int xIndex = gridOrigin + gridX * gridInterval;
                     int zIndex = gridOrigin + gridZ * gridInterval;
                     biomes[(xIndex * size) + zIndex] = stage.apply(

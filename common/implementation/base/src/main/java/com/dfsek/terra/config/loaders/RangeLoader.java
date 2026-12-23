@@ -24,41 +24,47 @@ import com.dfsek.tectonic.api.exception.LoadException;
 import com.dfsek.tectonic.api.loader.ConfigLoader;
 import com.dfsek.tectonic.api.loader.type.TypeLoader;
 import com.dfsek.tectonic.impl.MapConfiguration;
+import com.dfsek.terra.api.config.meta.Meta;
+import com.dfsek.terra.api.util.*;
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.AnnotatedType;
 import java.util.Map;
 
-import com.dfsek.terra.api.config.meta.Meta;
-import com.dfsek.terra.api.util.ConstantRange;
-import com.dfsek.terra.api.util.Range;
-
 
 public class RangeLoader implements TypeLoader<Range> {
-    @Override
-    public Range load(@NotNull AnnotatedType type, @NotNull Object o, @NotNull ConfigLoader configLoader, DepthTracker depthTracker)
+  @Override
+  public Range load(@NotNull AnnotatedType type, @NotNull Object o, @NotNull ConfigLoader configLoader, DepthTracker depthTracker)
     throws LoadException {
-        if(o instanceof Map) {
-            return configLoader.load(new RangeMapTemplate(), new MapConfiguration((Map<String, Object>) o), depthTracker).get();
-        } else {
-            int h = configLoader.loadType(Integer.class, o, depthTracker);
-            return new ConstantRange(h, h + 1);
-        }
+    if (o instanceof Map) {
+      return configLoader.load(new RangeMapTemplate(), new MapConfiguration((Map<String, Object>) o), depthTracker).get();
+    } else if (o instanceof String str) {
+      if (str.contains("-")) {
+        String[] split = str.split("-", 2);
+        return new ConstantRange(Integer.parseInt(split[0]), Integer.parseInt(split[1]));
+      } else {
+        int h = Integer.parseInt(str);
+        return new ConstantRange(h, h + 1);
+      }
+    } else {
+      int h = configLoader.loadType(Integer.class, o, depthTracker);
+      return new ConstantRange(h, h + 1);
     }
-
-    /*
-     * Template needed so keys can be meta annotated, otherwise the loader could just grab keys directly from the object
-     */
-    private static class RangeMapTemplate implements ObjectTemplate<Range> {
-        @Value("min")
-        private @Meta int min;
-
-        @Value("max")
-        private @Meta int max;
-
-        @Override
-        public Range get() {
-            return new ConstantRange(min, max);
-        }
+  }
+  
+  /*
+   * Template needed so keys can be meta annotated, otherwise the loader could just grab keys directly from the object
+   */
+  private static class RangeMapTemplate implements ObjectTemplate<Range> {
+    @Value("min")
+    private @Meta int min;
+    
+    @Value("max")
+    private @Meta int max;
+    
+    @Override
+    public Range get() {
+      return new ConstantRange(min, max);
     }
+  }
 }

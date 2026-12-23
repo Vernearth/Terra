@@ -1,5 +1,6 @@
 package com.dfsek.terra.addons.biome.pipeline.v2;
 
+import com.dfsek.terra.api.world.biome.generation.BiomeAreas;
 import com.dfsek.terra.api.util.cache.SeededVector2Key;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
@@ -22,9 +23,10 @@ import com.dfsek.terra.api.world.biome.Biome;
 import com.dfsek.terra.api.world.biome.generation.BiomeProvider;
 
 
-public class PipelineBiomeProvider implements BiomeProvider {
+public class PipelineBiomeProvider implements BiomeProvider, BiomeAreas {
 
     private final LoadingCache<SeededVector2Key, BiomeChunk> biomeChunkCache;
+    private final Pipeline pipeline;
     private final int chunkSize;
     private final int resolution;
     private final NoiseSampler mutator;
@@ -32,6 +34,7 @@ public class PipelineBiomeProvider implements BiomeProvider {
     private final Set<Biome> biomes;
 
     public PipelineBiomeProvider(Pipeline pipeline, int resolution, NoiseSampler mutator, double noiseAmp) {
+        this.pipeline = pipeline;
         this.resolution = resolution;
         this.mutator = mutator;
         this.noiseAmp = noiseAmp;
@@ -60,8 +63,8 @@ public class PipelineBiomeProvider implements BiomeProvider {
                         .append(':')
                         .append(delegate.getClass().getCanonicalName())
                         .append('\n'));
-                throw new IllegalArgumentException("Biome Pipeline leaks placeholder biome \"" + pipelineBiome.getID() +
-                                                   "\". Ensure there is a stage to guarantee replacement of the placeholder biome. " +
+                throw new IllegalArgumentException("Biome Pipeline leaks placeholder biomes: " + leaked(finalResult) +
+                                                   ". Ensure there is a stage to guarantee replacement of the placeholder biome. " +
                                                    "Biomes: " +
                                                    biomeList);
             }
@@ -112,5 +115,42 @@ public class PipelineBiomeProvider implements BiomeProvider {
     @Override
     public int resolution() {
         return resolution;
+    }
+    
+    /** Every biome left without replacement, quoted: fixing them one by one would take a reload each. */
+    private static String leaked(Iterable<PipelineBiome> biomes) {
+        return StreamSupport.stream(biomes.spliterator(), false).filter(PipelineBiome::isPlaceholder).map(StringIdentifiable::getID)
+            .distinct().sorted().map(id -> "\"" + id + "\"").collect(java.util.stream.Collectors.joining(", "));
+    }
+
+    // ---- looking for biomes
+
+    private static final int OPEN_SIZE = 512, OPEN_STEP = 16;
+
+    @Override
+    public int areaSize() {
+        return pipeline.getStages().isEmpty() ? OPEN_SIZE : chunkSize * resolution;
+    }
+
+    @Override
+    public int areaStep() {
+        return pipeline.getStages().isEmpty() ? OPEN_STEP : Math.max(1, 8 / resolution) * resolution;
+    }
+
+    @Override
+    public Biome[] area(int areaX, int areaZ, long seed) {
+        int size = areaSize(), step = areaStep(), n = (size + step - 1) / step;
+        Biome[] found = new Biome[n * n];
+        if(pipeline.getStages().isEmpty()) {
+            // Without stages each place only depends on the source: the ones between are never calculated.
+            for(int i = 0; i < n; i++) for(int j = 0; j < n; j++) {
+                found[i * n + j] = pipeline.getSource().get(seed, areaX * size + i * step, areaZ * size + j * step).getBiome();
+            }
+            return found;
+        }
+        BiomeChunk chunk = pipeline.generateChunk(new SeededVector2Key(areaX * chunkSize, areaZ * chunkSize, seed));
+        int cells = step / resolution;
+        for(int i = 0; i < n; i++) for(int j = 0; j < n; j++) found[i * n + j] = chunk.get(i * cells, j * cells).getBiome();
+        return found;
     }
 }

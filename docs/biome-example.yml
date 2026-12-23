@@ -1,0 +1,192 @@
+# ============================================================================
+#  TERRA 26.3: EVERYTHING THAT IS NEW COMPARED TO 1.21.11
+#
+#  This is 3 files in one, separated by "---". Copy each part to its place.
+#  Everything is optional: use only what you want. Whatever you leave out stays as in vanilla.
+#  The values are examples to show the format, not a biome to use as is.
+#
+#    PART 1  pack.yml                  the pack's own dimension
+#    PART 2  biomes/<biome>.yml        attributes, colors, spawns and sounds
+#    PART 3  features/<name>.yml       game features as structures
+# ============================================================================
+
+
+# ============================================================================
+#  PART 1: paste into pack.yml. Needs a server RESTART to take effect.
+#  The world shows up as <main world>_terra_<pack id>.
+# ============================================================================
+dimension:
+  base: overworld                      # overworld, the_nether or the_end: where whatever is missing here comes from
+
+  # --- Height ---
+  min-y: -128                          # multiple of 16, from -2032 upward
+  height: 768                          # multiple of 16. Top = min-y + height (maximum 2032)
+  logical-height: 768                  # how far portals and chorus fruit take the player
+  sea-level: 63                        # for aquatic mobs, rain and snow. The terrain's water is the pack's
+
+  # --- Sky and light ---
+  skybox: overworld                    # overworld, end or none
+  cardinal-light: default              # default or nether (shading on block faces)
+  has-skylight: true
+  has-ceiling: false
+  ambient-light: 0.0                   # 0 to 1: minimum brightness (Nether: 0.1)
+
+  # --- Rules ---
+  coordinate-scale: 1                  # blocks per Overworld block in portals (Nether: 8)
+  has-ender-dragon-fight: false
+  infiniburn: "#minecraft:infiniburn_overworld"   # blocks on which fire never goes out
+  monster-spawn-block-light-limit: 0   # maximum block light for monsters to spawn (0 to 15)
+  monster-spawn-light-level: 7         # maximum light for monsters to spawn (0 to 15)
+  default-clock: minecraft:overworld   # clock that the timelines follow
+
+  # --- Attributes of the whole dimension: the same as in PART 2, plus these two, which only work here ---
+  attributes:
+    fast-lava: true                    # lava flows fast and far, like in the Nether
+    sky-light-level: 15                # strength of the sky light (0 to 15)
+    ambient-light-color: 0x101018
+
+  # --- Timelines: change attributes depending on the time. The last one in the list wins ---
+  timelines:
+    - "#minecraft:in_overworld"        # the normal day cycle. Without this, there is no day and night
+    - name: sunset                     # ours: only a-z, 0-9, _ and -
+      period-ticks: 24000              # length of the cycle. 24000 = one day
+      clock: minecraft:overworld
+      tracks:
+        sunrise-sunset-color:          # custom sunset
+          keyframes: { 0: 0xB0FF5A2A, 12000: 0xB0FF3A12, 13800: "#00FF3A12", 22300: "#00FF5A2A" }
+        sky-color:                     # purple night, multiplying the biome's color
+          ease: linear
+          modifier: multiply
+          keyframes: { 6000: 0xFFFFFF, 18000: 0x402060 }
+
+---
+# ============================================================================
+#  PART 2: paste into a biome. Each key is inherited separately from abstracts.
+#  A wrong name or value becomes a warning with file and line, and the rest still applies.
+# ============================================================================
+id: EXAMPLE_26_3
+type: BIOME
+vanilla: minecraft:dappled_forest      # new game biomes: dappled_forest and sulfur_caves
+
+# --- New colors (the old ones stay the same) ---
+colors:
+  ambient: 0x201030                    # color of the dark: nothing is fully black
+  blocklight: 0x66FFCC                 # color of torch and block light
+  night-vision: 0x80FF80               # night vision color
+  cloud: 0xF2F7FF                      # 6 digits works now. With 8 (0xAARRGGBB), the transparency is yours
+
+# --- Attributes: any of Minecraft's ---
+# Besides a value, numbers, colors and true/false accept modifiers, which alter the dimension's value:
+#     key: { modifier: multiply, argument: 0.5 }
+#   numbers:     add, subtract, multiply, minimum, maximum, alpha_blend
+#   colors:      add, subtract, multiply, alpha_blend, blend_to_gray
+#   true/false:  and, or, xor, nand, nor, xnor
+attributes:
+  # Fog (distances in blocks)
+  fog-start-distance: 10
+  fog-end-distance: 160
+  sky-fog-end-distance: { modifier: multiply, argument: 0.5 }   # half of the dimension's distance
+  cloud-fog-end-distance: 1024
+  water-fog-start-distance: -8
+  water-fog-end-distance: 64
+  fog-color: { modifier: alpha_blend, argument: 0x40FF0000 }    # 25% red on top
+
+  # Sky
+  sky-color: { modifier: multiply, argument: 0x8080A0 }
+  sun-angle: 90                        # degrees. A fixed value for the sun's position
+  moon-angle: 180
+  star-angle: 0
+  moon-phase: new_moon                 # full_moon, waning_gibbous, third_quarter, waning_crescent,
+                                       # new_moon, waxing_crescent, first_quarter, waxing_gibbous
+  star-brightness: 0.8                 # 0 to 1
+  cloud-height: 220
+
+  # Light
+  sky-light-factor: 0.9                # 0 to 1
+  default-dripstone-particle: { type: minecraft:dripping_dripstone_lava }   # dripping from stalactites
+
+  # Sound
+  music-volume: 0.7                    # 0 to 1
+  firefly-bush-sounds: true
+
+  # Mobs
+  monsters-burn: true                  # monsters burn in the sun
+  surface-slime-spawn-chance: 0.5      # 0 to 1
+  can-pillager-patrol-spawn: false
+  can-start-raid: false
+  piglins-zombify: false
+  nether-portal-spawns-piglin: false
+  snow-golem-melts: false
+  creaking-active: true
+  bees-stay-in-hive: false
+  turtle-egg-hatch-chance: 0.2         # 0 to 1
+  cat-waking-up-gift-chance: 0.7       # 0 to 1
+  villager-activity: minecraft:rest
+  baby-villager-activity: minecraft:play
+
+  # World
+  water-evaporates: false              # true = water disappears, like in the Nether
+  increased-fire-burnout: true         # fire goes out faster
+  respawn-anchor-works: true
+  eyeblossom-open: true                # true, false or default (follows the time)
+  bed-rule:                            # regular bed
+    can_sleep: never                   # always, when_dark or never
+    can_set_spawn: always
+    destroy_on_use: false              # true = disappears on use
+    destroy_on_leave: false
+    error_message: "You can't sleep here"
+  straw-bed-rule:                      # straw bed (new in the game)
+    can_sleep: when_dark
+    can_set_spawn: never
+    destroy_on_leave: true
+
+  # These attributes have a section of their own, which is easier to write. Use the section, not both:
+  #   water-fog-color, sunrise-sunset-color, cloud-color, sky-light-color  ->  colors
+  #   ambient-light-color, block-light-tint, night-vision-color            ->  colors
+  #   ambient-particles                                                    ->  particles
+  #   background-music, ambient-sounds                                     ->  sound
+  #   natural-mob-spawns, creature-world-gen-spawn-probability             ->  spawning
+
+# --- Spawns ---
+spawning:
+  probability: 0.3                     # NEW: chance of animal groups in new chunks (vanilla: 0.1)
+  inherit: true                        # NEW: whatever is not in the list keeps the vanilla biome's spawns
+  spawns:                              # same as before. "costs" is now optional
+    - group: CREATURE
+      entries:
+        - type: { id: minecraft:fox }
+          weight: 8
+          group-size: { min: 2, max: 4 }
+
+# --- Music per situation ---
+sound:
+  music:                               # same as before. On its own, it plays everywhere
+    sound: { id: minecraft:music.overworld.forest }
+    min-delay: 12000
+    max-delay: 24000
+    replace-current-music: false
+  music-creative:                      # NEW: in creative mode
+    sound: { id: minecraft:music.creative }
+    min-delay: 12000
+    max-delay: 24000
+    replace-current-music: false
+  music-underwater:                    # NEW: underwater
+    sound: { id: minecraft:music.under_water }
+    min-delay: 12000
+    max-delay: 24000
+    replace-current-music: false
+
+# To use the feature from PART 3, put its id in structures.distribution, like any other structure.
+
+---
+# ============================================================================
+#  PART 3: one file per feature. The feature checks the ground by itself and may
+#  generate nothing, like a tree on top of stone.
+#  Accepts any worldgen/feature id. The new ones in the game:
+#    red_poplar, orange_poplar, yellow_poplar, fallen_poplar_tree,
+#    sulfur_spring, rooted_sulfur_spring, sulfur_pool, sulfur_spike, sulfur_spike_cluster
+# ============================================================================
+id: RED_POPLAR
+type: VANILLA_FEATURE
+feature: minecraft:red_poplar
+offset: 0                              # blocks up (positive) or down (negative)

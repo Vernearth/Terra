@@ -51,7 +51,7 @@ public class IfKeyword implements Keyword<Block.ReturnInfo<?>> {
     }
 
     @Override
-    public Position getPosition() {
+    public Position position() {
         return position;
     }
 

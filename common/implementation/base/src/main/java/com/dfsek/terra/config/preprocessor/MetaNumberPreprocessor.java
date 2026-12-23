@@ -25,10 +25,8 @@ import com.dfsek.tectonic.api.depth.DepthTracker;
 import com.dfsek.tectonic.api.exception.LoadException;
 import com.dfsek.tectonic.api.loader.ConfigLoader;
 import com.dfsek.tectonic.api.preprocessor.Result;
-
 import com.dfsek.terra.api.config.meta.Meta;
 import com.dfsek.terra.api.util.reflection.TypeKey;
-
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.AnnotatedType;
@@ -36,35 +34,35 @@ import java.util.Map;
 
 
 public class MetaNumberPreprocessor extends MetaPreprocessor<Meta> {
-    public static final TypeKey<String> META_STRING_KEY = new TypeKey<@Meta String>() {
-    };
-    private final ParseOptions parseOptions;
-
-    public MetaNumberPreprocessor(Map<String, Configuration> configs, ParseOptions parseOptions) {
-        super(configs);
-        this.parseOptions = parseOptions;
+  public static final TypeKey<String> META_STRING_KEY = new TypeKey<@Meta String>() {
+  };
+  private final ParseOptions parseOptions;
+  
+  public MetaNumberPreprocessor(Map<String, Configuration> configs, ParseOptions parseOptions) {
+    super(configs);
+    this.parseOptions = parseOptions;
+  }
+  
+  private static boolean isNumber(Class<?> clazz) {
+    return Number.class.isAssignableFrom(clazz)
+      || byte.class.equals(clazz)
+      || int.class.equals(clazz)
+      || long.class.equals(clazz)
+      || float.class.equals(clazz)
+      || double.class.equals(clazz);
+  }
+  
+  @SuppressWarnings("unchecked")
+  @Override
+  public @NotNull <T> Result<T> process(AnnotatedType t, T c, ConfigLoader loader, Meta annotation, DepthTracker depthTracker) {
+    if (t.getType() instanceof Class && isNumber((Class<?>) t.getType()) && c instanceof String) {
+      String expression = (String) loader.loadType(META_STRING_KEY.getAnnotatedType(), c, depthTracker);
+      try {
+        return (Result<T>) Result.overwrite(new Parser(parseOptions).eval(expression), depthTracker);
+      } catch (ParseException e) {
+        throw new LoadException("Invalid expression: ", e, depthTracker);
+      }
     }
-
-    private static boolean isNumber(Class<?> clazz) {
-        return Number.class.isAssignableFrom(clazz)
-               || byte.class.equals(clazz)
-               || int.class.equals(clazz)
-               || long.class.equals(clazz)
-               || float.class.equals(clazz)
-               || double.class.equals(clazz);
-    }
-
-    @SuppressWarnings("unchecked")
-    @Override
-    public @NotNull <T> Result<T> process(AnnotatedType t, T c, ConfigLoader loader, Meta annotation, DepthTracker depthTracker) {
-        if(t.getType() instanceof Class && isNumber((Class<?>) t.getType()) && c instanceof String) {
-            String expression = (String) loader.loadType(META_STRING_KEY.getAnnotatedType(), c, depthTracker);
-            try {
-                return (Result<T>) Result.overwrite(new Parser(parseOptions).eval(expression), depthTracker);
-            } catch(ParseException e) {
-                throw new LoadException("Invalid expression: ", e, depthTracker);
-            }
-        }
-        return Result.noOp();
-    }
+    return Result.noOp();
+  }
 }

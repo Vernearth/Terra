@@ -12,5 +12,5 @@ import com.dfsek.terra.api.world.chunk.generation.ChunkGenerator;
 
 
 public interface ChunkGeneratorProvider {
-    ChunkGenerator newInstance(ConfigPack pack);
+  ChunkGenerator newInstance(ConfigPack pack);
 }

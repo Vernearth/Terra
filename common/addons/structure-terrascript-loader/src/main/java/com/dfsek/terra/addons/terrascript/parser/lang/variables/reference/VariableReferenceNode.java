@@ -28,7 +28,7 @@ public abstract class VariableReferenceNode<T> implements Returnable<T> {
     }
 
     @Override
-    public Position getPosition() {
+    public Position position() {
         return position;
     }
 }

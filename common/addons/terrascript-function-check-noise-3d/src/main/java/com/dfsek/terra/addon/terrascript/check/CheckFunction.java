@@ -54,7 +54,7 @@ public class CheckFunction implements Function<String> {
     }
 
     @Override
-    public Position getPosition() {
+    public Position position() {
         return position;
     }
 

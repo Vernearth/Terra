@@ -11,5 +11,5 @@ dependencies {
 
 
 
-    implementation("com.dfsek", "paralithic", Versions.Libraries.paralithic)
+    implementation("io.github.vernearth", "paralithic", Versions.Libraries.paralithic)
 }

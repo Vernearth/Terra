@@ -7,6 +7,8 @@
 
 package com.dfsek.terra.addons.biome.pipeline.v2.stage.mutators;
 
+import com.dfsek.terra.addons.biome.pipeline.v2.stable.StableWeights;
+import com.dfsek.terra.addons.biome.pipeline.v2.stable.Weighted;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -18,9 +20,9 @@ import com.dfsek.terra.api.noise.NoiseSampler;
 import com.dfsek.terra.api.util.collection.ProbabilityCollection;
 
 
-public class ReplaceStage implements Stage {
+public class ReplaceStage implements Stage, Weighted {
     private final String replaceableTag;
-    private final ProbabilityCollection<PipelineBiome> replace;
+    private ProbabilityCollection<PipelineBiome> replace;
     private final NoiseSampler sampler;
 
     public ReplaceStage(String replaceable, ProbabilityCollection<PipelineBiome> replace, NoiseSampler sampler) {
@@ -59,5 +61,10 @@ public class ReplaceStage implements Stage {
             return Stream.of(terraBiome);
         }).toList());
         return biomeSet;
+    }
+    
+    @Override
+    public void keepPlaces(StableWeights places) {
+        replace = places.keep("replace " + replaceableTag, sampler, replace);
     }
 }
