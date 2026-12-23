@@ -68,7 +68,7 @@ terrain:
 
 Biomes, ground and plants of the whole world, in one file:
 
-```
+```rust
 map height = 64 + fbm(x / 300, z / 300, 5) * 90
 
 biome { if height < 63 { SHALLOWS } else if height > 130 { SNOW_CRESTS } else { MEADOWS } }

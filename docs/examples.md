@@ -59,7 +59,7 @@ More than twenty terrains, from dunes to craters, are in [the examples of Parali
 `world: math/world.math` in the pack.yml, and `source: { type: WORLD }` in the biomes. This is the short version of
 [the file of the valleys pack](../examples/valleys/math/world.math):
 
-```
+```rust
 // Calculated once for each column, and read by everything below
 map continent every 8 = fbm(x / 1100, z / 1100, 3)
 map raised every 4 = spline(continent, [-0.6: 24, -0.1: 62, 0.12: 78, 0.6: 200])
@@ -100,7 +100,7 @@ plants flora {
 
 From the springs to the sea, with a valley around them and water that goes down an eighth of a block at a time:
 
-```
+```rust
 rivers stream 170 from 2 wide 1.6 forks 0.3 = raised
 let away = max(stream, 0);
 let valley = streamValley + 0.8 + away * 0.1 + away * away * 0.011;
@@ -237,7 +237,7 @@ pieces:
 
 A flat place ready for it, in the world file, and the stage that builds there:
 
-```
+```rust
 sites crypt 900 wide 40 steep 10 = land when stream > 50 && land > 72
 map ready = crypt < 30 ? lerp(cryptLevel, land, smoothstep(0, 30, crypt)) : land
 ```

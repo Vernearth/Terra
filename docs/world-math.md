@@ -8,7 +8,7 @@ ground and the plants. Everything in it is optional, and a pack without the file
 world: math/world.math
 ```
 
-```
+```rust
 include "math/land.math"
 
 map cold = coldAt(x, z)
@@ -63,7 +63,7 @@ an error. The first chunk of a square waits for it: see the time with `%world` i
 
 ## `rivers`: from the spring to the sea
 
-```
+```rust
 rivers stream 170 from 2 wide 1.3 forks 0.4 = basin into pools       // a spring every 170 blocks, water to see from 2 springs on
 let away = max(stream, 0);
 let valley = streamValley + 0.8 + away * 0.1 + away * away * 0.011;      // the land comes down to it
@@ -108,7 +108,7 @@ natural:
 
 ## `sites`: the land gets ready for a structure
 
-```
+```rust
 sites castle 1100 wide 60 steep 14 = land when stream > 50 && land > 72 && land < 175
 map height = castle < 30 ? lerp(castleLevel, natural, smoothstep(0, 30, castle)) : natural
 ```
@@ -134,7 +134,7 @@ Every chunk makes its own part, so big ones cost nothing at once. Plants and oth
 `erode(h, 24, 1.5)`, only inside of a `region`: water runs down `h` 24 times, cuts gullies where it gathers on a slope and leaves the
 ground where it gets flat. The strength (1 when it is not written) goes up to 10, the times up to 200. Use the difference on the land:
 
-```
+```rust
 region worn 512 step 8 { grid h = raised
   erode(h, 24, 1.5) }
 let land = detailed + (worn - raised) * smoothstep(100, 150, raised);
