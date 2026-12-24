@@ -9,8 +9,9 @@ package com.dfsek.terra.addons.biome.pipeline.v2.stage.mutators;
 
 import com.dfsek.terra.addons.biome.pipeline.v2.stable.StableWeights;
 import com.dfsek.terra.addons.biome.pipeline.v2.stable.Weighted;
-import java.util.ArrayList;
-import java.util.HashSet;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -41,7 +42,7 @@ public class BorderListStage implements Stage, Weighted {
         this.defaultReplace = defaultReplace;
         this.replace = replace;
 
-        List<Vector2Int> points = new ArrayList<>();
+        List<Vector2Int> points = new ObjectArrayList<>();
         for(int x = -1; x <= 1; x++) {
             for(int z = -1; z <= 1; z++) {
                 if(x == 0 && z == 0) continue;
@@ -54,7 +55,7 @@ public class BorderListStage implements Stage, Weighted {
 
     @Override
     public Iterable<PipelineBiome> getBiomes(Iterable<PipelineBiome> biomes) {
-        Set<PipelineBiome> biomeSet = new HashSet<>();
+        Set<PipelineBiome> biomeSet = new ObjectOpenHashSet<>();
         biomes.forEach(biomeSet::add);
         biomeSet.addAll(replaceDefault.getContents().stream().filter(Predicate.not(PipelineBiome::isSelf)).toList());
         replace.forEach((biome, collection) -> biomeSet.addAll(collection.getContents()));
@@ -90,7 +91,7 @@ public class BorderListStage implements Stage, Weighted {
     @Override
     public void keepPlaces(StableWeights places) {
         replaceDefault = places.keep("border_list " + border + " " + defaultReplace, noiseSampler, replaceDefault);
-        Map<PipelineBiome, ProbabilityCollection<PipelineBiome>> kept = new java.util.HashMap<>();
+        Map<PipelineBiome, ProbabilityCollection<PipelineBiome>> kept = new Object2ObjectOpenHashMap<>();
         replace.forEach((biome, list) -> kept.put(biome, places.keep("border_list " + border + " " + defaultReplace + " " + biome.getID(), noiseSampler, list)));
         replace = kept;
     }

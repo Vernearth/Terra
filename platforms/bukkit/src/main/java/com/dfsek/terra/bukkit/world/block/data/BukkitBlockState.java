@@ -33,8 +33,18 @@ public class BukkitBlockState implements BlockState {
   /** The delegate comes from {@link #of} and other states hold it too: copied before anything changes it. */
   private boolean shared;
   
+  /** Turning it never makes it air, and this is asked for every block of a column. */
+  private final boolean air;
+
   protected BukkitBlockState(org.bukkit.block.data.BlockData delegate) {
     this.delegate = (CraftBlockData) delegate;
+    this.air = delegate.getMaterial().isAir();
+  }
+
+  private BukkitBlockState(Known known) {
+    this.delegate = known.data;
+    this.air = known.air;
+    this.shared = true;
   }
   
   public static BlockState newInstance(org.bukkit.block.data.BlockData bukkitData) {
@@ -44,7 +54,7 @@ public class BukkitBlockState implements BlockState {
   /** The last states that were read and their block data, made once and shared. A state that takes the place of another only costs a new look. */
   private static final Known[] KNOWN = new Known[4096];
   
-  private record Known(net.minecraft.world.level.block.state.BlockState state, CraftBlockData data) {
+  private record Known(net.minecraft.world.level.block.state.BlockState state, CraftBlockData data, boolean air) {
   }
   
   /**
@@ -54,10 +64,13 @@ public class BukkitBlockState implements BlockState {
   public static BlockState of(net.minecraft.world.level.block.state.BlockState state) {
     int at = System.identityHashCode(state) & KNOWN.length - 1;
     Known found = KNOWN[at];
-    if(found == null || found.state != state) KNOWN[at] = found = new Known(state, CraftBlockData.createData(state));
-    BukkitBlockState out = new BukkitBlockState(found.data);
-    out.shared = true;
-    return out;
+    if(found == null || found.state != state) KNOWN[at] = found = known(state);
+    return new BukkitBlockState(found);
+  }
+
+  private static Known known(net.minecraft.world.level.block.state.BlockState state) {
+    CraftBlockData data = CraftBlockData.createData(state);
+    return new Known(state, data, data.getMaterial().isAir());
   }
   
   
@@ -136,7 +149,7 @@ public class BukkitBlockState implements BlockState {
   
   @Override
   public boolean isAir() {
-    return delegate.getMaterial().isAir();
+    return air;
   }
   
   @Override

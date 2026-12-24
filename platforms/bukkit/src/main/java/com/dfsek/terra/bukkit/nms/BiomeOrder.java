@@ -1,13 +1,13 @@
 package com.dfsek.terra.bukkit.nms;
 
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -35,14 +35,14 @@ final class BiomeOrder {
     }
     
     private static List<String> read(Path file, Collection<String> present) throws IOException {
-        Set<String> order = new LinkedHashSet<>();
+        Set<String> order = new ObjectLinkedOpenHashSet<>();
         if(Files.isRegularFile(file)) {
             for(String line : Files.readAllLines(file)) if(!line.isBlank() && !line.startsWith("#")) order.add(line.trim());
         }
         int before = order.size();
         present.stream().sorted().forEach(order::add);
         if(order.size() != before) {
-            List<String> lines = new ArrayList<>();
+            List<String> lines = new ObjectArrayList<>();
             lines.add("# The number that each biome has in the game, by line. Saved chunks depend on it: do not edit, sort or delete.");
             lines.addAll(order);
             Files.createDirectories(file.getParent());

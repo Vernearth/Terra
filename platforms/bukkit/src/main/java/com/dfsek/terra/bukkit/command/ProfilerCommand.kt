@@ -1,6 +1,7 @@
 package com.dfsek.terra.bukkit.command
 
 import com.dfsek.terra.api.*
+import it.unimi.dsi.fastutil.longs.LongArrayList
 import org.bukkit.Bukkit
 import java.io.File
 import java.time.LocalDateTime
@@ -38,7 +39,7 @@ fun profilerCommand(platform: Platform, dataFolder: File, owner: org.bukkit.plug
       val radius = arguments.getOrNull(1)?.toIntOrNull()?.coerceIn(1, 64) ?: 8
       val cx = arguments.getOrNull(2)?.toIntOrNull() ?: 0
       val cz = arguments.getOrNull(3)?.toIntOrNull() ?: 0
-      val chunks = ArrayList<Long>()
+      val chunks = LongArrayList()
       for (x in cx - radius..cx + radius) for (z in cz - radius..cz + radius) chunks.add((x.toLong() shl 32) or (z.toLong() and 0xFFFFFFFFL))
       val total = chunks.size
       val start = System.nanoTime()

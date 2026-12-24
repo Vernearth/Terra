@@ -5,7 +5,7 @@ object Versions {
 
   object Libraries {
     const val tectonic = "4.2.1"
-    const val paralithic = "1.2.0"
+    const val paralithic = "1.5.2"
     const val strata = "1.3.2"
 
     const val cloud = "2.0.0"
@@ -18,6 +18,7 @@ object Versions {
       const val shadow = "8.3.3"
       const val apacheText = "1.12.0"
       const val apacheIO = "2.17.0"
+      const val fastutil = "8.5.18"
       const val guava = "33.3.1-jre"
       const val asm = "9.7.1"
       const val snakeYml = "2.3"

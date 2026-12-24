@@ -20,6 +20,8 @@ package com.dfsek.terra.transform;
 import com.dfsek.terra.api.transform.*;
 import com.dfsek.terra.api.transform.exception.*;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.*;
 
 
@@ -30,15 +32,15 @@ import java.util.*;
  * @param <T> Data type to transform to.
  */
 public class TransformerImpl<F, T> implements Transformer<F, T> {
-  private final LinkedHashMap<Transform<F, T>, List<Validator<T>>> transformers;
+  private final Map<Transform<F, T>, List<Validator<T>>> transformers;
   
-  private TransformerImpl(LinkedHashMap<Transform<F, T>, List<Validator<T>>> transformer) {
+  private TransformerImpl(Map<Transform<F, T>, List<Validator<T>>> transformer) {
     this.transformers = transformer;
   }
   
   @Override
   public T translate(F from) {
-    List<Throwable> exceptions = new ArrayList<>();
+    List<Throwable> exceptions = new ObjectArrayList<>();
     for (Map.Entry<Transform<F, T>, List<Validator<T>>> transform : transformers.entrySet()) {
       try {
         T result = transform.getKey().transform(from);
@@ -62,7 +64,7 @@ public class TransformerImpl<F, T> implements Transformer<F, T> {
    * @param <F>
    */
   public static final class Builder<F, T> {
-    private final LinkedHashMap<Transform<F, T>, List<Validator<T>>> transforms = new LinkedHashMap<>();
+    private final Map<Transform<F, T>, List<Validator<T>>> transforms = new Object2ObjectLinkedOpenHashMap<>();
     
     @SafeVarargs
     @SuppressWarnings("varargs")

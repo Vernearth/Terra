@@ -127,6 +127,9 @@ before the one of the trees:
 - { id: castles, type: SITE, site: castle, structures: { OLD_CASTLE: 3, BURNT_CASTLE: 1 } }   # BETTER_STRUCTURE or ASSEMBLY
 ```
 
+`face: sealine` turns it: its front (south in the file) looks to where that map is lowest, a pier to the water. `face: -sealine` is the
+opposite. `across: stream` puts its front and its back where the map is high, for a bridge over a river. Only a BETTER_STRUCTURE with `rotation: true`.
+
 Every chunk makes its own part, so big ones cost nothing at once. Plants and other features stay out of what is built.
 
 ## `erode`: what the water takes from a height

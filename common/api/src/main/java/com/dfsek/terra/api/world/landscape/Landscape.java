@@ -11,7 +11,7 @@ import com.dfsek.terra.api.world.WritableWorld;
 
 import com.dfsek.terra.api.properties.Properties;
 
-import java.util.LinkedHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -23,10 +23,10 @@ import java.util.Map;
 public final class Landscape implements Properties {
     private BiomeSection biomes;
     private GroundSection ground, caves;
-    private final Map<String, PlantSection> plants = new LinkedHashMap<>();
+    private final Map<String, PlantSection> plants = new Object2ObjectLinkedOpenHashMap<>();
     private final Overview overview;
     private final int minHeight, maxHeight;
-    private final Map<String, Sites> sites = new LinkedHashMap<>();
+    private final Map<String, Sites> sites = new Object2ObjectLinkedOpenHashMap<>();
     private volatile List<Sites.Builder> builders = List.of();
     private volatile Relief relief;
 

@@ -25,7 +25,12 @@ final class Places {
         int x = Integer.parseInt(a[0]), z = Integer.parseInt(a[1]), chunks = Integer.parseInt(a[2]);
         PreviewWorld world = Tour.scene(pack, seed, Math.floorDiv(x, 16) - chunks / 2, Math.floorDiv(z, 16) - chunks / 2, chunks, true).world();
         Map<String, NoiseSampler> maps = new LinkedHashMap<>(), all = pack.getContext().get(Landscape.class).overview().maps();
-        for(int i = 3; i < a.length; i++) maps.put(a[i], all.get(a[i]));
+        for(int i = 3; i < a.length; i++) {
+            String asked = a[i];
+            String name = all.containsKey(asked) ? asked : all.keySet().stream().filter(asked::equalsIgnoreCase).findFirst().orElseThrow(
+                () -> new IllegalArgumentException("the world file has no map \"" + asked + "\". It has: " + String.join(", ", all.keySet())));
+            maps.put(name, all.get(name));
+        }
 
         int size = world.size, columns = size * size;
         Map<String, double[]> values = new LinkedHashMap<>();

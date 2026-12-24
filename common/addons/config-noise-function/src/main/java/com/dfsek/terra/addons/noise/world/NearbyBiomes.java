@@ -7,6 +7,9 @@
 
 package com.dfsek.terra.addons.noise.world;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Reference2BooleanOpenHashMap;
 import java.util.*;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
@@ -25,10 +28,10 @@ final class NearbyBiomes {
     private final ConfigPack pack;
     private final int height;
     private final ThreadLocal<Boolean> looking = ThreadLocal.withInitial(() -> false);
-    private final Tiles<Biome[]> squares = new Tiles<>(4, this::look);
+    private final Tiles<Biome[]> squares = new Tiles<>(8, this::look);
     /** What the expressions ask for, to know that it exists when the biomes are loaded. */
-    private final Map<String, String> biomes = new LinkedHashMap<>(), tags = new LinkedHashMap<>();
-    private final Map<String, PlaceFunction> known = new HashMap<>();
+    private final Map<String, String> biomes = new Object2ObjectLinkedOpenHashMap<>(), tags = new Object2ObjectLinkedOpenHashMap<>();
+    private final Map<String, PlaceFunction> known = new Object2ObjectOpenHashMap<>();
 
     /** @param height where to look at the biomes, for packs that have some below others */
     NearbyBiomes(ConfigPack pack, int height) {
@@ -38,11 +41,11 @@ final class NearbyBiomes {
 
     /** The names that were asked for, with how they were written. */
     synchronized Map<String, String> biomes() {
-        return new LinkedHashMap<>(biomes);
+        return new Object2ObjectLinkedOpenHashMap<>(biomes);
     }
 
     synchronized Map<String, String> tags() {
-        return new LinkedHashMap<>(tags);
+        return new Object2ObjectLinkedOpenHashMap<>(tags);
     }
 
     synchronized PlaceFunction toBiome(String id) {
@@ -58,7 +61,7 @@ final class NearbyBiomes {
     }
 
     private PlaceFunction distance(String written, Predicate<Biome> wanted) {
-        Tiles<float[]> distances = new Tiles<>(4, (seed, sx, sz) -> measure(squares.get(seed, sx, sz), wanted));
+        Tiles<float[]> distances = new Tiles<>(8, (seed, sx, sz) -> measure(squares.get(seed, sx, sz), wanted));
         return PlaceFunction.column(written, Stage.BIOMES, (context, args) -> {
             double gx = args[0] / STEP, gz = args[1] / STEP;
             int x0 = (int) Math.floor(gx), z0 = (int) Math.floor(gz);
@@ -72,7 +75,7 @@ final class NearbyBiomes {
     }
 
     private static float[] measure(Biome[] biomes, Predicate<Biome> wanted) {
-        Map<Biome, Boolean> answers = new IdentityHashMap<>();
+        Map<Biome, Boolean> answers = new Reference2BooleanOpenHashMap<>();
         boolean[] is = new boolean[biomes.length];
         for(int i = 0; i < is.length; i++) is[i] = answers.computeIfAbsent(biomes[i], wanted::test);
         float[] out = new float[NODES * NODES];
@@ -94,7 +97,7 @@ final class NearbyBiomes {
 
     /** The other biome that is nearest, or the one of the place when there is none up to 64 blocks away. */
     PlaceFunction nearest(ToIntFunction<Biome> number) {
-        Tiles<Biome[]> nearest = new Tiles<>(4, (seed, sx, sz) -> {
+        Tiles<Biome[]> nearest = new Tiles<>(8, (seed, sx, sz) -> {
             Biome[] biomes = squares.get(seed, sx, sz), out = new Biome[NODES * NODES];
             for(int x = 0; x < NODES; x++) for(int z = 0; z < NODES; z++) {
                 int best = REACH * REACH, here = (x + REACH) * SIDE + z + REACH;

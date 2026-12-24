@@ -20,10 +20,10 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
@@ -90,7 +90,7 @@ public final class WorldDimension {
             wanted = types.get(TerraDimensions.type(pack)).orElse(null);
             if (wanted == null) return null; // written to the data pack just now: it exists from the next start on
         }
-        Map<ResourceKey<LevelStem>, LevelStem> stems = new HashMap<>(settings.dimensions().dimensions());
+        Map<ResourceKey<LevelStem>, LevelStem> stems = new Object2ObjectOpenHashMap<>(settings.dimensions().dimensions());
         boolean changed = false;
         for (ResourceKey<LevelStem> key : java.util.List.of(LevelStem.OVERWORLD, LevelStem.NETHER, LevelStem.END)) {
             LevelStem stem = stems.get(key);

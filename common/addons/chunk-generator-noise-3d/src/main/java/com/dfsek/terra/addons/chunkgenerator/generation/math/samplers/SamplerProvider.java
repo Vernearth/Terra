@@ -24,13 +24,14 @@ import com.dfsek.terra.addons.chunkgenerator.config.noise.BiomeNoiseProperties;
 import com.dfsek.terra.addons.chunkgenerator.generation.natural.NaturalSettings;
 import com.dfsek.terra.api.Platform;
 import com.dfsek.terra.api.properties.PropertyKey;
+import com.dfsek.terra.api.util.cache.Once;
 import com.dfsek.terra.api.world.biome.generation.BiomeProvider;
 import com.dfsek.terra.api.world.info.WorldProperties;
 
 
 public class SamplerProvider {
     private static final ThreadLocal<Boolean> SHAPING = ThreadLocal.withInitial(() -> false);
-    private final Cache<WorldContext, Sampler3D> cache;
+    private final Cache<WorldContext, Once<Sampler3D>> cache;
     private final int elevationSmooth;
     private final PropertyKey<BiomeNoiseProperties> noisePropertiesKey;
     private final int maxBlend;
@@ -74,7 +75,8 @@ public class SamplerProvider {
 
     public Sampler3D getChunk(int cx, int cz, WorldProperties world, BiomeProvider provider) {
         WorldContext context = new WorldContext(cx, cz, world.getSeed(), world.getMinHeight(), world.getMaxHeight());
-        return cache.get(context, c -> make(c, provider));
+        // The cache itself is only held for a moment: it would stop those that want other chunks too
+        return cache.get(context, c -> new Once<>()).get(() -> make(context, provider));
     }
 
     private record WorldContext(int cx, int cz, long seed, int minHeight, int maxHeight) {

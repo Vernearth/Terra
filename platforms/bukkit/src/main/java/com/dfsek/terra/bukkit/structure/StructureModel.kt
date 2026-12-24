@@ -5,6 +5,10 @@ import com.dfsek.terra.api.handle.WorldHandle
 import com.dfsek.terra.api.util.Rotation
 import com.dfsek.terra.bukkit.world.block.data.BukkitBlockState
 import com.mojang.serialization.Dynamic
+import it.unimi.dsi.fastutil.objects.Object2IntLinkedOpenHashMap
+import it.unimi.dsi.fastutil.objects.ObjectArrayList
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap
 import it.unimi.dsi.fastutil.ints.*
 import net.minecraft.SharedConstants
 import net.minecraft.nbt.*
@@ -57,9 +61,67 @@ class StructureModel private constructor(
     base
   }
 
+  /** The places of [inside] that are under the floor and not in a room: nothing is below them, a side of
+   * them is open, or water gets to them from one like that. */
+  private val under: it.unimi.dsi.fastutil.ints.IntSet by lazy {
+    val lowest = Int2IntOpenHashMap()
+    val within = IntOpenHashSet(inside)
+    val filled = IntOpenHashSet()
+    for (i in places.indices) {
+      // A file can have air of its own, to keep a place open
+      if (state(i).isAir) {
+        within.add(places[i])
+        continue
+      }
+      filled.add(places[i])
+      val column = places[i] and 0xFFFFF
+      if (!lowest.containsKey(column) || lowest.get(column) > y(i)) lowest.put(column, y(i))
+    }
+    val under = IntOpenHashSet()
+    val next = IntArrayList()
+    for (place in within.toIntArray()) {
+      val open = lowest.getOrDefault(place and 0xFFFFF, Int.MAX_VALUE) > (place shr 20) ||
+        OPENINGS.any { !within.contains(place + it) && !filled.contains(place + it) }
+      if (open && under.add(place)) next.add(place)
+    }
+    // Sideways and down, never up: that would be through a hatch into the house
+    while (!next.isEmpty) {
+      val place = next.removeInt(next.size - 1)
+      for (step in SIDES_AND_DOWN) if (within.contains(place + step) && under.add(place + step)) next.add(place + step)
+    }
+    under
+  }
+
+  fun isUnder(place: Int): Boolean = under.contains(place)
+
+  /** Whether a block of it is air that is under the floor. */
+  fun isOpenBelow(i: Int): Boolean = state(i).isAir && under.contains(places[i])
+
+  /** Whether it stands on wood: a tree, a dead trunk. */
+  val wooden: Boolean by lazy { base.isNotEmpty() && base.values.count { isWood(states[it]) } * 2 > base.size }
+
+  /**
+   * The wood of the first layers over the lowest one that has nothing of the file under it: the roots that lie higher, and the sides of a
+   * trunk that begin above them. A branch does not count, only a root right over the ground or a trunk that goes on up.
+   */
+  val feet: IntList by lazy {
+    val feet = IntArrayList()
+    if (!wooden) return@lazy feet
+    val lowest = Int2IntLinkedOpenHashMap()
+    for (i in places.indices) if (!states[i].isAir && !isLeaf(states[i])) lowest.merge(places[i] and 0xFFFFF, i) { a, b -> if (y(a) <= y(b)) a else b }
+    val wood = IntOpenHashSet()
+    for (i in places.indices) if (isWood(states[i])) wood.add(places[i])
+    for (i in lowest.values) {
+      val over = y(i) - bottom
+      if (over !in 1..5 || !isWood(states[i])) continue
+      if (over <= 2 || (1..3).all { wood.contains(places[i] + (it shl 20)) }) feet.add(i)
+    }
+    feet
+  }
+
   /** The block that is most of the base, among the ones that can hold something. */
   val material: BlockState? by lazy {
-    val count = LinkedHashMap<BlockState, Int>()
+    val count = Object2IntLinkedOpenHashMap<BlockState>()
     for (i in base.values) if (holds(states[i])) count.merge(states[i], 1, Int::plus)
     if (count.isEmpty()) for (i in places.indices) if (y(i) <= height / 3 && holds(states[i])) count.merge(states[i], 1, Int::plus)
     count.maxByOrNull { it.value }?.key
@@ -126,7 +188,7 @@ class StructureModel private constructor(
     if (jigsaws.isEmpty()) return this to emptyList()
     val changed = states.copyOf()
     val left = Int2ObjectOpenHashMap(data)
-    val doors = ArrayList<Door>()
+    val doors = ObjectArrayList<Door>()
     for (i in jigsaws) {
       val tag = left.remove(pack(x(i), y(i), z(i)))
       val front = net.minecraft.world.level.block.JigsawBlock.getFrontFacing(state(i).game())
@@ -147,7 +209,7 @@ class StructureModel private constructor(
     val swap = rotation == Rotation.CW_90 || rotation == Rotation.CCW_90
     fun move(place: Int): Int = turned(place and 1023, place shr 10 and 1023, width, length, rotation, mirror).let { (x, z) -> pack(x, place shr 20, z) }
 
-    val changed = java.util.IdentityHashMap<BlockState, BlockState>()
+    val changed = Reference2ObjectOpenHashMap<BlockState, BlockState>()
     val turned = Array(size) { i ->
       changed.getOrPut(states[i]) {
         // Some blocks of Paper read its config to mirror (not there outside a server): those stay as they are.
@@ -162,6 +224,10 @@ class StructureModel private constructor(
   }
 
   companion object {
+    private val SIDES_AND_DOWN = intArrayOf(1, -1, 1 shl 10, -(1 shl 10), -(1 shl 20))
+    /** Where water comes in from: the sides and above. */
+    private val OPENINGS = intArrayOf(1, -1, 1 shl 10, -(1 shl 10), 1 shl 20)
+
     /** Where a column of something this wide and long is after it is mirrored and then turned. */
     fun turned(x: Int, z: Int, width: Int, length: Int, rotation: Rotation, mirror: Boolean): Pair<Int, Int> {
       val side = if (mirror) width - 1 - x else x
@@ -210,7 +276,7 @@ class StructureModel private constructor(
       val palette = arrayOfNulls<BlockState>(names.keySet().maxOf { names.getIntOr(it, 0) } + 1)
       for (name in names.keySet()) palette[names.getIntOr(name, 0)] = state(name, version, handle)?.takeUnless(ignored)
 
-      val void = names.keySet().filter { it.endsWith("structure_void") }.mapTo(HashSet()) { names.getIntOr(it, 0) }
+      val void = names.keySet().filter { it.endsWith("structure_void") }.mapTo(ObjectOpenHashSet()) { names.getIntOr(it, 0) }
       val left = java.util.BitSet()
       val grid = arrayOfNulls<BlockState>(width * height * length)
       var at = 0
@@ -295,7 +361,7 @@ class StructureModel private constructor(
     /** @param left the structure voids: what is there in the world stays, also indoors */
     private fun build(width: Int, height: Int, length: Int, data: Int2ObjectMap<CompoundTag>, left: (Int, Int, Int) -> Boolean, block: (Int, Int, Int) -> BlockState?): StructureModel {
       val places = IntArrayList()
-      val states = ArrayList<BlockState>()
+      val states = ObjectArrayList<BlockState>()
       for (y in 0 until height) for (z in 0 until length) for (x in 0 until width) {
         val state = block(x, y, z) ?: continue
         places.add(pack(x, y, z))

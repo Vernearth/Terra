@@ -1,13 +1,14 @@
 package com.dfsek.terra.addons.biome.pipeline.v2;
 
 import com.dfsek.terra.api.world.biome.generation.BiomeAreas;
+import com.dfsek.terra.api.util.cache.Once;
 import com.dfsek.terra.api.util.cache.SeededVector2Key;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
-import com.github.benmanes.caffeine.cache.LoadingCache;
+import com.github.benmanes.caffeine.cache.Cache;
 
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.StreamSupport;
@@ -25,7 +26,7 @@ import com.dfsek.terra.api.world.biome.generation.BiomeProvider;
 
 public class PipelineBiomeProvider implements BiomeProvider, BiomeAreas {
 
-    private final LoadingCache<SeededVector2Key, BiomeChunk> biomeChunkCache;
+    private final Cache<SeededVector2Key, Once<BiomeChunk>> biomeChunkCache;
     private final Pipeline pipeline;
     private final int chunkSize;
     private final int resolution;
@@ -40,16 +41,16 @@ public class PipelineBiomeProvider implements BiomeProvider, BiomeAreas {
         this.noiseAmp = noiseAmp;
         this.chunkSize = pipeline.getChunkSize();
         this.biomeChunkCache = Caffeine.newBuilder()
-            .maximumSize(64)
-            .build(pipeline::generateChunk);
+            .maximumSize(256)
+            .build();
 
-        Set<PipelineBiome> biomeSet = new HashSet<>();
+        Set<PipelineBiome> biomeSet = new ObjectOpenHashSet<>();
         pipeline.getSource().getBiomes().forEach(biomeSet::add);
         Iterable<PipelineBiome> result = biomeSet;
         for(Stage stage : pipeline.getStages()) {
             result = stage.getBiomes(result);
         }
-        this.biomes = new HashSet<>();
+        this.biomes = new ObjectOpenHashSet<>();
         Iterable<PipelineBiome> finalResult = result;
         result.forEach(pipelineBiome -> {
             if(pipelineBiome.isPlaceholder()) {
@@ -94,7 +95,9 @@ public class PipelineBiomeProvider implements BiomeProvider, BiomeAreas {
         int xInChunk = x - chunkWorldX;
         int zInChunk = z - chunkWorldZ;
 
-        return biomeChunkCache.get(new SeededVector2Key(chunkWorldX, chunkWorldZ, seed)).get(xInChunk, zInChunk).getBiome();
+        SeededVector2Key key = new SeededVector2Key(chunkWorldX, chunkWorldZ, seed);
+        // The cache itself is only held for a moment: it would stop those that want other chunks too
+        return biomeChunkCache.get(key, k -> new Once<>()).get(() -> pipeline.generateChunk(key)).get(xInChunk, zInChunk).getBiome();
     }
 
     @Override

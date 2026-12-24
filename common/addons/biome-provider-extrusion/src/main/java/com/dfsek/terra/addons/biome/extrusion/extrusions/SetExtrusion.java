@@ -34,6 +34,35 @@ public class SetExtrusion implements Extrusion {
     }
 
     @Override
+    public InColumn inColumn(int x, int z, long seed) {
+        return new InColumn() {
+            private int from, to;
+            
+            @Override
+            public Biome extrude(Biome original, int y) {
+                if(range.isInRange(y)) {
+                    from = to = y;
+                    return biomes.get(sampler, x, y, z, seed).get(original);
+                }
+                boolean below = y < range.getMin(), above = y >= range.getMax();
+                from = below ? Integer.MIN_VALUE : above ? range.getMax() : y;
+                to = below ? range.getMin() - 1 : above ? Integer.MAX_VALUE : y;
+                return original;
+            }
+            
+            @Override
+            public int from() {
+                return from;
+            }
+            
+            @Override
+            public int to() {
+                return to;
+            }
+        };
+    }
+    
+    @Override
     public Collection<Biome> getBiomes() {
         return biomes
             .getContents()

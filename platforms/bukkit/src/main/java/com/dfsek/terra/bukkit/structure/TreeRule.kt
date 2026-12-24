@@ -1,6 +1,7 @@
 package com.dfsek.terra.bukkit.structure
 
 import com.dfsek.terra.api.block.state.BlockState
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
 import net.minecraft.core.Direction
 import net.minecraft.world.level.block.LeavesBlock
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
@@ -53,7 +54,7 @@ class TreeRule(
 
   fun grow(seed: Long, land: Slope): StructureModel {
     val random = Random(seed)
-    val blocks = HashMap<Long, BlockState>()
+    val blocks = Long2ObjectOpenHashMap<BlockState>()
     fun put(x: Int, y: Int, z: Int, state: BlockState, over: Boolean) {
       if (abs(x) > reach || abs(z) > reach) return
       val key = key(x, y, z)

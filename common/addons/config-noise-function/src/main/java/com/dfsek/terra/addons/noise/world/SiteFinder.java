@@ -7,6 +7,7 @@
 
 package com.dfsek.terra.addons.noise.world;
 
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import com.dfsek.paralithic.lang.CompiledExpression;
 import com.dfsek.terra.addons.noise.paralithic.noise.SeedContext;
 
@@ -35,7 +36,7 @@ final class SiteFinder implements Sites {
 
     private final CompiledExpression height, when;
     private final int cell, wide, steep, salt, far;
-    private final Tiles<Site> cells = new Tiles<>(6, this::choose);
+    private final Tiles<Site> cells = new Tiles<>(12, this::choose);
 
     SiteFinder(String name, CompiledExpression height, CompiledExpression when, int cell, int wide, int steep) {
         this.height = height;
@@ -54,14 +55,19 @@ final class SiteFinder implements Sites {
 
     @Override
     public List<Site> between(long seed, int minX, int minZ, int maxX, int maxZ) {
-        List<Site> found = new ArrayList<>(1);
-        for(int cx = Math.floorDiv(minX, cell); cx <= Math.floorDiv(maxX, cell); cx++) {
-            for(int cz = Math.floorDiv(minZ, cell); cz <= Math.floorDiv(maxZ, cell); cz++) {
+        // Asked for every plant next to something built, and there is almost never a site: no list until there is one
+        ObjectArrayList<Site> found = null;
+        int toX = Math.floorDiv(maxX, cell), fromZ = Math.floorDiv(minZ, cell), toZ = Math.floorDiv(maxZ, cell);
+        for(int cx = Math.floorDiv(minX, cell); cx <= toX; cx++) {
+            for(int cz = fromZ; cz <= toZ; cz++) {
                 Site site = cells.get(seed, cx, cz);
-                if(site != NONE && site.x() >= minX && site.x() <= maxX && site.z() >= minZ && site.z() <= maxZ) found.add(site);
+                if(site != NONE && site.x() >= minX && site.x() <= maxX && site.z() >= minZ && site.z() <= maxZ) {
+                    if(found == null) found = new ObjectArrayList<>(2);
+                    found.add(site);
+                }
             }
         }
-        return found;
+        return found == null ? List.of() : found;
     }
 
     double at(long seed, double x, double z, int what) {
@@ -93,7 +99,8 @@ final class SiteFinder implements Sites {
     private double away(Site site, double x, double z) {
         double round = wide * 0.15, half = wide * 0.5 - round;
         double dx = Math.abs(x - site.x()) - half, dz = Math.abs(z - site.z()) - half;
-        return Math.hypot(Math.max(dx, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dz), 0) - round;
+        double corner = dx > 0 && dz > 0 ? Math.sqrt(dx * dx + dz * dz) : Math.max(Math.max(dx, dz), 0);
+        return corner + Math.min(Math.max(dx, dz), 0) - round;
     }
 
     private Site choose(long seed, int cx, int cz) {
@@ -114,7 +121,8 @@ final class SiteFinder implements Sites {
                 high = Math.max(high, heights[n]);
                 if(!(high - low <= steep)) continue next;
             }
-            for(int n = 0; n < heights.length; n++) if(!allowed(seed, x + point(n % POINTS), z + point(n / POINTS))) continue next;
+            // The condition of the file reads many maps, so only a place that would be the best one is asked for it
+            if(high - low >= least) continue;
             Arrays.sort(heights);
             double level = heights[heights.length / 2], around = 0;
             // What the land does further out decides how steep the slope around the site gets
@@ -124,6 +132,7 @@ final class SiteFinder implements Sites {
             }
             double cost = high - low + around * 0.5;
             if(cost >= least) continue;
+            for(int n = 0; n < heights.length; n++) if(!allowed(seed, x + point(n % POINTS), z + point(n / POINTS))) continue next;
             least = cost;
             best = new Site(x, z, (int) Math.floor(level), wide, mix(own + 5));
         }
@@ -135,11 +144,11 @@ final class SiteFinder implements Sites {
     }
 
     private double height(long seed, double x, double z) {
-        return height.evaluate(new SeedContext(seed), Math.rint(x), Math.rint(z));
+        return height.evaluate(SeedContext.of(seed), Math.rint(x), Math.rint(z));
     }
 
     private boolean allowed(long seed, double x, double z) {
-        return when == null || when.evaluate(new SeedContext(seed), x, z) > 0;
+        return when == null || when.evaluate(SeedContext.of(seed), x, z) > 0;
     }
 
     private static double random(long seed, int salt) {

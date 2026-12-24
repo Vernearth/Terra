@@ -22,9 +22,15 @@ final class Panorama {
     
     static Map<String, Object> draw(ConfigPack pack, Models models, long seed, String arguments, Path out) throws Exception {
         String[] a = arguments.split(",");
+        if(a[0].equalsIgnoreCase("storeys")) return Under.storeys(pack, seed, a);
+        if(a[0].equalsIgnoreCase("grid")) return Grid.print(pack, seed, a, out);
+        if(a[0].equalsIgnoreCase("caves")) return Caves.check(pack, seed, a, out);
+        if(a[0].equalsIgnoreCase("column")) return Grid.column(pack, seed, a);
+        if(a[0].equalsIgnoreCase("visit")) return CaveVisit.walk(pack, models, seed, a, out);
         if(a[0].equalsIgnoreCase("tunnels")) return Under.find(pack, seed, a);
         if(a[0].equalsIgnoreCase("in")) return Under.look(pack, models, seed, arguments, a, out);
         if(a[0].equalsIgnoreCase("map")) return map(pack, seed, Integer.parseInt(a[1]), Integer.parseInt(a[2]), a.length > 3 ? Integer.parseInt(a[3]) : 4000, out);
+        if(!a[0].matches("-?[0-9.]+")) return Map.of("notes", List.of(Main.note("FAIL", "no view called ^" + a[0] + ". There are: ^x,z ^map ^caves ^visit ^in ^column ^grid ^storeys ^tunnels")));
         double x = Double.parseDouble(a[0]), z = Double.parseDouble(a[1]);
         int chunks = a.length > 2 ? Integer.parseInt(a[2]) : 40;
         double yaw = Math.toRadians(a.length > 3 ? Double.parseDouble(a[3]) : 0), up = a.length > 4 ? Double.parseDouble(a[4]) : 30;

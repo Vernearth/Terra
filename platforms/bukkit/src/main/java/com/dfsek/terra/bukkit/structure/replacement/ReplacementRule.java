@@ -3,10 +3,11 @@ package com.dfsek.terra.bukkit.structure.replacement;
 import com.dfsek.terra.api.block.state.BlockState;
 import com.dfsek.terra.api.util.generic.pair.Pair;
 
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.*;
 
 public class ReplacementRule {
-  public List<BlockReplacement> replacements = new ArrayList<>();
+  public List<BlockReplacement> replacements = new ObjectArrayList<>();
   private PositionAwareCondition condition;
   public double chance = 1.0;
   

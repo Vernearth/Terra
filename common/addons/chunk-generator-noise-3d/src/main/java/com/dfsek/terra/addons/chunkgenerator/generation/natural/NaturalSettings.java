@@ -26,6 +26,7 @@ import com.dfsek.terra.api.noise.NoiseSampler;
  * @param waters              height of the water of each column, see {@link Waters}; null = off
  * @param waterLayers         whether it goes down an eighth of a block at a time
  * @param tunnels             ways through the rock, see {@link Tunnels}; null = off
+ * @param storeys             caves one over the other, see {@link Storeys}; null = off
  */
 public record NaturalSettings(boolean smoothInterpolation,
                               boolean gaussianBlend,
@@ -43,8 +44,9 @@ public record NaturalSettings(boolean smoothInterpolation,
                               int paletteBlend,
                               @Nullable NoiseSampler waters,
                               boolean waterLayers,
-                              @Nullable Tunnels tunnels) {
-    public static final NaturalSettings OFF = new NaturalSettings(false, false, null, 0, null, 0, null, 0, null, null, 0, null, null, 0, null, false, null);
+                              @Nullable Tunnels tunnels,
+                              @Nullable Storeys storeys) {
+    public static final NaturalSettings OFF = new NaturalSettings(false, false, null, 0, null, 0, null, 0, null, null, 0, null, null, 0, null, false, null, null);
 
     /** True when the density interpolation (ChunkInterpolator) must use the natural code path. */
     public boolean customDensity() {
@@ -54,6 +56,6 @@ public record NaturalSettings(boolean smoothInterpolation,
     /** True when anything at all differs from the vanilla Terra generator. */
     public boolean any() {
         return customDensity() || paletteDepth != null || erosion != null || aquifers != null || carverEdge != null ||
-               rivers != null || riverLevels != null || paletteBlend > 0 || waters != null || tunnels != null;
+               rivers != null || riverLevels != null || paletteBlend > 0 || waters != null || tunnels != null || storeys != null;
     }
 }

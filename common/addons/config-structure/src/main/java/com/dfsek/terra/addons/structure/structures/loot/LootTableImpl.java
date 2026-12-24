@@ -12,6 +12,7 @@ import com.dfsek.terra.api.inventory.*;
 import org.json.simple.*;
 import org.json.simple.parser.*;
 
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.*;
 
 
@@ -19,7 +20,7 @@ import java.util.*;
  * Class representation of a Loot Table to populate chest loot.
  */
 public class LootTableImpl implements com.dfsek.terra.api.structure.LootTable {
-  private final List<Pool> pools = new ArrayList<>(8);
+  private final List<Pool> pools = new ObjectArrayList<>(8);
   
   /**
    * Instantiates a LootTable from a JSON String.
@@ -64,7 +65,7 @@ public class LootTableImpl implements com.dfsek.terra.api.structure.LootTable {
   
   @Override
   public List<ItemStack> getLoot(Random r) {
-    List<ItemStack> itemList = new ArrayList<>();
+    List<ItemStack> itemList = new ObjectArrayList<>();
     for (Pool pool : pools) {
       itemList.addAll(pool.getItems(r));
     }

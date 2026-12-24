@@ -1,6 +1,6 @@
 package com.dfsek.terra.addons.biome.pipeline.v2.api.biome;
 
-import java.util.HashSet;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.Set;
 
 import com.dfsek.terra.api.world.biome.Biome;
@@ -12,7 +12,7 @@ final class PlaceholderPipelineBiome implements PipelineBiome {
 
     public PlaceholderPipelineBiome(String id) {
         this.id = id;
-        tags = new HashSet<>();
+        tags = new ObjectOpenHashSet<>();
         tags.add(id);
         tags.add("ALL");
     }

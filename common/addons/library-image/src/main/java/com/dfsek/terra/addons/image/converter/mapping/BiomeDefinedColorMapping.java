@@ -1,7 +1,7 @@
 package com.dfsek.terra.addons.image.converter.mapping;
 
-import java.util.HashMap;
-import java.util.HashSet;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Function;
@@ -24,8 +24,8 @@ public class BiomeDefinedColorMapping<T> implements ColorMapping<T> {
 
     @Override
     public Map<Integer, T> get() {
-        Map<Biome, Integer> colorMap = new HashSet<>(biomeRegistry.entries()).stream().collect(Collectors.toMap(b -> b, Biome::getColor));
-        Map<Integer, Biome> output = new HashMap<>();
+        Map<Biome, Integer> colorMap = new ObjectOpenHashSet<>(biomeRegistry.entries()).stream().collect(Collectors.toMap(b -> b, Biome::getColor));
+        Map<Integer, Biome> output = new Int2ObjectOpenHashMap<>();
         colorMap.forEach(((biome, color) -> {
             if(!output.containsKey(color)) {
                 output.put(color, biome);

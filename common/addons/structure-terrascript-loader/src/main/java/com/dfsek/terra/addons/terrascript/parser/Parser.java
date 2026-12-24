@@ -22,13 +22,15 @@ import com.dfsek.terra.addons.terrascript.parser.lang.variables.reference.*;
 import com.dfsek.terra.addons.terrascript.tokenizer.*;
 import com.dfsek.terra.api.util.generic.pair.Pair;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.*;
 
 
 public class Parser {
   private final String data;
-  private final Map<String, FunctionBuilder<? extends Function<?>>> functions = new HashMap<>();
-  private final List<String> ignoredFunctions = new ArrayList<>();
+  private final Map<String, FunctionBuilder<? extends Function<?>>> functions = new Object2ObjectOpenHashMap<>();
+  private final List<String> ignoredFunctions = new ObjectArrayList<>();
   
   public Parser(String data) {
     this.data = data;
@@ -95,7 +97,7 @@ public class Parser {
     Block elseBlock = null;
     Block statement = parseStatementBlock(tokens, loop, scopeBuilder);
     
-    List<Pair<Returnable<Boolean>, Block>> elseIf = new ArrayList<>();
+    List<Pair<Returnable<Boolean>, Block>> elseIf = new ObjectArrayList<>();
     
     while (tokens.hasNext() && tokens.get().getType().equals(Token.Type.ELSE)) {
       tokens.consume(); // Consume else.
@@ -310,7 +312,7 @@ public class Parser {
   }
   
   private Block parseBlock(Tokenizer tokens, boolean loop, ScopeBuilder scopeBuilder) {
-    List<Item<?>> parsedItems = new ArrayList<>();
+    List<Item<?>> parsedItems = new ObjectArrayList<>();
     
     scopeBuilder = scopeBuilder.sub();
     
@@ -414,7 +416,7 @@ public class Parser {
   }
   
   private List<Returnable<?>> getArgs(Tokenizer tokens, ScopeBuilder scopeBuilder) {
-    List<Returnable<?>> args = new ArrayList<>();
+    List<Returnable<?>> args = new ObjectArrayList<>();
     
     while (!tokens.get().getType().equals(Token.Type.GROUP_END)) {
       args.add(parseExpression(tokens, true, scopeBuilder));

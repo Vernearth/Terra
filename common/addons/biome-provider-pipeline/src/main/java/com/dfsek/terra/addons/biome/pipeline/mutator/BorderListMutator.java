@@ -7,7 +7,7 @@
 
 package com.dfsek.terra.addons.biome.pipeline.mutator;
 
-import java.util.HashSet;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -58,7 +58,7 @@ public class BorderListMutator implements BiomeMutator {
 
     @Override
     public Iterable<BiomeDelegate> getBiomes(Iterable<BiomeDelegate> biomes) {
-        Set<BiomeDelegate> biomeSet = new HashSet<>();
+        Set<BiomeDelegate> biomeSet = new ObjectOpenHashSet<>();
         biomes.forEach(biomeSet::add);
         biomeSet.addAll(replaceDefault.getContents().stream().filter(Predicate.not(BiomeDelegate::isSelf)).toList());
         replace.forEach((biome, collection) -> biomeSet.addAll(collection.getContents()));

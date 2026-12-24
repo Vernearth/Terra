@@ -16,7 +16,7 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import org.bukkit.NamespacedKey;
 import org.bukkit.persistence.PersistentDataType;
 
-import java.util.HashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
 
 
@@ -41,7 +41,7 @@ final class OldTerrain implements TerrainBlend.Old {
     }
 
     static Map<Identifier, Biome> biomes(ConfigPack pack) {
-        Map<Identifier, Biome> biomes = new HashMap<>();
+        Map<Identifier, Biome> biomes = new Object2ObjectOpenHashMap<>();
         for (Biome biome : pack.getBiomeProvider().getBiomes()) {
             var context = ((BukkitPlatformBiome) biome.getPlatformBiome()).getContext();
             if (context.has(NMSBiomeInfo.class)) biomes.put(context.get(NMSBiomeInfo.class).biomeKey().identifier(), biome);

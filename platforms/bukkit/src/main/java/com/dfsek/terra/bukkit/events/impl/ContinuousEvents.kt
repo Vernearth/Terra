@@ -1,6 +1,9 @@
 package com.dfsek.terra.bukkit.events.impl
 
 import com.dfsek.terra.bukkit.events.*
+import it.unimi.dsi.fastutil.objects.Object2DoubleOpenHashMap
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import net.minecraft.world.entity.EquipmentSlot
 import org.bukkit.Bukkit
 import org.bukkit.GameMode
@@ -95,7 +98,7 @@ class OxygenEvent : LingeringEvent("oxygen") {
   var protectionTag: String? = "oxygen_protection"
   var message = ""
 
-  private val air = HashMap<UUID, Double>()
+  private val air = Object2DoubleOpenHashMap<UUID>()
 
   override fun configureLingering(node: RawNode) {
     drain = node.dbl("drain", 20.0).coerceAtLeast(0.0)
@@ -203,7 +206,7 @@ class MobBuffEvent : LingeringEvent("mob_buff") {
   var glow = false
   val key = uniqueKey("biome_mob_buff")
 
-  private val buffed = HashMap<UUID, HashSet<LivingEntity>>()
+  private val buffed = Object2ObjectOpenHashMap<UUID, ObjectOpenHashSet<LivingEntity>>()
 
   override fun configureLingering(node: RawNode) {
     radius = node.dbl("radius", 24.0).coerceIn(1.0, 96.0)
@@ -218,7 +221,7 @@ class MobBuffEvent : LingeringEvent("mob_buff") {
 
   override fun onTick(player: Player, ticks: Int) {
     if (ticks % 20 != 0) return
-    val set = buffed.getOrPut(player.uniqueId) { HashSet() }
+    val set = buffed.getOrPut(player.uniqueId) { ObjectOpenHashSet() }
     val far = radius * 1.5
     set.removeIf { e ->
       val gone = !e.isValid || e.world != player.world || e.location.distanceSquared(player.location) > far * far
@@ -273,7 +276,7 @@ class TimeDilationEvent : LingeringEvent("time_dilation") {
   var easing: (Double) -> Double = ::easeInOut
 
   /** Ongoing transitions per player (entering and leaving). */
-  private val fading = HashMap<UUID, Fade>()
+  private val fading = Object2ObjectOpenHashMap<UUID, Fade>()
 
   private class Fade(val from: Long, val duration: Int, val toWorld: Boolean, var tick: Int = 0, var task: org.bukkit.scheduler.BukkitTask? = null)
 

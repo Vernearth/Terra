@@ -15,6 +15,12 @@ import com.dfsek.terra.bukkit.memory.StructureBook
 import com.dfsek.terra.bukkit.memory.StructureMemory
 import com.dfsek.terra.bukkit.memory.StructureRecord
 import com.dfsek.terra.bukkit.structure.config.AssemblyTemplate
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
+import it.unimi.dsi.fastutil.longs.LongArrayList
+import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap
+import it.unimi.dsi.fastutil.objects.ObjectArrayList
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import java.util.Random
 import java.util.concurrent.ConcurrentHashMap
 
@@ -79,9 +85,9 @@ class Assembly(private val options: AssemblyTemplate, private val pack: ConfigPa
   /** With all the structures of the pack there: finds the pieces and their doors, and tells what can never fit. */
   private fun prepare(): Rules {
     val registry = pack.getRegistry(Structure::class.java)
-    val structures = LinkedHashMap<PieceRule, BetterStructure>()
-    val boss = HashSet<PieceRule>()
-    val byName = LinkedHashMap<String, PieceRule>()
+    val structures = Object2ObjectLinkedOpenHashMap<PieceRule, BetterStructure>()
+    val boss = ObjectOpenHashSet<PieceRule>()
+    val byName = Object2ObjectLinkedOpenHashMap<String, PieceRule>()
     for (piece in options.pieces.pieces) {
       val structure = registry.getByID(piece.id).orElse(null) ?: fail("there is no structure ${piece.id} in the pack")
       if (structure !is BetterStructure) fail("${piece.id} can't be a piece: only a BETTER_STRUCTURE can")
@@ -122,8 +128,8 @@ class Assembly(private val options: AssemblyTemplate, private val pack: ConfigPa
   }
 
   private inner class Relieved(private val relief: Relief, private val seed: Long) : Land {
-    private val heights = HashMap<Long, IntArray>()
-    private val waters = HashMap<Long, IntArray>()
+    private val heights = Long2ObjectOpenHashMap<IntArray>()
+    private val waters = Long2ObjectOpenHashMap<IntArray>()
 
     private fun surfaces(x: Int, z: Int) = heights.getOrPut(StructureBook.chunk(x shr 4, z shr 4)) { relief.surfaces(seed, x shr 4, z shr 4) }
 
@@ -139,7 +145,7 @@ class Assembly(private val options: AssemblyTemplate, private val pack: ConfigPa
     if (made.size > 256) made.clear()
     val land = if (options.follow < 0 && options.cover < 0) null else Relieved(pack.context.get(Landscape::class.java).relief(), world.seed)
     val pieces = rules.layout.build(seed, x, y - options.sink, z, land.takeIf { options.follow >= 0 }, land.takeIf { options.cover >= 0 }, options.cover)
-    val result = Made(pieces, if (options.seal == null) emptySet() else pieces.flatMapTo(HashSet(), ::seals))
+    val result = Made(pieces, if (options.seal == null) emptySet() else pieces.flatMapTo(ObjectOpenHashSet(), ::seals))
     return made.putIfAbsent(place, result) ?: result
   }
 
@@ -147,11 +153,11 @@ class Assembly(private val options: AssemblyTemplate, private val pack: ConfigPa
   private fun seals(piece: PlacedPiece): List<Triple<Int, Int, Int>> {
     if (piece.open.isEmpty()) return emptyList()
     val model = rules.structures.getValue(piece.rule).models[piece.file].turn(QUARTERS[piece.turn], false)
-    val full = HashSet<Triple<Int, Int, Int>>()
+    val full = ObjectOpenHashSet<Triple<Int, Int, Int>>()
     for (i in 0 until model.size) if (!model.state(i).isAir) full += Triple(piece.x + model.x(i), piece.y + model.y(i), piece.z + model.z(i))
-    val holes = ArrayList<Triple<Int, Int, Int>>()
+    val holes = ObjectArrayList<Triple<Int, Int, Int>>()
     for (door in piece.open) {
-      val seen = HashSet<Triple<Int, Int, Int>>()
+      val seen = ObjectOpenHashSet<Triple<Int, Int, Int>>()
       val next = ArrayDeque(listOf(Triple(door.x, door.y, door.z)))
       while (next.isNotEmpty() && seen.size < 81) {
         val at = next.removeFirst()
@@ -190,7 +196,7 @@ class Assembly(private val options: AssemblyTemplate, private val pack: ConfigPa
 
   override fun started(world: WritableWorld, record: StructureRecord) = StructureStats.placed(options.id.uppercase())
 
-  override fun containers(world: WritableWorld, record: StructureRecord): Map<Long, String> = HashMap<Long, String>().also { all ->
+  override fun containers(world: WritableWorld, record: StructureRecord): Map<Long, String> = Long2ObjectOpenHashMap<String>().also { all ->
     for ((index, piece) in pieces(world, record).withIndex()) all += rules.structures.getValue(piece.rule).extras.containers(placement(world, record, index, piece, null, 0))
   }
 
@@ -206,8 +212,8 @@ class Assembly(private val options: AssemblyTemplate, private val pack: ConfigPa
 
   override fun generate(x: Int, y: Int, z: Int, world: WritableWorld, random: Random, rotation: Rotation, chunkX: Int, chunkZ: Int): Boolean {
     val record = plan(world, x, y, z, random.nextLong() xor world.seed)
-    val later = ArrayList<Long>()
-    val chunks = LinkedHashSet<Long>()
+    val later = LongArrayList()
+    val chunks = LongLinkedOpenHashSet()
     for (box in record.boxes) for (cx in (box.minX - FOUNDATION shr 4)..(box.maxX + FOUNDATION shr 4)) for (cz in (box.minZ - FOUNDATION shr 4)..(box.maxZ + FOUNDATION shr 4)) {
       chunks += StructureBook.chunk(cx, cz)
     }

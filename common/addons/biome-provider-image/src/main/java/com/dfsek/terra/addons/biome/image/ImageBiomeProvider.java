@@ -7,9 +7,9 @@
 
 package com.dfsek.terra.addons.biome.image;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -19,7 +19,7 @@ import com.dfsek.terra.api.world.biome.generation.BiomeProvider;
 
 
 public class ImageBiomeProvider implements BiomeProvider {
-    private final Map<Color, Biome> colorBiomeMap = new HashMap<>();
+    private final Map<Color, Biome> colorBiomeMap = new Object2ObjectOpenHashMap<>();
     private final BufferedImage image;
     private final int resolution;
     private final Align align;

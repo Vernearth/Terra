@@ -19,8 +19,8 @@ package com.dfsek.terra.profiler.event;
 
 import org.jetbrains.annotations.NotNull;
 
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.lang.reflect.Type;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -32,7 +32,7 @@ import com.dfsek.terra.api.util.reflection.ReflectionUtil;
 
 
 public class EventContextImpl<T extends Event> implements EventContext<T>, Comparable<EventContextImpl<?>> {
-    private final List<Consumer<T>> actions = new ArrayList<>();
+    private final List<Consumer<T>> actions = new ObjectArrayList<>();
     private final BaseAddon addon;
     private final Type eventType;
     private final FunctionalEventHandlerImpl parent;

@@ -7,6 +7,8 @@
 
 package com.dfsek.terra.addons.noise.world;
 
+import com.dfsek.terra.api.util.cache.Once;
+
 import java.util.concurrent.atomic.AtomicReferenceArray;
 
 
@@ -15,7 +17,19 @@ import java.util.concurrent.atomic.AtomicReferenceArray;
  * want the same square at once can both make it: they are equal, and one of them stays.
  */
 final class Tiles<T> {
-    private record Tile<T>(long seed, int x, int z, T value) {
+    private static final class Tile<T> extends Once<T> {
+        private final long seed;
+        private final int x, z;
+
+        private Tile(long seed, int x, int z) {
+            this.seed = seed;
+            this.x = x;
+            this.z = z;
+        }
+
+        private boolean is(long seed, int x, int z) {
+            return this.x == x && this.z == z && this.seed == seed;
+        }
     }
 
 
@@ -23,24 +37,32 @@ final class Tiles<T> {
         T make(long seed, int x, int z);
     }
 
-    private final int side, bits;
+    /** What to multiply z by, for each number of bits, so that the nearest two squares in one place are as far apart as they can be. */
+    private static final int[] TURN = { 19, 23, 71, 67, 271, 47, 671, 1307 };
+    private final int mask, turn;
     private final AtomicReferenceArray<Tile<T>> tiles;
     private final Maker<T> maker;
 
-    /** @param bits how many squares to a side it keeps, as a power of 2 */
+    /**
+     * @param bits how many squares it keeps, as a power of 2 from 6 to 13. A player who flies needs a strip as wide as what they see, and
+     *             a few squares long: 11 keeps apart what is up to 47 squares away in any direction, 12 up to 67.
+     */
     Tiles(int bits, Maker<T> maker) {
-        this.bits = bits;
-        this.side = (1 << bits) - 1;
-        this.tiles = new AtomicReferenceArray<>(1 << bits * 2);
+        this.mask = (1 << bits) - 1;
+        this.turn = TURN[bits - 6];
+        this.tiles = new AtomicReferenceArray<>(1 << bits);
         this.maker = maker;
     }
 
     T get(long seed, int x, int z) {
-        int at = x & side | (z & side) << bits;
+        int at = x + z * turn & mask;
         Tile<T> tile = tiles.getAcquire(at);
-        if(tile != null && tile.x == x && tile.z == z && tile.seed == seed) return tile.value;
-        T made = maker.make(seed, x, z);
-        tiles.setRelease(at, new Tile<>(seed, x, z, made));
-        return made;
+        if(tile == null || !tile.is(seed, x, z)) {
+            Tile<T> mine = new Tile<>(seed, x, z), now = tiles.compareAndExchange(at, tile, mine);
+            // Another thread may have come first with the same one
+            tile = now != tile && now != null && now.is(seed, x, z) ? now : mine;
+        }
+        T known = tile.known();
+        return known != null ? known : tile.get(() -> maker.make(seed, x, z));
     }
 }

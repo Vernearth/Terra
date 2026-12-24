@@ -4,6 +4,8 @@ import com.dfsek.terra.api.*
 import com.dfsek.terra.api.structure.*
 import com.dfsek.terra.api.util.*
 import com.dfsek.terra.bukkit.world.*
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
 import java.util.*
 import kotlin.jvm.optionals.*
 
@@ -195,7 +197,7 @@ object StructureCompleter : Completer {
  */
 class Snapshot(private val world: org.bukkit.World, private val x: Int, private val y: Int, private val z: Int,
                private val width: Int, private var blocks: Array<org.bukkit.block.data.BlockData>?,
-               private val entities: HashMap<Int, org.bukkit.block.BlockState>) {
+               private val entities: Int2ObjectOpenHashMap<org.bukkit.block.BlockState>) {
   private val taken = System.currentTimeMillis()
   private var changed: IntArray = IntArray(0)
   private var before: Array<org.bukkit.block.data.BlockData> = emptyArray()
@@ -232,7 +234,7 @@ class Snapshot(private val world: org.bukkit.World, private val x: Int, private 
   }
 
   companion object {
-    private val kept = HashMap<UUID, kotlin.collections.ArrayDeque<Snapshot>>()
+    private val kept = Object2ObjectOpenHashMap<UUID, kotlin.collections.ArrayDeque<Snapshot>>()
 
     fun take(world: org.bukkit.World, x: Int, y: Int, z: Int, structure: Structure): Snapshot {
       val model = (structure as? com.dfsek.terra.bukkit.structure.BetterStructure)?.model
@@ -242,7 +244,7 @@ class Snapshot(private val world: org.bukkit.World, private val x: Int, private 
       val top = minOf(world.maxHeight, y + (model?.height ?: 32) + 24)
       val width = reach * 2 + 1
       val height = top - bottom
-      val entities = HashMap<Int, org.bukkit.block.BlockState>()
+      val entities = Int2ObjectOpenHashMap<org.bukkit.block.BlockState>()
       val level = (world as org.bukkit.craftbukkit.CraftWorld).handle
       val pos = net.minecraft.core.BlockPos.MutableBlockPos()
       val blocks = Array(width * width * height) { i ->
@@ -272,8 +274,8 @@ class Snapshot(private val world: org.bukkit.World, private val x: Int, private 
 object Tuner {
   data class Last(val id: String, val x: Int, val y: Int, val z: Int, val seed: Long, val tuning: com.dfsek.terra.bukkit.structure.Tuning?)
 
-  val last = HashMap<UUID, Last>()
-  val corners = HashMap<UUID, Array<net.minecraft.core.BlockPos?>>()
+  val last = Object2ObjectOpenHashMap<UUID, Last>()
+  val corners = Object2ObjectOpenHashMap<UUID, Array<net.minecraft.core.BlockPos?>>()
 
   fun describe(t: com.dfsek.terra.bukkit.structure.Tuning): String = listOfNotNull(
     t.foundation?.let { "foundation: ${it.type}" }, t.aging?.let { "age: on" }, t.sink?.let { "sink: $it" }, t.ruin?.let { "ruin: on" }

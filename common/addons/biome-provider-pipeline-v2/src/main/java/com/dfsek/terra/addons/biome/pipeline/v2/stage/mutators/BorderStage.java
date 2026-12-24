@@ -9,8 +9,8 @@ package com.dfsek.terra.addons.biome.pipeline.v2.stage.mutators;
 
 import com.dfsek.terra.addons.biome.pipeline.v2.stable.StableWeights;
 import com.dfsek.terra.addons.biome.pipeline.v2.stable.Weighted;
-import java.util.ArrayList;
-import java.util.HashSet;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -35,7 +35,7 @@ public class BorderStage implements Stage, Weighted {
         this.noiseSampler = noiseSampler;
         this.replace = replace;
         this.replaceTag = replaceTag;
-        List<Vector2Int> points = new ArrayList<>();
+        List<Vector2Int> points = new ObjectArrayList<>();
         for(int x = -1; x <= 1; x++) {
             for(int z = -1; z <= 1; z++) {
                 if(x == 0 && z == 0) continue;
@@ -62,7 +62,7 @@ public class BorderStage implements Stage, Weighted {
 
     @Override
     public Iterable<PipelineBiome> getBiomes(Iterable<PipelineBiome> biomes) {
-        Set<PipelineBiome> biomeSet = new HashSet<>();
+        Set<PipelineBiome> biomeSet = new ObjectOpenHashSet<>();
         biomes.forEach(biomeSet::add);
         biomeSet.addAll(
             replace

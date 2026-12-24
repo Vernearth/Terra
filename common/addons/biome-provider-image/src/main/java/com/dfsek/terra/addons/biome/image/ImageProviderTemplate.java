@@ -12,8 +12,8 @@ import com.dfsek.tectonic.api.config.template.annotations.Description;
 import com.dfsek.tectonic.api.config.template.annotations.Value;
 import com.dfsek.tectonic.api.config.template.object.ObjectTemplate;
 
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.awt.image.BufferedImage;
-import java.util.HashSet;
 
 import com.dfsek.terra.api.registry.Registry;
 import com.dfsek.terra.api.world.biome.Biome;
@@ -40,6 +40,6 @@ public class ImageProviderTemplate implements ObjectTemplate<BiomeProvider> {
 
     @Override
     public BiomeProvider get() {
-        return new ImageBiomeProvider(new HashSet<>(biomes.entries()), image, resolution, align);
+        return new ImageBiomeProvider(new ObjectOpenHashSet<>(biomes.entries()), image, resolution, align);
     }
 }

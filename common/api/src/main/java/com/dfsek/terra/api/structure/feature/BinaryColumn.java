@@ -9,7 +9,6 @@ package com.dfsek.terra.api.structure.feature;
 
 import com.dfsek.terra.api.util.Range;
 import com.dfsek.terra.api.util.function.IntToBooleanFunction;
-import com.dfsek.terra.api.util.generic.Lazy;
 
 import java.util.function.*;
 
@@ -22,7 +21,7 @@ public class BinaryColumn {
   private final IntToBooleanFunction data;
   private final int minY;
   private final int maxY;
-  private final Lazy<boolean[]> results;
+  private boolean[] results;
   
   /**
    * Constructs a new {@link BinaryColumn} with all values initiated to {@code false}
@@ -33,13 +32,6 @@ public class BinaryColumn {
   public BinaryColumn(int minY, int maxY, IntToBooleanFunction data) {
     this.minY = minY;
     this.maxY = maxY;
-    this.results = Lazy.lazy(() -> {
-      boolean[] res = new boolean[maxY - minY];
-      for (int y = minY; y < maxY; y++) {
-        res[y - minY] = get(y);
-      }
-      return res;
-    });
     if (maxY <= minY) throw new IllegalArgumentException("Max y must be greater than min y");
     this.data = data;
   }
@@ -47,7 +39,7 @@ public class BinaryColumn {
   public BinaryColumn(int minY, int maxY, boolean[] data) {
     this.minY = minY;
     this.maxY = maxY;
-    this.results = Lazy.lazy(() -> data);
+    this.results = data;
     if (maxY <= minY) throw new IllegalArgumentException("Max y must be greater than min y");
     this.data = y -> data[y - minY];
   }
@@ -81,7 +73,13 @@ public class BinaryColumn {
    * @param consumer Action to perform
    */
   public void forEach(IntConsumer consumer) {
-    boolean[] results = this.results.value();
+    // All of them before the first one is used: what is placed can change what the others look at
+    boolean[] results = this.results;
+    if (results == null) {
+      results = new boolean[maxY - minY];
+      for (int y = minY; y < maxY; y++) results[y - minY] = data.apply(y);
+      this.results = results;
+    }
     for (int y = minY; y < maxY; y++) {
       if (results[y - minY]) {
         consumer.accept(y);

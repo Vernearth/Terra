@@ -6,11 +6,12 @@ import com.dfsek.tectonic.api.loader.ConfigLoader
 import com.dfsek.tectonic.api.loader.type.TypeLoader
 import com.dfsek.terra.api.block.state.BlockState
 import com.dfsek.terra.api.structure.Structure
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import java.lang.reflect.AnnotatedType
 
 /** A map of a config, read by name. What is left unread at the end is a mistake of who wrote it, and is said. */
 class Options(private val map: Map<*, *>, val loader: ConfigLoader, val depth: DepthTracker, private val what: String) {
-  private val read = HashSet<String>()
+  private val read = ObjectOpenHashSet<String>()
 
   fun fail(text: String): Nothing = throw LoadException("$what: $text", depth)
 

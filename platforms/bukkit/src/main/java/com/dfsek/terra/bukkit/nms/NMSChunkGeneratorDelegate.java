@@ -72,6 +72,17 @@ public class NMSChunkGeneratorDelegate extends ChunkGenerator {
         vanilla.applyBiomeDecoration(world, chunk, structureAccessor);
     }
     
+    /**
+     * The question whether a world wants the structures of the game is asked by the generator behind {@link #vanilla}, which the game does not
+     * see. One that is only started gets no blocks, but the ground is still shaped for it.
+     */
+    @Override
+    public void createStructures(@NotNull RegistryAccess registryAccess, @NotNull ChunkGeneratorStructureState state, @NotNull StructureManager structureManager, @NotNull ChunkAccess chunk,
+                                 @NotNull net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager templates, @NotNull net.minecraft.resources.ResourceKey<Level> level) {
+        if (!pack.vanillaStructures()) return;
+        super.createStructures(registryAccess, state, structureManager, chunk, templates, level);
+    }
+    
     @Override
     public void spawnOriginalMobs(@NotNull WorldGenRegion region) {
         vanilla.spawnOriginalMobs(region);
@@ -106,7 +117,7 @@ public class NMSChunkGeneratorDelegate extends ChunkGenerator {
                 c.persistentDataContainer.set(KEPT, org.bukkit.persistence.PersistentDataType.BOOLEAN, true);
             }
             var compatibilityOptions = pack.getContext().get(PreLoadCompatibilityOptions.class);
-            if (compatibilityOptions.isBeard()) {
+            if (compatibilityOptions.isBeard() && pack.vanillaStructures()) {
                 var level = Reflection.STRUCTURE_MANAGER.getLevel(structureAccessor);
                 var biomeProvider = pack.getBiomeProvider();
                 BeardUtils.applyBeard(structureAccessor, chunk, worldProperties(level.getMinecraftWorld().getWorld()), biomeProvider, compatibilityOptions, delegate);

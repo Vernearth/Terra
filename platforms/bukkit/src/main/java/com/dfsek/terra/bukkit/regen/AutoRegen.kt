@@ -1,5 +1,6 @@
 package com.dfsek.terra.bukkit.regen
 
+import it.unimi.dsi.fastutil.objects.Object2IntLinkedOpenHashMap
 import org.bukkit.configuration.file.YamlConfiguration
 import org.bukkit.entity.Player
 import java.io.File
@@ -7,7 +8,7 @@ import java.util.UUID
 
 /** Who wants the chunks around regenerated after every reload, and how many. Kept between restarts. */
 class AutoRegen(private val file: File) {
-  private val radius = LinkedHashMap<UUID, Int>()
+  private val radius = Object2IntLinkedOpenHashMap<UUID>()
 
   init {
     val config = YamlConfiguration.loadConfiguration(file)

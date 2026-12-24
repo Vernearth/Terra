@@ -19,7 +19,7 @@ package com.dfsek.terra.bukkit.world.inventory;
 
 import org.bukkit.inventory.meta.Damageable;
 
-import java.util.HashMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Map;
 
 import com.dfsek.terra.api.inventory.item.Enchantment;
@@ -53,7 +53,7 @@ public class BukkitItemMeta implements ItemMeta {
 
     @Override
     public Map<Enchantment, Integer> getEnchantments() {
-        Map<Enchantment, Integer> map = new HashMap<>();
+        Map<Enchantment, Integer> map = new Object2IntOpenHashMap<>();
         delegate.getEnchants().forEach((enchantment, integer) -> map.put(BukkitAdapter.adapt(enchantment), integer));
         return map;
     }

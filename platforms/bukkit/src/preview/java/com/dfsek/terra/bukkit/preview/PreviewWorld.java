@@ -242,6 +242,62 @@ final class PreviewWorld implements ProtoWorld {
         return (cpu() - start) / 1e6 / (chunks * chunks);
     }
     
+    /**
+     * As for a player who flies: a wide strip where the land of one row is made while the one two rows behind is planted. That is what
+     * the caches of the plugin have to hold. Every block is the same however many threads there are.
+     *
+     * @return milliseconds of the processor for each chunk: the land, and what is planted
+     */
+    double[] fly(int threads) {
+        var time = new double[2];
+        tops = new int[size * size];
+        try(var pool = Executors.newFixedThreadPool(threads)) {
+            for(int row = 0; row < chunks + REACH; row++) {
+                int z = chunkZ + row, behind = row - REACH;
+                if(row < chunks) {
+                    time[0] += all(pool, 1, x -> generator.generateChunkData(new Part(x << 4, z << 4), this, biomes, x, z));
+                    for(int bz = row * 16; bz < row * 16 + 16; bz++) for(int x = 0; x < size; x++) {
+                        ground[x + bz * size] = highest(x, bz, States.OCCLUDES);
+                        tops[x + bz * size] = highest(x, bz, States.SOME);
+                    }
+                }
+                if(behind >= 0) time[1] += all(pool, 2 * REACH + 1, x -> {
+                    Plant mine = plant.get();
+                    mine.x = x;
+                    mine.z = chunkZ + behind;
+                    for(var stage : pack.getStages()) stage.populate(this);
+                });
+            }
+        } catch(InterruptedException | ExecutionException e) {
+            throw new IllegalStateException(e);
+        }
+        return new double[]{ time[0] / 1e6 / (chunks * chunks), time[1] / 1e6 / (chunks * chunks) };
+    }
+    
+    private int highest(int x, int z, int flags) {
+        for(int y = maxY - 1; y >= minY; y--) if((States.flags(blocks[((y - minY) * size + z) * size + x]) & flags) != 0) return y;
+        return minY - 1;
+    }
+    
+    /** The chunks of a row, those that are this far apart at the same time. */
+    private long all(java.util.concurrent.ExecutorService pool, int apart, java.util.function.IntConsumer work)
+        throws InterruptedException, ExecutionException {
+        long time = 0;
+        for(int first = 0; first < apart; first++) {
+            java.util.List<Callable<Long>> tasks = new java.util.ArrayList<>();
+            for(int x = first; x < chunks; x += apart) {
+                int at = chunkX + x;
+                tasks.add(() -> {
+                    long start = cpu();
+                    work.accept(at);
+                    return cpu() - start;
+                });
+            }
+            for(var part : pool.invokeAll(tasks)) time += part.get();
+        }
+        return time;
+    }
+    
     /** Time of the processor for this thread: other programs weigh less on it than on the clock. */
     private static long cpu() {
         return java.lang.management.ManagementFactory.getThreadMXBean().getCurrentThreadCpuTime();

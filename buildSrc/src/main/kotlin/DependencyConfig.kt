@@ -57,6 +57,10 @@ fun Project.configureDependencies() {
     "testRuntimeOnly"("org.junit.platform", "junit-platform-launcher", "1.11.3") // Gradle 9 no longer brings it
     compileOnly("org.jetbrains", "annotations", Versions.Libraries.Internal.jetBrainsAnnotations)
 
+    // The server has it
+    compileOnly("it.unimi.dsi", "fastutil", Versions.Libraries.Internal.fastutil)
+    testImplementation("it.unimi.dsi", "fastutil", Versions.Libraries.Internal.fastutil)
+
     compileOnly("com.google.guava", "guava", Versions.Libraries.Internal.guava)
     testImplementation("com.google.guava", "guava", Versions.Libraries.Internal.guava)
   }

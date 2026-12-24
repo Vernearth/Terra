@@ -9,7 +9,8 @@ package com.dfsek.terra.addons.biome.pipeline.v2.stage.mutators;
 
 import com.dfsek.terra.addons.biome.pipeline.v2.stable.StableWeights;
 import com.dfsek.terra.addons.biome.pipeline.v2.stable.Weighted;
-import java.util.HashSet;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -56,9 +57,9 @@ public class ReplaceListStage implements Stage, Weighted {
 
     @Override
     public Iterable<PipelineBiome> getBiomes(Iterable<PipelineBiome> biomes) {
-        Set<PipelineBiome> biomeSet = new HashSet<>();
+        Set<PipelineBiome> biomeSet = new ObjectOpenHashSet<>();
 
-        Set<PipelineBiome> reject = new HashSet<>();
+        Set<PipelineBiome> reject = new ObjectOpenHashSet<>();
 
         biomes.forEach(biome -> {
             if(!biome.getTags().contains(defaultTag) && !replace.containsKey(biome)) {
@@ -81,7 +82,7 @@ public class ReplaceListStage implements Stage, Weighted {
     @Override
     public void keepPlaces(StableWeights places) {
         replaceDefault = places.keep("replace_list " + defaultTag, sampler, replaceDefault);
-        Map<PipelineBiome, ProbabilityCollection<PipelineBiome>> kept = new java.util.HashMap<>();
+        Map<PipelineBiome, ProbabilityCollection<PipelineBiome>> kept = new Object2ObjectOpenHashMap<>();
         replace.forEach((biome, list) -> kept.put(biome, places.keep("replace_list " + defaultTag + " " + biome.getID(), sampler, list)));
         replace = kept;
     }

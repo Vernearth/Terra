@@ -16,10 +16,10 @@ import org.bukkit.craftbukkit.CraftServer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -57,7 +57,7 @@ public final class TerraDimensions {
     }
     
     private static void export(Registry<ConfigPack> packs, Path folder, MinecraftServer server) {
-        Set<String> changed = new HashSet<>();
+        Set<String> changed = new ObjectOpenHashSet<>();
         packs.forEach(pack -> {
             String id = id(pack);
             DimensionOptions options = pack.getContext().get(DimensionOptions.class);
@@ -88,9 +88,9 @@ public final class TerraDimensions {
         Path data = folder.resolve("data").resolve(NAMESPACE);
         boolean changed = false;
         
-        Set<Path> wanted = new HashSet<>();
+        Set<Path> wanted = new ObjectOpenHashSet<>();
         for (String path : files.keySet()) wanted.add(data.resolve(path));
-        Set<Path> present = new HashSet<>(Set.of(data.resolve("dimension/" + id + ".json"), data.resolve("dimension_type/" + id + ".json")));
+        Set<Path> present = new ObjectOpenHashSet<>(Set.of(data.resolve("dimension/" + id + ".json"), data.resolve("dimension_type/" + id + ".json")));
         Path timelines = data.resolve("timeline").resolve(id);
         if (Files.isDirectory(timelines)) try (Stream<Path> stream = Files.list(timelines)) {
             stream.forEach(present::add);
@@ -129,7 +129,7 @@ public final class TerraDimensions {
         MinecraftServer server = MinecraftServer.getServer();
         var dimensions = server.registryAccess().lookupOrThrow(Registries.LEVEL_STEM);
         var config = Reflection.CRAFT_SERVER.getConfiguration((CraftServer) Bukkit.getServer());
-        Set<String> bound = new HashSet<>();
+        Set<String> bound = new ObjectOpenHashSet<>();
         packs.forEach(pack -> {
             String id = id(pack);
             if (!Identifier.isValidPath(id) || !dimensions.containsKey(Identifier.fromNamespaceAndPath(NAMESPACE, id))) return;

@@ -12,9 +12,6 @@ import com.dfsek.paralithic.functions.dynamic.ImplicitFunction;
 import com.dfsek.paralithic.lang.CompiledExpression;
 import com.dfsek.paralithic.node.Statefulness;
 
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.VarHandle;
-import java.util.Arrays;
 import java.util.List;
 
 import com.dfsek.terra.addons.noise.paralithic.noise.SeedContext;
@@ -75,15 +72,14 @@ abstract class MapFunction implements ImplicitFunction, Staged {
 
     /** {@code map name every 1 = ...} */
     static final class Columns extends MapFunction {
-        private static final VarHandle VALUES = MethodHandles.arrayElementVarHandle(double[].class);
-
         private final CompiledExpression value;
         private final int every;
-        private final Tiles<double[]> tiles = new Tiles<>(5, (seed, x, z) -> {
-            double[] values = new double[256];
-            Arrays.fill(values, Double.NaN);
-            return values;
-        });
+        private final ColumnValues known = new ColumnValues() {
+            @Override
+            double make(long seed, int x, int z) {
+                return value.evaluate(SeedContext.of(seed), (double) x * every, (double) z * every);
+            }
+        };
 
         Columns(String name, Stage stage, CompiledExpression value, int every) {
             super(name, stage);
@@ -95,7 +91,7 @@ abstract class MapFunction implements ImplicitFunction, Staged {
         double at(long seed, double x, double z) {
             if(every == 1) {
                 int bx = (int) x, bz = (int) z;
-                return bx == x && bz == z ? kept(seed, bx, bz) : value.evaluate(new SeedContext(seed), x, z);
+                return bx == x && bz == z ? kept(seed, bx, bz) : value.evaluate(SeedContext.of(seed), x, z);
             }
             double gx = x / every, gz = z / every;
             int x0 = (int) Math.floor(gx), z0 = (int) Math.floor(gz);
@@ -107,11 +103,7 @@ abstract class MapFunction implements ImplicitFunction, Staged {
         }
 
         private double kept(long seed, int x, int z) {
-            double[] tile = tiles.get(seed, x >> 4, z >> 4);
-            int at = (x & 15) << 4 | z & 15;
-            double known = (double) VALUES.getOpaque(tile, at);
-            if(known != known) VALUES.setOpaque(tile, at, known = value.evaluate(new SeedContext(seed), (double) x * every, (double) z * every));
-            return known;
+            return known.at(seed, x, z);
         }
     }
 }

@@ -1,6 +1,6 @@
 package com.dfsek.terra.addons.terrascript.sampler;
 
-import java.util.HashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -19,8 +19,8 @@ public class SamplerFunctionBuilder implements FunctionBuilder<com.dfsek.terra.a
     private final Map<String, DimensionApplicableNoiseSampler> samplers3d;
 
     public SamplerFunctionBuilder(Map<String, DimensionApplicableNoiseSampler> samplers) {
-        this.samplers2d = new HashMap<>();
-        this.samplers3d = new HashMap<>();
+        this.samplers2d = new Object2ObjectOpenHashMap<>();
+        this.samplers3d = new Object2ObjectOpenHashMap<>();
 
         samplers.forEach((id, sampler) -> {
             if(sampler.getDimensions() == 2) {

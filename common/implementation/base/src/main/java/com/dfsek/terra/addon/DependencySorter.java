@@ -20,14 +20,17 @@ package com.dfsek.terra.addon;
 import com.dfsek.terra.addon.dependency.*;
 import com.dfsek.terra.api.addon.BaseAddon;
 
+import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.*;
 
 
 public class DependencySorter {
-  private final Map<String, BaseAddon> addons = new HashMap<>();
-  private final Map<String, Boolean> visited = new HashMap<>();
+  private final Map<String, BaseAddon> addons = new Object2ObjectOpenHashMap<>();
+  private final Map<String, Boolean> visited = new Object2BooleanOpenHashMap<>();
   
-  private final List<BaseAddon> addonList = new ArrayList<>();
+  private final List<BaseAddon> addonList = new ObjectArrayList<>();
   
   public void add(BaseAddon addon) {
     addons.put(addon.getID(), addon);
@@ -74,7 +77,7 @@ public class DependencySorter {
   }
   
   public List<BaseAddon> sort() {
-    List<BaseAddon> sorted = new ArrayList<>();
+    List<BaseAddon> sorted = new ObjectArrayList<>();
     
     for (int i = addonList.size() - 1; i >= 0; i--) {
       BaseAddon addon = addonList.get(i);

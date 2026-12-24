@@ -30,6 +30,7 @@ final class PlantsContext extends SeedContext {
     private final int x, z, surface;
     private int ground = UNKNOWN, space = UNKNOWN;
 
+    /** @param landscape what is built, or null where there is nothing near */
     PlantsContext(long seed, Things things, Landscape landscape, WritableWorld world, int x, int z, int surface) {
         super(seed);
         this.landscape = landscape;
@@ -56,7 +57,7 @@ final class PlantsContext extends SeedContext {
 
     /** On a site of the file, the land already belongs to what is built there. */
     private boolean built() {
-        return landscape.isBuilt(world, x, ground() + 1, z, 1);
+        return landscape != null && landscape.isBuilt(world, x, ground() + 1, z, 1);
     }
 
     private boolean free(int y) {

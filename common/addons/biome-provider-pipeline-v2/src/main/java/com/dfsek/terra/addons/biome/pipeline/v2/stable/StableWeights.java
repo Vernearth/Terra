@@ -3,13 +3,17 @@ package com.dfsek.terra.addons.biome.pipeline.v2.stable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import it.unimi.dsi.fastutil.objects.Object2DoubleLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2DoubleOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2IntLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectRBTreeMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -49,8 +53,8 @@ public final class StableWeights {
     }
 
     private final Path file;
-    private final Map<String, List<Layout>> saved = new TreeMap<>();
-    private final Map<String, Integer> uses = new HashMap<>();
+    private final Map<String, List<Layout>> saved = new Object2ObjectRBTreeMap<>();
+    private final Map<String, Integer> uses = new Object2IntOpenHashMap<>();
     private boolean changed;
 
     public StableWeights(Path file) {
@@ -60,7 +64,7 @@ public final class StableWeights {
             for (String line : Files.readAllLines(file)) {
                 String[] columns = line.split("\t");
                 if (line.startsWith("#") || columns.length != 3) continue;
-                List<Part> parts = new ArrayList<>();
+                List<Part> parts = new ObjectArrayList<>();
                 double from = 0;
                 for (String part : columns[2].split(" ")) {
                     int equals = part.lastIndexOf('=');
@@ -68,7 +72,7 @@ public final class StableWeights {
                     parts.add(new Part(part.substring(0, equals), from, to));
                     from = to;
                 }
-                saved.computeIfAbsent(columns[0], key -> new ArrayList<>()).add(new Layout(columns[1], parts));
+                saved.computeIfAbsent(columns[0], key -> new ObjectArrayList<>()).add(new Layout(columns[1], parts));
             }
         } catch (IOException | RuntimeException e) {
             LOGGER.warn("Could not read {}: the biomes may change place once. {}", file, e.toString());
@@ -85,17 +89,17 @@ public final class StableWeights {
         if (biomes.getContents().size() < 2 || !isScattered(sampler)) return biomes;
         String key = list.replaceAll("\\s+", "_") + "#" + uses.merge(list, 1, Integer::sum);
 
-        Map<String, PipelineBiome> byId = new LinkedHashMap<>();
+        Map<String, PipelineBiome> byId = new Object2ObjectLinkedOpenHashMap<>();
         Map<String, Integer> weights = new TreeMap<>();
         for (PipelineBiome biome : biomes.slots()) {
             byId.put(id(biome), biome);
             weights.merge(id(biome), 1, Integer::sum);
         }
 
-        List<Layout> history = saved.computeIfAbsent(key, k -> new ArrayList<>());
+        List<Layout> history = saved.computeIfAbsent(key, k -> new ObjectArrayList<>());
         String now = weights.toString().replace(" ", "");
         if (history.isEmpty()) { // first time: what the list gives by itself
-            List<Part> parts = new ArrayList<>();
+            List<Part> parts = new ObjectArrayList<>();
             List<PipelineBiome> slots = biomes.slots();
             for (int i = 0; i < slots.size(); i++) append(parts, id(slots.get(i)), i / (double) slots.size(), (i + 1) / (double) slots.size());
             remember(history, now, parts);
@@ -122,18 +126,18 @@ public final class StableWeights {
     /** From {@code parts} to the new weights, changing as little as possible. */
     static List<Part> move(List<Part> parts, Map<String, Integer> weights) {
         double total = weights.values().stream().mapToInt(Integer::intValue).sum();
-        Map<String, Double> has = new HashMap<>();
+        Map<String, Double> has = new Object2DoubleOpenHashMap<>();
         for (Part part : parts) has.merge(part.id, part.size(), Double::sum);
-        Map<String, Double> takes = new LinkedHashMap<>();
+        Map<String, Double> takes = new Object2DoubleLinkedOpenHashMap<>();
         weights.forEach((id, weight) -> {
             double more = weight / total - has.getOrDefault(id, 0.0);
             if (more > 1e-9) takes.put(id, more);
         });
 
-        List<Part> result = new ArrayList<>();
-        Map<String, Double> gives = new HashMap<>();
+        List<Part> result = new ObjectArrayList<>();
+        Map<String, Double> gives = new Object2DoubleOpenHashMap<>();
         has.forEach((id, size) -> gives.put(id, Math.max(0, size - weights.getOrDefault(id, 0) / total)));
-        var takers = new ArrayList<>(takes.entrySet());
+        var takers = new ObjectArrayList<>(takes.entrySet());
         double from = 0;
         for (Part part : parts) {
             boolean gone = !weights.containsKey(part.id);
@@ -160,7 +164,7 @@ public final class StableWeights {
             }
         }
         // Slices too thin to be seen would pile up after many changes: they go to the part before them.
-        List<Part> clean = new ArrayList<>();
+        List<Part> clean = new ObjectArrayList<>();
         from = 0;
         for (Part part : result) {
             boolean thin = part.size() < THIN && !clean.isEmpty();
@@ -221,7 +225,7 @@ public final class StableWeights {
         private final PipelineBiome[] owners;
 
         private Parts(ProbabilityCollection<PipelineBiome> biomes, List<Part> parts, Map<String, PipelineBiome> byId) {
-            Map<PipelineBiome, Integer> weights = new LinkedHashMap<>();
+            Map<PipelineBiome, Integer> weights = new Object2IntLinkedOpenHashMap<>();
             for (PipelineBiome biome : biomes.slots()) weights.merge(biome, 1, Integer::sum);
             weights.forEach(this::add);
             ends = parts.stream().mapToDouble(Part::to).toArray();

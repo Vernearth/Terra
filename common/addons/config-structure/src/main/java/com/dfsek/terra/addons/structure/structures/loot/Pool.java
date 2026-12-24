@@ -10,7 +10,7 @@ package com.dfsek.terra.addons.structure.structures.loot;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 
-import java.util.ArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -59,7 +59,7 @@ public class Pool {
     public List<ItemStack> getItems(Random r) {
 
         int rolls = r.nextInt(max - min + 1) + min;
-        List<ItemStack> items = new ArrayList<>();
+        List<ItemStack> items = new ObjectArrayList<>();
         for(int i = 0; i < rolls; i++) {
             items.add(entries.get(r).getItem(r));
         }

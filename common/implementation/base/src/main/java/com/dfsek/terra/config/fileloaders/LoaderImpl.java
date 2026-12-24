@@ -21,6 +21,8 @@ import com.dfsek.tectonic.api.exception.ConfigException;
 import com.dfsek.terra.api.config.Loader;
 import org.slf4j.*;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.io.*;
 import java.util.*;
 import java.util.function.Consumer;
@@ -29,11 +31,11 @@ import java.util.function.Consumer;
 public abstract class LoaderImpl implements Loader {
   private static final Logger logger = LoggerFactory.getLogger(LoaderImpl.class);
   
-  protected final Map<String, InputStream> streams = new HashMap<>();
+  protected final Map<String, InputStream> streams = new Object2ObjectOpenHashMap<>();
   
   @Override
   public Loader thenNames(Consumer<List<String>> consumer) throws ConfigException {
-    consumer.accept(new ArrayList<>(streams.keySet()));
+    consumer.accept(new ObjectArrayList<>(streams.keySet()));
     return this;
   }
   

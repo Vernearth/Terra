@@ -10,7 +10,7 @@ package com.dfsek.terra.addons.structure.structures.loot;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 
-import java.util.ArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -29,7 +29,7 @@ import com.dfsek.terra.api.inventory.ItemStack;
 public class Entry {
     private final Item item;
     private final long weight;
-    private final List<LootFunction> functions = new ArrayList<>();
+    private final List<LootFunction> functions = new ObjectArrayList<>();
 
     /**
      * Instantiates an Entry from a JSON representation.

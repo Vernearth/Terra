@@ -7,6 +7,8 @@
 
 package com.dfsek.terra.addons.noise.world;
 
+import it.unimi.dsi.fastutil.ints.IntList;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import com.dfsek.paralithic.eval.parser.Parser;
 import com.dfsek.paralithic.eval.parser.Scope;
 import com.dfsek.paralithic.eval.tokenizer.ParseException;
@@ -19,6 +21,11 @@ import com.dfsek.paralithic.lang.WorldFile;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import it.unimi.dsi.fastutil.objects.Object2DoubleLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import it.unimi.dsi.fastutil.objects.ObjectRBTreeSet;
 import java.io.IOException;
 import java.util.*;
 
@@ -58,10 +65,10 @@ public final class WorldMath implements Properties, Overview {
     private final Landscape landscape;
     private final Surface surface;
 
-    private final Map<String, Function> functions = new HashMap<>();
-    private final Map<String, String> broken = new HashMap<>();
-    private final Map<String, MapFunction> maps = new LinkedHashMap<>();
-    private final Set<String> warned = new HashSet<>();
+    private final Map<String, Function> functions = new Object2ObjectOpenHashMap<>();
+    private final Map<String, String> broken = new Object2ObjectOpenHashMap<>();
+    private final Map<String, MapFunction> maps = new Object2ObjectLinkedOpenHashMap<>();
+    private final Set<String> warned = new ObjectOpenHashSet<>();
     private Things things;
     private PlaceFunction nearest;
 
@@ -109,7 +116,7 @@ public final class WorldMath implements Properties, Overview {
             }
         });
 
-        List<String> errors = new ArrayList<>();
+        List<String> errors = new ObjectArrayList<>();
         for(WorldFile.Part part : file.parts()) {
             if(part instanceof WorldFile.Section) continue;
             if(functions.containsKey(part.name()) || broken.containsKey(part.name())) {
@@ -126,7 +133,7 @@ public final class WorldMath implements Properties, Overview {
                     CompiledExpression value = parser.compile(part, scope("x", "z"), null);
                     warn(value.warnings());
                     CompiledExpression when = sites.when() == null ? null : parser.compile(sites.when(), scope("x", "z"), null);
-                    Set<DynamicFunction> used = new HashSet<>(value.dynamics());
+                    Set<DynamicFunction> used = new ObjectOpenHashSet<>(value.dynamics());
                     if(when != null) {
                         warn(when.warnings());
                         used.addAll(when.dynamics());
@@ -141,7 +148,7 @@ public final class WorldMath implements Properties, Overview {
                     CompiledExpression value = parser.compile(part, scope("x", "z"), null);
                     warn(value.warnings());
                     CompiledExpression into = rivers.into() == null ? null : parser.compile(rivers.into(), scope("x", "z"), null);
-                    Set<DynamicFunction> used = new HashSet<>(value.dynamics());
+                    Set<DynamicFunction> used = new ObjectOpenHashSet<>(value.dynamics());
                     if(into != null) {
                         warn(into.warnings());
                         used.addAll(into.dynamics());
@@ -173,7 +180,7 @@ public final class WorldMath implements Properties, Overview {
     }
 
     private Parser parser(Where where) {
-        Map<String, Function> all = new HashMap<>(functions);
+        Map<String, Function> all = new Object2ObjectOpenHashMap<>(functions);
         all.putAll(maps);
         return environment.parser(all).words(words(where));
     }
@@ -209,17 +216,17 @@ public final class WorldMath implements Properties, Overview {
     /** With the biomes, palettes and features of the pack. */
     public void decide() {
         things = new Things(pack, platform);
-        List<String> errors = new ArrayList<>();
+        List<String> errors = new ObjectArrayList<>();
         nearby.biomes().forEach((id, written) -> {
             if(things.biome(id) == null) errors.add(written + ": " + none("biome", id, things.biomeNames()));
         });
-        Set<String> tags = new TreeSet<>();
+        Set<String> tags = new ObjectRBTreeSet<>();
         things.biomes().forEach(biome -> tags.addAll(biome.getTags()));
         nearby.tags().forEach((tag, written) -> {
             if(!tags.contains(tag)) errors.add(written + ": " + none("biome with the tag", tag, tags));
         });
 
-        Set<String> done = new HashSet<>();
+        Set<String> done = new ObjectOpenHashSet<>();
         for(WorldFile.Part part : file.parts()) {
             if(!(part instanceof WorldFile.Section section)) continue;
             try {
@@ -296,7 +303,7 @@ public final class WorldMath implements Properties, Overview {
     private record Biomes(CompiledExpression value, Collection<Biome> possible, Things things) implements BiomeSection {
         @Override
         public Biome at(long seed, int x, int z) {
-            return things.biome((int) value.evaluate(new SeedContext(seed), x, z));
+            return things.biome((int) value.evaluate(SeedContext.of(seed), x, z));
         }
     }
 
@@ -304,19 +311,20 @@ public final class WorldMath implements Properties, Overview {
     private record Ground(CompiledExpression value, int layers, Palette[] blocks, Things things) implements GroundSection {
         @Override
         public Palette at(long seed, int x, int y, int z, int depth, Biome biome) {
-            return blocks[(int) value.evaluate(new SeedContext(seed), x, y, z, depth, things.number(biome))];
+            return blocks[(int) value.evaluate(SeedContext.of(seed), x, y, z, depth, things.number(biome))];
         }
     }
 
 
     private record Plants(Placements placements, Things things, Landscape landscape) implements PlantSection {
         @Override
-        public List<Feature> at(long seed, WritableWorld world, int x, int z, int surface, Biome biome) {
-            List<Integer> found = placements.at(new PlantsContext(seed, things, landscape, world, x, z, surface), x, z, things.number(biome));
+        public List<Feature> at(long seed, WritableWorld world, int x, int z, int surface, Biome biome, boolean near) {
+            IntList found = placements.at(new PlantsContext(seed, things, near ? landscape : null, world, x, z, surface), x, z,
+                things.number(biome));
             if(found.isEmpty()) return List.of();
-            List<Feature> plants = new ArrayList<>(found.size());
-            for(int number : found) plants.add(things.plants().get(number));
-            return plants;
+            Feature[] plants = new Feature[found.size()];
+            for(int i = 0; i < plants.length; i++) plants[i] = things.plants().get(found.getInt(i));
+            return ObjectArrayList.wrap(plants);
         }
     }
 
@@ -390,17 +398,17 @@ public final class WorldMath implements Properties, Overview {
 
     @Override
     public Map<String, NoiseSampler> maps() {
-        Map<String, NoiseSampler> shown = new LinkedHashMap<>();
+        Map<String, NoiseSampler> shown = new Object2ObjectLinkedOpenHashMap<>();
         maps.forEach((name, map) -> shown.put(name, new Shown(map)));
         return shown;
     }
 
     @Override
     public Map<String, String> at(long seed, int x, int z) {
-        Map<String, String> out = new LinkedHashMap<>();
+        Map<String, String> out = new Object2ObjectLinkedOpenHashMap<>();
         maps.forEach((name, map) -> out.put(name, number(map.at(seed, x, z))));
         if(landscape.biomes() != null) out.put("biome section", landscape.biomes().at(seed, x, z).getID());
-        SeedContext context = new SeedContext(seed);
+        SeedContext context = SeedContext.of(seed);
         for(PlaceFunction function : List.of(surface.surface, surface.slope, surface.facing, surface.waterLevel, surface.waterDistance)) {
             out.put(function.written(), number(function.eval(context, x, z)));
         }
@@ -414,7 +422,7 @@ public final class WorldMath implements Properties, Overview {
 
     @Override
     public Map<String, Double> regions() {
-        Map<String, Double> out = new LinkedHashMap<>();
+        Map<String, Double> out = new Object2DoubleLinkedOpenHashMap<>();
         maps.forEach((name, map) -> {
             if(map instanceof RegionFunction region) out.put(name, region.millis());
         });

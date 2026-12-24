@@ -28,6 +28,8 @@ import com.dfsek.terra.api.util.reflection.TypeKey;
 import com.google.common.collect.*;
 import org.jetbrains.annotations.NotNull;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.lang.reflect.AnnotatedType;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -43,11 +45,11 @@ import java.util.stream.*;
 public class OpenRegistryImpl<T> implements OpenRegistry<T> {
   private static final Entry<?> NULL = new Entry<>(null);
   private final Map<RegistryKey, Entry<T>> objects;
-  private final ListMultimap<String, Pair<RegistryKey, Entry<T>>> objectIDs = Multimaps.newListMultimap(new HashMap<>(), ArrayList::new);
+  private final ListMultimap<String, Pair<RegistryKey, Entry<T>>> objectIDs = Multimaps.newListMultimap(new Object2ObjectOpenHashMap<>(), ObjectArrayList::new);
   private final TypeKey<T> typeKey;
   
   public OpenRegistryImpl(TypeKey<T> typeKey) {
-    this(new HashMap<>(), typeKey);
+    this(new Object2ObjectOpenHashMap<>(), typeKey);
   }
   
   protected OpenRegistryImpl(Map<RegistryKey, Entry<T>> init, TypeKey<T> typeKey) {
@@ -151,11 +153,11 @@ public class OpenRegistryImpl<T> implements OpenRegistry<T> {
     return objectIDs
       .get(id)
       .stream()
-      .collect(HashMap::new, (map, pair) -> map.put(pair.getLeft(), pair.getRight().getValue()), Map::putAll);
+      .collect(Object2ObjectOpenHashMap::new, (map, pair) -> map.put(pair.getLeft(), pair.getRight().getValue()), Map::putAll);
   }
   
   public Map<RegistryKey, T> getDeadEntries() {
-    Map<RegistryKey, T> dead = new HashMap<>();
+    Map<RegistryKey, T> dead = new Object2ObjectOpenHashMap<>();
     objects.forEach((id, entry) -> {
       if (entry.dead()) dead.put(id, entry.value); // dont increment value here.
     });

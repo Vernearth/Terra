@@ -25,6 +25,7 @@ import com.dfsek.terra.api.util.vector.Vector3;
 import com.dfsek.terra.api.world.chunk.generation.stage.GenerationStage;
 import com.dfsek.terra.api.world.chunk.generation.util.provider.ChunkGeneratorProvider;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.*;
 
 
@@ -35,7 +36,7 @@ public class ConfigPackTemplate implements ConfigTemplate {
   
   @Value("variables")
   @Default
-  private @Meta Map<String, @Meta Double> variables = new HashMap<>();
+  private @Meta Map<String, @Meta Double> variables = new Object2ObjectOpenHashMap<>();
   
   @Value("beta.carving")
   @Default
@@ -43,7 +44,7 @@ public class ConfigPackTemplate implements ConfigTemplate {
   
   @Value("structures.locatable")
   @Default
-  private @Meta Map<@Meta String, @Meta String> locatable = new HashMap<>();
+  private @Meta Map<@Meta String, @Meta String> locatable = new Object2ObjectOpenHashMap<>();
   
   @Value("blend.terrain.elevation")
   @Default

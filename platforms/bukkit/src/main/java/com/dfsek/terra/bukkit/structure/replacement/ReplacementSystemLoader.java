@@ -9,6 +9,9 @@ import com.dfsek.terra.api.block.state.BlockState;
 import com.dfsek.terra.api.util.collection.ProbabilityCollection;
 import org.jetbrains.annotations.NotNull;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.lang.reflect.AnnotatedType;
 import java.util.*;
 import java.util.regex.*;
@@ -144,7 +147,7 @@ public class ReplacementSystemLoader implements TypeLoader<ReplacementSystem> {
     // Extract inline flags (e.g., "chance=0.2", "update", "update=false")
     Double chance = null;
     Boolean update = null;
-    Map<String, String> inlineFlags = new HashMap<>();
+    Map<String, String> inlineFlags = new Object2ObjectOpenHashMap<>();
     
     // flags can be appended anywhere on the right separated by whitespace
     // we'll separate by whitespace, but keep comma-separated materials intact
@@ -200,7 +203,7 @@ public class ReplacementSystemLoader implements TypeLoader<ReplacementSystem> {
    * "dirt:3,gravel,stone:2"
    */
   private List<ParsedMaterial> parseMaterialsInline(String materialsPart) {
-    List<ParsedMaterial> result = new ArrayList<>();
+    List<ParsedMaterial> result = new ObjectArrayList<>();
     if (materialsPart == null || materialsPart.isBlank()) return result;
     
     // If materialsPart contains braces or a simple map-like structure, we won't try to interpret it here.
@@ -320,7 +323,7 @@ public class ReplacementSystemLoader implements TypeLoader<ReplacementSystem> {
    * - Map: {"a":2, "b":1} (material map) OR {"if":...,"blocks": ...} (single replacement group map)
    */
   private List<BlockReplacement> loadReplacements(Object replacementsObj, @NotNull ConfigLoader loader, DepthTracker depthTracker) throws LoadException {
-    List<BlockReplacement> replacements = new ArrayList<>();
+    List<BlockReplacement> replacements = new ObjectArrayList<>();
     
     if (replacementsObj instanceof String s) {
       String trimmed = s.trim();
@@ -555,7 +558,7 @@ public class ReplacementSystemLoader implements TypeLoader<ReplacementSystem> {
       
       if (matsObj == null) {
         // Check if map contains direct material keys (e.g., {"stone": 1, "dirt": 2})
-        Map<String, Object> maybeMaterials = new LinkedHashMap<>();
+        Map<String, Object> maybeMaterials = new Object2ObjectLinkedOpenHashMap<>();
         for (Map.Entry<?, ?> e : m.entrySet()) {
           if (e.getKey() instanceof String key) {
             if (key.equalsIgnoreCase("if") || key.equalsIgnoreCase("chance") || key.equalsIgnoreCase("update") || key.equalsIgnoreCase("applyUpdate"))
@@ -604,7 +607,7 @@ public class ReplacementSystemLoader implements TypeLoader<ReplacementSystem> {
    * - Map: {"a":2, "b":1}
    */
   private List<BlockReplacement> loadReplacements2(Object replacementsObj, @NotNull ConfigLoader loader, DepthTracker depthTracker) {
-    List<BlockReplacement> replacements = new ArrayList<>();
+    List<BlockReplacement> replacements = new ObjectArrayList<>();
     
     if (replacementsObj instanceof String s) {
       // "a,b:2"
@@ -705,7 +708,7 @@ public class ReplacementSystemLoader implements TypeLoader<ReplacementSystem> {
           else if (itemMap.containsKey("materials")) matsObj = itemMap.get("materials");
           else {
             // If the map has direct block->weight pairs
-            Map<String, Object> maybeMaterials = new LinkedHashMap<>();
+            Map<String, Object> maybeMaterials = new Object2ObjectLinkedOpenHashMap<>();
             for (Map.Entry<?, ?> e : itemMap.entrySet()) {
               if (e.getKey() instanceof String key) {
                 if (key.equalsIgnoreCase("if") || key.equalsIgnoreCase("chance") || key.equalsIgnoreCase("update") || key.equalsIgnoreCase("applyUpdate"))
@@ -910,7 +913,7 @@ public class ReplacementSystemLoader implements TypeLoader<ReplacementSystem> {
           if (condMap.containsKey("and")) {
             Object andObj = condMap.get("and");
             if (andObj instanceof List<?> lst) {
-              List<PositionAwareCondition> list = new ArrayList<>();
+              List<PositionAwareCondition> list = new ObjectArrayList<>();
               for (Object item : lst) list.add(loadCondition(item, loader, depthTracker));
               return PositionAwareCondition.and(list.toArray(new PositionAwareCondition[0]));
             }
@@ -918,7 +921,7 @@ public class ReplacementSystemLoader implements TypeLoader<ReplacementSystem> {
           if (condMap.containsKey("or")) {
             Object orObj = condMap.get("or");
             if (orObj instanceof List<?> lst) {
-              List<PositionAwareCondition> list = new ArrayList<>();
+              List<PositionAwareCondition> list = new ObjectArrayList<>();
               for (Object item : lst) list.add(loadCondition(item, loader, depthTracker));
               return PositionAwareCondition.or(list.toArray(new PositionAwareCondition[0]));
             }
@@ -934,7 +937,7 @@ public class ReplacementSystemLoader implements TypeLoader<ReplacementSystem> {
           case "is_tagged":
             return PositionAwareCondition.isTagged(loader.loadType(Tag.class, condMap.get("tag").toString(), depthTracker));
           case "and": {
-            List<PositionAwareCondition> conditions = new ArrayList<>();
+            List<PositionAwareCondition> conditions = new ObjectArrayList<>();
             Object arr = condMap.get("conditions");
             if (arr instanceof List<?>) {
               for (Object c : (List<?>) arr) conditions.add(loadCondition(c, loader, depthTracker));
@@ -942,7 +945,7 @@ public class ReplacementSystemLoader implements TypeLoader<ReplacementSystem> {
             return PositionAwareCondition.and(conditions.toArray(new PositionAwareCondition[0]));
           }
           case "or": {
-            List<PositionAwareCondition> conditions = new ArrayList<>();
+            List<PositionAwareCondition> conditions = new ObjectArrayList<>();
             Object arr = condMap.get("conditions");
             if (arr instanceof List<?>) {
               for (Object c : (List<?>) arr) conditions.add(loadCondition(c, loader, depthTracker));
@@ -983,7 +986,7 @@ public class ReplacementSystemLoader implements TypeLoader<ReplacementSystem> {
     Double chance = null;
     Boolean update = null;
     PositionAwareCondition condition = PositionAwareCondition.always();
-    Map<String, String> inlineFlags = new HashMap<>();
+    Map<String, String> inlineFlags = new Object2ObjectOpenHashMap<>();
     
     // Find all tokens in the string (separated by whitespace)
     String[] tokens = materialsPart.split("\\s+");

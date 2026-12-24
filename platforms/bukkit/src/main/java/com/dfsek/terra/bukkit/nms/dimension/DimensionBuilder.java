@@ -16,8 +16,9 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.timeline.Timeline;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -49,8 +50,8 @@ public final class DimensionBuilder {
     private final Map<?, ?> section;
     private final HolderLookup.Provider registries;
     private final RegistryOps<JsonElement> ops;
-    private final Map<String, JsonObject> files = new LinkedHashMap<>();
-    private final List<Warning> warnings = new ArrayList<>();
+    private final Map<String, JsonObject> files = new Object2ObjectLinkedOpenHashMap<>();
+    private final List<Warning> warnings = new ObjectArrayList<>();
     
     private DimensionBuilder(String id, Map<?, ?> section, HolderLookup.Provider registries) {
         this.id = id;
@@ -106,7 +107,7 @@ public final class DimensionBuilder {
             type.add("attributes", merged);
         }
         
-        List<String> own = new ArrayList<>();
+        List<String> own = new ObjectArrayList<>();
         if (section.get("timelines") instanceof List<?> list) type.add("timelines", timelines(list, type, own));
         else if (section.containsKey("timelines")) warn("timelines", "timelines has to be a list (lines starting with \"- \")");
         
@@ -153,7 +154,7 @@ public final class DimensionBuilder {
     
     /** Ids ({@code minecraft:day}), tags ({@code #minecraft:in_overworld}) and timelines written right there. */
     private JsonArray timelines(List<?> list, JsonObject type, List<String> own) {
-        Set<String> ids = new java.util.LinkedHashSet<>();
+        Set<String> ids = new ObjectLinkedOpenHashSet<>();
         var registry = registries.lookupOrThrow(Registries.TIMELINE);
         int index = 0;
         for (Object entry : list) {

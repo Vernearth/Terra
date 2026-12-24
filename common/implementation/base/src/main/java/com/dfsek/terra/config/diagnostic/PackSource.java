@@ -9,20 +9,20 @@ import org.yaml.snakeyaml.nodes.NodeTuple;
 import org.yaml.snakeyaml.nodes.ScalarNode;
 import org.yaml.snakeyaml.nodes.SequenceNode;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectRBTreeMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.io.File;
 import java.io.IOException;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import java.util.zip.ZipFile;
@@ -55,8 +55,8 @@ final class PackSource {
     /** A config with an id. */
     record Definition(String id, String type, boolean isAbstract, Spot spot) {}
     
-    private final Map<String, Doc> docs = new TreeMap<>();
-    private final List<Definition> definitions = new ArrayList<>();
+    private final Map<String, Doc> docs = new Object2ObjectRBTreeMap<>();
+    private final List<Definition> definitions = new ObjectArrayList<>();
     
     /** @param source folder or zip of the pack */
     PackSource(File source) {
@@ -167,7 +167,7 @@ final class PackSource {
     
     /** {@link #child}, also in the configs this one extends. */
     Spot inherited(Doc doc, String key, String type) {
-        return inherited(doc, key, type, new HashSet<>());
+        return inherited(doc, key, type, new ObjectOpenHashSet<>());
     }
     
     private Spot inherited(Doc doc, String key, String type, Set<Doc> seen) {
@@ -186,7 +186,7 @@ final class PackSource {
         Spot parents = child(doc, doc.root(), "extends");
         if (parents == null) return List.of();
         if (parents.value() instanceof ScalarNode one) return List.of(one.getValue());
-        List<String> names = new ArrayList<>();
+        List<String> names = new ObjectArrayList<>();
         if (parents.value() instanceof SequenceNode list) list.getValue().forEach(node -> {
             if (node instanceof ScalarNode name) names.add(name.getValue());
         });
@@ -195,13 +195,13 @@ final class PackSource {
     
     /** The n-th element of a list once its {@code << file:key} lines are replaced by what they bring. */
     Spot element(Spot list, int index) {
-        List<Spot> elements = elements(list, new HashSet<>());
+        List<Spot> elements = elements(list, new ObjectOpenHashSet<>());
         return index < elements.size() ? elements.get(index) : null;
     }
     
     private List<Spot> elements(Spot list, Set<Node> seen) {
         Spot here = follow(list);
-        List<Spot> elements = new ArrayList<>();
+        List<Spot> elements = new ObjectArrayList<>();
         if (here == null || !(here.value() instanceof SequenceNode sequence) || !seen.add(sequence)) return elements;
         for (Node node : sequence.getValue()) {
             if (node instanceof ScalarNode scalar && scalar.getValue().trim().startsWith("<< ")) {
@@ -233,10 +233,10 @@ final class PackSource {
     
     /** Every place where {@code text} is written, as a key, a value or a part of one ({@code BLOCK:text}). Not its own id. */
     List<Spot> occurrences(String text) {
-        List<Spot> found = new ArrayList<>();
+        List<Spot> found = new ObjectArrayList<>();
         for (Doc doc : docs.values()) {
             if (doc.root() == null) continue;
-            scalars(doc, null, doc.root(), Collections.newSetFromMap(new IdentityHashMap<>()), spot -> {
+            scalars(doc, null, doc.root(), new ReferenceOpenHashSet<>(), spot -> {
                 if (contains(((ScalarNode) spot.value()).getValue(), text) && !(spot.key() instanceof ScalarNode key && key.getValue().equals("id"))) {
                     found.add(new Spot(doc, null, spot.value()));
                 }
@@ -278,7 +278,7 @@ final class PackSource {
     
     /** The keys of a mapping. */
     static List<String> keys(Node node) {
-        List<String> keys = new ArrayList<>();
+        List<String> keys = new ObjectArrayList<>();
         if (node instanceof MappingNode mapping) mapping.getValue().forEach(tuple -> {
             if (tuple.getKeyNode() instanceof ScalarNode name) keys.add(name.getValue());
         });

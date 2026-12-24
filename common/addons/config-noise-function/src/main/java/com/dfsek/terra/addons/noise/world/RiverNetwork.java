@@ -9,7 +9,7 @@ package com.dfsek.terra.addons.noise.world;
 
 import com.dfsek.paralithic.lang.CompiledExpression;
 
-import java.util.ArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -27,6 +27,11 @@ import com.dfsek.terra.addons.noise.world.Staged.Stage;
  * land allows, and where the land drops the water falls.
  */
 final class RiverNetwork {
+    /** Math.hypot takes care of numbers near the limits, and costs twenty times more. */
+    private static double far(double a, double b) {
+        return Math.sqrt(a * a + b * b);
+    }
+
     /** What a column is told: blocks to the water (below 0 is in it), its height, how many springs it has, and the height without the falls. */
     static final int DISTANCE = 0, LEVEL = 1, FLOW = 2, VALLEY = 3;
     /**
@@ -101,8 +106,8 @@ final class RiverNetwork {
     private final CompiledExpression value, into;
     private final int cell, from, sea;
     private final double wide, forks, caves, bend, scale;
-    private final Tiles<Cells> cells = new Tiles<>(5, (seed, x, z) -> new Cells());
-    private final Tiles<double[]> columns = new Tiles<>(5, this::square);
+    private final Tiles<Cells> cells = new Tiles<>(10, (seed, x, z) -> new Cells());
+    private final Tiles<double[]> columns = new Tiles<>(11, this::square);
 
     /**
      * @param into the height of water that is there without the rivers, below the world where there is none, or null
@@ -167,7 +172,7 @@ final class RiverNetwork {
             rz = z - bendZ(seed, rx, rz);
             rx = nx;
         }
-        return value.evaluate(new SeedContext(seed), Math.rint(rx), Math.rint(rz));
+        return value.evaluate(SeedContext.of(seed), Math.rint(rx), Math.rint(rz));
     }
 
     // ---- where the water goes ----
@@ -235,8 +240,8 @@ final class RiverNetwork {
         double cx = x(seed, ai, aj + 1), cz = z(seed, ai, aj + 1), dx = x(seed, ai + 1, aj + 1), dz = z(seed, ai + 1, aj + 1);
         boolean ad = side(ax, az, dx, dz, bx, bz) * side(ax, az, dx, dz, cx, cz) < 0, bc = side(bx, bz, cx, cz, ax, az) * side(bx, bz, cx, cz, dx, dz) < 0;
         if(ad && bc) {
-            ad = Math.abs(height(seed, ai, aj) - height(seed, ai + 1, aj + 1)) / Math.hypot(ax - dx, az - dz) >=
-                 Math.abs(height(seed, ai + 1, aj) - height(seed, ai, aj + 1)) / Math.hypot(bx - cx, bz - cz);
+            ad = Math.abs(height(seed, ai, aj) - height(seed, ai + 1, aj + 1)) / far(ax - dx, az - dz) >=
+                 Math.abs(height(seed, ai + 1, aj) - height(seed, ai, aj + 1)) / far(bx - cx, bz - cz);
         }
         return ad == (di == dj);
     }
@@ -251,7 +256,7 @@ final class RiverNetwork {
         int found = NONE;
         for(int di = -1; di <= 1; di++) for(int dj = -1; dj <= 1; dj++) {
             if(di == 0 && dj == 0) continue;
-            double fall = (here - height(seed, i + di, j + dj)) / Math.hypot(x(seed, i + di, j + dj) - hx, z(seed, i + di, j + dj) - hz);
+            double fall = (here - height(seed, i + di, j + dj)) / far(x(seed, i + di, j + dj) - hx, z(seed, i + di, j + dj) - hz);
             if(fall > best && open(seed, i, j, di, dj)) {
                 best = fall;
                 found = code(di, dj);
@@ -364,7 +369,7 @@ final class RiverNetwork {
         double[] x = new double[PIECES + 1], z = new double[PIECES + 1];
         curve(seed, i, j, ni, nj, x, z);
         double length = 0;
-        for(int k = 0; k < PIECES; k++) length += Math.hypot(x[k + 1] - x[k], z[k + 1] - z[k]);
+        for(int k = 0; k < PIECES; k++) length += far(x[k + 1] - x[k], z[k + 1] - z[k]);
         if(down(seed, ni, nj) == NONE) {
             return tile.way[in(i, j)] = new Way(length, end(seed, ni, nj));
         }
@@ -410,8 +415,8 @@ final class RiverNetwork {
         }
 
         double rate = Double.POSITIVE_INFINITY, low = Double.POSITIVE_INFINITY, wide = half(flow);
-        List<Line> lines = new ArrayList<>();
-        List<double[]> grounds = new ArrayList<>();
+        List<Line> lines = new ObjectArrayList<>();
+        List<double[]> grounds = new ObjectArrayList<>();
         boolean spring = false;
         for(int code = 0; code < 9; code++) {
             if(!arrives(seed, i, j, code)) continue;
@@ -460,7 +465,7 @@ final class RiverNetwork {
         double x0 = river.x[0], z0 = river.z[0], level = river.level[0], length = cell * (0.65 + 0.4 * random(seed, i, j, 21));
         // Not into the sea nor under the river itself
         if(level <= sea) return null;
-        double dx = river.x[2] - x0, dz = river.z[2] - z0, l = Math.hypot(dx, dz), best = INSIDE, bx = 0, bz = 0;
+        double dx = river.x[2] - x0, dz = river.z[2] - z0, l = far(dx, dz), best = INSIDE, bx = 0, bz = 0;
         for(int turn = 0; turn < 16; turn++) {
             double angle = (turn + random(seed, i, j, 22)) * Math.PI / 8, cos = Math.cos(angle), sin = Math.sin(angle);
             if((cos * dx + sin * dz) / l > 0.25) continue;
@@ -482,7 +487,7 @@ final class RiverNetwork {
             half[k] = river.half[0] + Math.max(0, NARROW - river.half[0]) * Math.min(1, t * 5);
         }
         levels[PIECES] = level;
-        for(int k = PIECES - 1; k >= 0; k--) levels[k] = levels[k + 1] + Math.hypot(x[k + 1] - x[k], z[k + 1] - z[k]) * CALM;
+        for(int k = PIECES - 1; k >= 0; k--) levels[k] = levels[k + 1] + far(x[k + 1] - x[k], z[k + 1] - z[k]) * CALM;
         return line(x, z, levels, half, new double[PIECES], river.flow);
     }
 
@@ -493,7 +498,7 @@ final class RiverNetwork {
     private Line line(long seed, double[] x, double[] z, double rate, double low, double after, double end, double first, double last, double flow, List<double[]> ends) {
         double[] distance = new double[PIECES + 1], level = new double[PIECES + 1], half = new double[PIECES + 1];
         distance[PIECES] = after;
-        for(int k = PIECES - 1; k >= 0; k--) distance[k] = distance[k + 1] + Math.hypot(x[k + 1] - x[k], z[k + 1] - z[k]);
+        for(int k = PIECES - 1; k >= 0; k--) distance[k] = distance[k + 1] + far(x[k + 1] - x[k], z[k + 1] - z[k]);
         for(int k = 0; k <= PIECES; k++) {
             // The first one is the last of the way before
             if(k > 0 || rate == Double.POSITIVE_INFINITY) {
@@ -526,7 +531,7 @@ final class RiverNetwork {
     /** Where the water has to go down a lot in a short way it does it at once, at the place where the ground does. */
     private void falls(long seed, Line line) {
         for(int k = 0; k < PIECES; k++) {
-            double drop = line.level[k] - line.level[k + 1], length = Math.hypot(line.x[k + 1] - line.x[k], line.z[k + 1] - line.z[k]);
+            double drop = line.level[k] - line.level[k + 1], length = far(line.x[k + 1] - line.x[k], line.z[k + 1] - line.z[k]);
             line.drop[k] = 0;
             if(drop < 3 || drop < length * STEEP) continue;
             double stretch = Math.min(length * STRETCH, drop * 0.3), at = 0.6;
@@ -547,7 +552,7 @@ final class RiverNetwork {
         Line river = lines.getFirst();
         int count = mouth ? 2 : 1;
         double length = 0;
-        for(int k = 0; k < PIECES; k++) length += Math.hypot(river.x[k + 1] - river.x[k], river.z[k + 1] - river.z[k]);
+        for(int k = 0; k < PIECES; k++) length += far(river.x[k + 1] - river.x[k], river.z[k + 1] - river.z[k]);
         if(length < 60) return;
         for(int arm = 0; arm < count; arm++) {
             double side = random(seed, i, j, 10) < 0.5 == (arm == 0) ? 1 : -1, chance = random(seed, i, j, 11 + arm), size = 0.3 + 0.25 * random(seed, i, j, 13 + arm);
@@ -555,7 +560,7 @@ final class RiverNetwork {
             double[] x = new double[PIECES + 1], z = new double[PIECES + 1], half = new double[PIECES + 1];
             for(int k = 0; k <= PIECES; k++) {
                 int a = Math.max(0, k - 1), b = Math.min(PIECES, k + 1);
-                double dx = river.x[b] - river.x[a], dz = river.z[b] - river.z[a], l = Math.hypot(dx, dz), t = (double) k / PIECES;
+                double dx = river.x[b] - river.x[a], dz = river.z[b] - river.z[a], l = far(dx, dz), t = (double) k / PIECES;
                 double offset = side * away * (mouth ? Math.pow(t, 1.4) * 1.5 : Math.sin(Math.PI * t) * (1 + 0.25 * Math.sin(Math.PI * 4 * t + chance * 6)));
                 x[k] = river.x[k] - dz / l * offset;
                 z[k] = river.z[k] + dx / l * offset;
@@ -570,7 +575,7 @@ final class RiverNetwork {
     private double[] square(long seed, int tx, int tz) {
         int minX = tx << 4, minZ = tz << 4;
         double middleX = minX + 8, middleZ = minZ + 8, reach = cell + bend * 1.25 + 12;
-        List<Line> near = new ArrayList<>(), under = new ArrayList<>();
+        List<Line> near = new ObjectArrayList<>(), under = new ObjectArrayList<>();
         int ci = (int) Math.floor(middleX / cell), cj = (int) Math.floor(middleZ / cell);
         for(int i = ci - 2; i <= ci + 2; i++) for(int j = cj - 2; j <= cj + 2; j++) {
             Reach found = reach(seed, i, j);
@@ -626,7 +631,7 @@ final class RiverNetwork {
         for(Line line : lines) for(int k = 0; k < PIECES; k++) {
             double dx = line.x[k + 1] - line.x[k], dz = line.z[k + 1] - line.z[k], ox = px - line.x[k], oz = pz - line.z[k];
             double t = Math.clamp((ox * dx + oz * dz) / (dx * dx + dz * dz), 0.0, 1.0);
-            double away = Math.hypot(ox - dx * t, oz - dz * t) - (line.half[k] + (line.half[k + 1] - line.half[k]) * t);
+            double away = far(ox - dx * t, oz - dz * t) - (line.half[k] + (line.half[k + 1] - line.half[k]) * t);
             if(away >= best) continue;
             best = away;
             level = line.level[k] + (line.level[k + 1] - line.level[k]) * t;
@@ -643,7 +648,7 @@ final class RiverNetwork {
         for(int k = 0; k < PIECES; k++) {
             double dx = line.x[k + 1] - line.x[k], dz = line.z[k + 1] - line.z[k], ox = px - line.x[k], oz = pz - line.z[k];
             double t = (ox * dx + oz * dz) / (dx * dx + dz * dz), inside = Math.clamp(t, 0.0, 1.0);
-            double away = Math.hypot(ox - dx * inside, oz - dz * inside) - (line.half[k] + (line.half[k + 1] - line.half[k]) * inside);
+            double away = far(ox - dx * inside, oz - dz * inside) - (line.half[k] + (line.half[k + 1] - line.half[k]) * inside);
             if(away < best) {
                 best = away;
                 piece = k;
@@ -656,7 +661,7 @@ final class RiverNetwork {
         valley[n] = a - drop * t;
         double at = line.drop[piece];
         if(at > 0) {
-            double length = Math.hypot(line.x[piece + 1] - line.x[piece], line.z[piece + 1] - line.z[piece]), stretch = Math.min(length * STRETCH, drop * 0.3);
+            double length = far(line.x[piece + 1] - line.x[piece], line.z[piece + 1] - line.z[piece]), stretch = Math.min(length * STRETCH, drop * 0.3);
             level[n] = a - stretch * t - (t + noise(seed, x / 7, z / 7, 7) * 1.6 / length > at ? drop - stretch : 0);
         } else level[n] = valley[n];
     }

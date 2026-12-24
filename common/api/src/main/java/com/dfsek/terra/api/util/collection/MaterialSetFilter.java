@@ -1,5 +1,7 @@
 package com.dfsek.terra.api.util.collection;
 
+import it.unimi.dsi.fastutil.objects.ObjectIterator;
+import it.unimi.dsi.fastutil.objects.ObjectIterators;
 import com.dfsek.terra.api.block.BlockType;
 import com.dfsek.terra.api.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
@@ -238,24 +240,8 @@ public class MaterialSetFilter extends MaterialSet {
     }
     
     @Override
-    public @NotNull Iterator<BlockType> iterator() {
-      return new Iterator<>() {
-        private boolean hasNext = true;
-        
-        @Override
-        public boolean hasNext() {
-          return hasNext;
-        }
-        
-        @Override
-        public BlockType next() {
-          if (!hasNext) {
-            throw new IllegalStateException("No more elements");
-          }
-          hasNext = false;
-          return singleElement;
-        }
-      };
+    public @NotNull ObjectIterator<BlockType> iterator() {
+      return ObjectIterators.singleton(singleElement);
     }
   }
 }

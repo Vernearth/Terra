@@ -7,10 +7,10 @@ import com.dfsek.terra.api.world.biome.generation.BiomeProvider;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 
-import java.util.ArrayList;
+import it.unimi.dsi.fastutil.objects.Object2ShortOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -42,7 +42,7 @@ public final class BiomeLocator {
     private final long seed;
     private final int minY, maxY, size, step, n;
     private final Biome[] biomes;
-    private final Map<Biome, Short> numbers = new HashMap<>();
+    private final Map<Biome, Short> numbers = new Object2ShortOpenHashMap<>();
     /** Squares by their coordinates: the number of the biome of each place. */
     private final Cache<Long, short[]> known;
 
@@ -121,7 +121,7 @@ public final class BiomeLocator {
         private final double[] near;
         private final long[] order;
         private final AtomicInteger next = new AtomicInteger(), looked = new AtomicInteger(), remembered = new AtomicInteger();
-        private final List<Found> candidates = new ArrayList<>();
+        private final List<Found> candidates = new ObjectArrayList<>();
         /** Nothing farther than this can still be an answer. */
         private volatile double enough;
         private volatile boolean late;
@@ -145,7 +145,7 @@ public final class BiomeLocator {
             int lowZ = Math.floorDiv(z - radius, size), highZ = Math.floorDiv(z + radius, size);
             record Square(double distance, long place) {
             }
-            List<Square> squares = new ArrayList<>();
+            List<Square> squares = new ObjectArrayList<>();
             for(int ax = lowX; ax <= highX; ax++) for(int az = lowZ; az <= highZ; az++) {
                 double dx = Math.max(0, Math.max(ax * (double) size - x, x - (ax + 1) * (double) size));
                 double dz = Math.max(0, Math.max(az * (double) size - z, z - (az + 1) * (double) size));
@@ -243,7 +243,7 @@ public final class BiomeLocator {
         }
 
         private List<Found> apart() {
-            List<Found> chosen = new ArrayList<>();
+            List<Found> chosen = new ObjectArrayList<>();
             for(Found found : candidates) {
                 if(chosen.size() >= count) break;
                 boolean separate = true;
@@ -254,7 +254,7 @@ public final class BiomeLocator {
         }
 
         private synchronized Result result() {
-            List<Found> places = new ArrayList<>();
+            List<Found> places = new ObjectArrayList<>();
             for(Found found : apart()) places.add(found.ground() ? settle(found) : found);
             return new Result(places, looked.get(), remembered.get(), (System.nanoTime() - begin) / 1e6, !late);
         }

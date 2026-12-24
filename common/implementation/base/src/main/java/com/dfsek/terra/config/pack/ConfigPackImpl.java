@@ -18,6 +18,10 @@
 package com.dfsek.terra.config.pack;
 
 import com.dfsek.terra.config.diagnostic.PackLoadException;
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import ca.solostudios.strata.version.*;
 import com.dfsek.paralithic.eval.parser.Parser.ParseOptions;
@@ -83,8 +87,8 @@ public class ConfigPackImpl implements ConfigPack {
   
   private final BiomeProvider seededBiomeProvider;
   
-  private final Map<Type, CheckedRegistryImpl<?>> registryMap = new HashMap<>();
-  private final Map<Type, ShortcutHolder<?>> shortcuts = new HashMap<>();
+  private final Map<Type, CheckedRegistryImpl<?>> registryMap = new Object2ObjectOpenHashMap<>();
+  private final Map<Type, ShortcutHolder<?>> shortcuts = new Object2ObjectOpenHashMap<>();
   
   private final OpenRegistry<ConfigType<?, ?>> configTypeRegistry;
   private final TreeMap<Integer, List<Pair<RegistryKey, ConfigType<?, ?>>>> configTypes = new TreeMap<>();
@@ -172,7 +176,7 @@ public class ConfigPackImpl implements ConfigPack {
     // Goes on after a config fails, to tell everything wrong with the pack at once instead of one mistake per reload.
     Queue<PackLoadException.Failure> failures = new ConcurrentLinkedQueue<>();
     ListMultimap<ConfigType<?, ?>, Configuration> multimap = configurations.values().parallelStream().collect(
-      () -> Multimaps.newListMultimap(new ConcurrentHashMap<>(), ArrayList::new), (configs, configuration) -> {
+      () -> Multimaps.newListMultimap(new ConcurrentHashMap<>(), ObjectArrayList::new), (configs, configuration) -> {
         if (configuration.contains("type")) { // Only sort configs with type key
           ProtoConfig config = new ProtoConfig();
           try {
@@ -236,7 +240,7 @@ public class ConfigPackImpl implements ConfigPack {
   }
 
   private Map<String, Configuration> discoverConfigurations() {
-    Map<String, Configuration> configurations = new HashMap<>();
+    Map<String, Configuration> configurations = new Object2ObjectOpenHashMap<>();
     platform.getEventManager().callEvent(new ConfigurationDiscoveryEvent(this, loader,
       (s, c) -> configurations.put(s.replace("\\", "/"),
         c))); // Create all the configs.
@@ -289,12 +293,12 @@ public class ConfigPackImpl implements ConfigPack {
   
   @Override
   public ConfigPack registerConfigType(ConfigType<?, ?> type, RegistryKey key, int priority) {
-    Set<RegistryKey> contained = new HashSet<>();
+    Set<RegistryKey> contained = new ObjectOpenHashSet<>();
     configTypes.forEach((p, configs) -> configs.forEach(pair -> {
       if (contained.contains(pair.getLeft())) throw new IllegalArgumentException("Duplicate config key: " + key);
       contained.add(key);
     }));
-    configTypes.computeIfAbsent(priority, p -> new ArrayList<>()).add(Pair.of(key, type));
+    configTypes.computeIfAbsent(priority, p -> new ObjectArrayList<>()).add(Pair.of(key, type));
     return this;
   }
   
@@ -423,7 +427,7 @@ public class ConfigPackImpl implements ConfigPack {
   }
   
   private OpenRegistry<ConfigType<?, ?>> createConfigRegistry() {
-    return new OpenRegistryImpl<>(new LinkedHashMap<>(), CONFIG_TYPE_TYPE_KEY) {
+    return new OpenRegistryImpl<>(new Object2ObjectLinkedOpenHashMap<>(), CONFIG_TYPE_TYPE_KEY) {
       @Override
       public boolean register(@NotNull RegistryKey key, @NotNull ConfigType<?, ?> value) {
         if (!registryMap

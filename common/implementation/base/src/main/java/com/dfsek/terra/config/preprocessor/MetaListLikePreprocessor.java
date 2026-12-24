@@ -25,9 +25,9 @@ import com.dfsek.tectonic.api.loader.ConfigLoader;
 import com.dfsek.tectonic.api.preprocessor.Result;
 import org.jetbrains.annotations.NotNull;
 
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.lang.reflect.AnnotatedType;
 import java.lang.reflect.ParameterizedType;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -53,7 +53,7 @@ public class MetaListLikePreprocessor extends MetaPreprocessor<Meta> {
                     List<Object> list = (List<Object>) c;
 
                     int offset = 0;
-                    List<Object> newList = new ArrayList<>((List<Object>) c);
+                    List<Object> newList = new ObjectArrayList<>((List<Object>) c);
 
                     for(int i = 0; i < list.size(); i++) {
                         Object o = list.get(i);

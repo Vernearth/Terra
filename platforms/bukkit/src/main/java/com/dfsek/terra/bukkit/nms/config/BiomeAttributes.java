@@ -20,9 +20,10 @@ import net.minecraft.world.level.biome.Biome;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -79,8 +80,8 @@ public final class BiomeAttributes implements Properties {
     
     /** Accepted name -> attribute. A short name shared by two attributes is left out: those need the full id. */
     private static Map<String, Identifier> names() {
-        Map<String, Identifier> names = new LinkedHashMap<>();
-        Map<String, Integer> uses = new HashMap<>();
+        Map<String, Identifier> names = new Object2ObjectLinkedOpenHashMap<>();
+        Map<String, Integer> uses = new Object2IntOpenHashMap<>();
         for (Identifier id : BuiltInRegistries.ENVIRONMENT_ATTRIBUTE.keySet()) uses.merge(shortName(id), 1, Integer::sum);
         for (Identifier id : BuiltInRegistries.ENVIRONMENT_ATTRIBUTE.keySet()) {
             names.put(id.getPath(), id);
@@ -100,15 +101,15 @@ public final class BiomeAttributes implements Properties {
         DynamicTemplate template = event.load(builder.build());
         
         if (template.get("", RawValue.class) instanceof RawValue(Map<?, ?> section)) {
-            Set<String> unknown = new HashSet<>();
+            Set<String> unknown = new ObjectOpenHashSet<>();
             section.keySet().forEach(key -> unknown.add(String.valueOf(key)));
             unknown.removeAll(names.keySet());
             unknown.removeAll(NAMED);
             unknown.forEach(name -> refused(null, biome, name, "Unknown attribute: " + name, "The game has no environment attribute with this name, so it is ignored"));
         }
         
-        Map<Identifier, Object> values = new LinkedHashMap<>();
-        Map<Identifier, String> written = new HashMap<>();
+        Map<Identifier, Object> values = new Object2ObjectLinkedOpenHashMap<>();
+        Map<Identifier, String> written = new Object2ObjectOpenHashMap<>();
         names.forEach((name, id) -> {
             RawValue raw = template.get(name, RawValue.class);
             // sky-light-factor and the like are read by VanillaBiomeProperties too, with the same meaning.

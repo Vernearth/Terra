@@ -14,6 +14,7 @@ import com.dfsek.terra.bukkit.structure.replacement.ReplacementSystem;
 import com.dfsek.terra.bukkit.util.StructuresUtils;
 import kotlin.ranges.IntRange;
 
+import it.unimi.dsi.fastutil.objects.Object2IntLinkedOpenHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -161,7 +162,7 @@ public class BetterStructureTemplate implements AbstractableTemplate {
   /** File paths in the pack, with their weight. */
   public Map<String, Integer> getPathsToSchematics() {
     if(schematic.getFiles().isEmpty()) return Map.of(folder + '/' + getID() + ".structure", 1);
-    Map<String, Integer> paths = new java.util.LinkedHashMap<>();
+    Map<String, Integer> paths = new Object2IntLinkedOpenHashMap<>();
     schematic.getFiles().forEach((name, weight) -> {
       String path = folder.isEmpty() || name.contains("/") ? name : folder + '/' + name;
       paths.put(path.contains(".") ? path : path + ".structure", weight);

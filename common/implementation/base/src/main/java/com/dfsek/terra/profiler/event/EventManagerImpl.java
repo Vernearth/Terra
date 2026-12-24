@@ -17,7 +17,7 @@
 
 package com.dfsek.terra.profiler.event;
 
-import java.util.HashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
 
 import com.dfsek.terra.api.event.EventHandler;
@@ -27,7 +27,7 @@ import com.dfsek.terra.api.event.functional.FunctionalEventHandler;
 
 
 public class EventManagerImpl implements EventManager {
-    private final Map<Class<?>, EventHandler> handlers = new HashMap<>();
+    private final Map<Class<?>, EventHandler> handlers = new Object2ObjectOpenHashMap<>();
 
     public EventManagerImpl() {
         registerHandler(FunctionalEventHandler.class, new FunctionalEventHandlerImpl()); // default handler

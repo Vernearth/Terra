@@ -19,19 +19,21 @@ import com.dfsek.terra.api.structure.feature.Feature;
 import com.dfsek.terra.api.properties.PropertyKey;
 import com.dfsek.terra.api.util.Rotation;
 import com.dfsek.terra.api.world.WritableWorld;
+import com.dfsek.terra.api.world.biome.Biome;
 import com.dfsek.terra.api.world.chunk.generation.ProtoWorld;
-import com.dfsek.terra.api.world.chunk.generation.util.Column;
 import com.dfsek.terra.api.world.landscape.Landscape;
 import com.dfsek.terra.api.world.landscape.PlantSection;
 import com.dfsek.terra.api.world.landscape.PlantStage;
 import com.dfsek.terra.api.world.landscape.Relief;
 import com.dfsek.terra.bukkit.feature.config.BiomeFeatures;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 
-import java.util.*;
-import java.util.function.BiConsumer;
+import java.util.List;
+import java.util.Random;
 
 
 public class FeatureGenerationStage implements PlantStage {
+  private static final Feature[] NONE = new Feature[0];
   private final Platform platform;
   
   private final String id;
@@ -73,54 +75,95 @@ public class FeatureGenerationStage implements PlantStage {
     boolean built = landscape != null && !landscape.builders().isEmpty() && isNear(landscape, world, cx, cz);
     Relief relief = tunnels || landscape == null ? null : landscape.relief();
     int[] surfaces = section == null ? null : landscape.relief().surfaces(seed, world.centerChunkX(), world.centerChunkZ());
+    Planting planting = new Planting(world, seed, cx, cz, landscape, section, relief, surfaces, built);
     for (int chunkX = 0; chunkX < 16; chunkX += resolution) {
       for (int chunkZ = 0; chunkZ < 16; chunkZ += resolution) {
         int tx = cx + chunkX;
         int tz = cz + chunkZ;
-        int finalChunkX = chunkX;
-        int finalChunkZ = chunkZ;
         world.getBiomeProvider()
           .getColumn(
             tx + (doBlending ? (int) (blendSampler.noise(seed, tx, tz) * blendAmplitude) : 0),
             tz + (doBlending ? (int) (blendSampler.noise(seed + 1, tx, tz) * blendAmplitude) : 0),
             world)
           .forRanges(resolution, (min, max, biome) -> {
-            for (int subChunkX = 0; subChunkX < resolution; subChunkX++) {
-              for (int subChunkZ = 0; subChunkZ < resolution; subChunkZ++) {
-                int x = subChunkX + tx;
-                int z = subChunkZ + tz;
-                long coordinateSeed = (seed * 31 + x) * 31 + z;
-                Column<WritableWorld> column = world.column(x, z);
-                List<Feature> own = biome.getContext().get(biomeFeaturesKey).features().getOrDefault(id, Collections.emptyList());
-                BiConsumer<Feature, Boolean> plant = (feature, anyway) -> {
-                  platform.getProfiler().push(feature.getID());
-                  if (anyway || feature.getDistributor().matches(world, x, z, seed)) {
-                    feature.getLocator()
-                      .getSuitableCoordinates(column.clamp(min, max))
-                      .forEach(y -> {
-                        if (relief != null && relief.isTunnel(seed, x, y, z)) return;
-                        if (built && landscape.isBuilt(world, x, y, z, reach(feature))) return;
-                        var random = new Random(coordinateSeed * 31 + y);
-                        feature.getStructure(world, x, y, z).generate(x, y, z, world, random, Rotation.NONE, finalChunkX, finalChunkZ);
-                      });
-                  }
-                  platform.getProfiler().pop(feature.getID());
-                };
-                int surface = section == null ? 0 : surfaces[(x & 15) << 4 | z & 15];
-                if (section == null || surface < min || surface >= max) {
-                  own.forEach(feature -> plant.accept(feature, false));
-                  continue;
-                }
-                for (Feature feature : section.at(seed, world, x, z, surface, biome)) {
-                  if (feature == PlantSection.OF_THE_BIOME) own.forEach(each -> plant.accept(each, false));
-                  else plant.accept(feature, true);
-                }
-              }
+            Feature[] own = planting.of(biome);
+            for (int x = tx; x < tx + resolution; x++) {
+              for (int z = tz; z < tz + resolution; z++) planting.plant(x, z, min, max, biome, own);
             }
           });
       }
     }
     platform.getProfiler().pop(profile);
+  }
+  
+  /** One chunk of this stage. Almost every feature says no in almost every column: until one says yes, nothing is made for it. */
+  private final class Planting {
+    private final ProtoWorld world;
+    private final long seed;
+    private final int cx, cz;
+    private final Landscape landscape;
+    private final PlantSection section;
+    private final Relief relief;
+    private final int[] surfaces;
+    private final boolean built;
+    private final Reference2ObjectOpenHashMap<Biome, Feature[]> features = new Reference2ObjectOpenHashMap<>();
+    
+    private Planting(ProtoWorld world, long seed, int cx, int cz, Landscape landscape, PlantSection section, Relief relief, int[] surfaces, boolean built) {
+      this.world = world;
+      this.seed = seed;
+      this.cx = cx;
+      this.cz = cz;
+      this.landscape = landscape;
+      this.section = section;
+      this.relief = relief;
+      this.surfaces = surfaces;
+      this.built = built;
+    }
+    
+    private Feature[] of(Biome biome) {
+      Feature[] known = features.get(biome);
+      if (known != null) return known;
+      List<Feature> own = biome.getContext().get(biomeFeaturesKey).features().get(id);
+      known = own == null ? NONE : own.toArray(NONE);
+      features.put(biome, known);
+      return known;
+    }
+    
+    private void plant(int x, int z, int min, int max, Biome biome, Feature[] own) {
+      int surface = section == null ? 0 : surfaces[(x & 15) << 4 | z & 15];
+      if (section == null || surface < min || surface >= max) {
+        own(x, z, min, max, own);
+        return;
+      }
+      List<Feature> plants = section.at(seed, world, x, z, surface, biome, built);
+      for (int i = 0, size = plants.size(); i < size; i++) {
+        Feature feature = plants.get(i);
+        if (feature == PlantSection.OF_THE_BIOME) own(x, z, min, max, own);
+        else place(feature, x, z, min, max);
+      }
+    }
+    
+    private void own(int x, int z, int min, int max, Feature[] own) {
+      for (Feature feature : own) {
+        if (feature.getDistributor().matches(world, x, z, seed)) place(feature, x, z, min, max);
+      }
+    }
+    
+    private void place(Feature feature, int x, int z, int min, int max) {
+      platform.getProfiler().push(feature.getID());
+      long coordinateSeed = (seed * 31 + x) * 31 + z;
+      feature.getLocator().getSuitableCoordinates(world.column(x, z).clamp(min, max)).forEach(y -> {
+        if (relief != null && relief.isTunnel(seed, x, y, z)) return;
+        if (built && landscape.isBuilt(world, x, y, z, reach(feature))) return;
+        feature.getStructure(world, x, y, z)
+          .generate(x, y, z, world, new Random(coordinateSeed * 31 + y), Rotation.NONE, chunk(x - cx), chunk(z - cz));
+      });
+      platform.getProfiler().pop(feature.getID());
+    }
+    
+    private int chunk(int at) {
+      return at - at % resolution;
+    }
   }
   
   /** Whether there is anything on a site in this chunk or right next to it: mostly not, and then no plant has to ask. */

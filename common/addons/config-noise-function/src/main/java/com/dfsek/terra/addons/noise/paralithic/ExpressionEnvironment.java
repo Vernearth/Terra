@@ -7,6 +7,7 @@
 
 package com.dfsek.terra.addons.noise.paralithic;
 
+import com.dfsek.paralithic.eval.parser.Mode;
 import com.dfsek.paralithic.eval.parser.Parser;
 import com.dfsek.paralithic.eval.parser.Parser.ParseOptions;
 import com.dfsek.paralithic.eval.parser.Scope;
@@ -14,13 +15,15 @@ import com.dfsek.paralithic.eval.tokenizer.ParseError;
 import com.dfsek.paralithic.eval.tokenizer.ParseException;
 import com.dfsek.paralithic.functions.Function;
 import com.dfsek.paralithic.lang.CompiledExpression;
+import com.dfsek.paralithic.lang.Params;
 import com.dfsek.paralithic.lang.Words;
 
+import it.unimi.dsi.fastutil.objects.Object2DoubleOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -33,6 +36,7 @@ import com.dfsek.terra.addons.noise.paralithic.noise.NoiseFunction2;
 import com.dfsek.terra.addons.noise.paralithic.noise.NoiseFunction3;
 import com.dfsek.terra.addons.noise.samplers.noise.ExpressionFunction;
 import com.dfsek.terra.api.config.ConfigPack;
+import com.dfsek.terra.api.config.PackParams;
 import com.dfsek.terra.api.noise.NoiseSampler;
 
 
@@ -40,13 +44,15 @@ import com.dfsek.terra.api.noise.NoiseSampler;
 public class ExpressionEnvironment {
     private final ParseOptions options;
     private final ConfigPack pack;
+    private final Mode mode;
+    private final Params params;
     private final Map<String, Double> world;
     private final Map<String, Function> functions;
     /** What the world file of the pack adds, when it has one. */
     private volatile Map<String, ? extends Function> maps = Map.of();
     private volatile Words words = Words.NONE;
     private static final Pattern SPACE = Pattern.compile("\\b(xyz|xz|at|warp|grad|slope|lowres|include|out)\\b");
-    private final Map<NoiseSampler, Function> samplers = new IdentityHashMap<>(), flatSamplers = new IdentityHashMap<>();
+    private final Map<NoiseSampler, Function> samplers = new Reference2ObjectOpenHashMap<>(), flatSamplers = new Reference2ObjectOpenHashMap<>();
     private final Map<String, String> files = new ConcurrentHashMap<>();
     private final Map<FunctionTemplate, UserDefinedFunction> defined = new ConcurrentHashMap<>();
 
@@ -54,6 +60,8 @@ public class ExpressionEnvironment {
         this.options = options;
         this.pack = pack;
         this.world = world.values();
+        this.mode = world.mode();
+        this.params = Params.fixed(PackParams.changed(world.pack()));
         this.functions = Map.of("worldSeed", new WorldSeedFunction(), "borderDistance", new BorderDistanceFunction(pack));
     }
 
@@ -75,9 +83,14 @@ public class ExpressionEnvironment {
         this.words = words;
     }
 
+    /** The numbers that can be tried in the game. */
+    public PackParams params() {
+        return new PackParams(() -> params.all().stream().map(param -> new PackParams.Value(param.name, param.initial, param.low, param.high, param.value)).toList());
+    }
+
     /** A parser with everything of the pack. What the expression declares goes before it. */
     public Parser parser(Map<String, Function> declared) {
-        Parser parser = new Parser(options).includes(this::read).words(words);
+        Parser parser = new Parser(options).mode(mode).params(params).includes(this::read).words(words);
         functions.forEach(parser::registerFunction);
         maps.forEach(parser::registerFunction);
         declared.forEach(parser::registerFunction);
@@ -90,7 +103,7 @@ public class ExpressionEnvironment {
         Scope scope = new Scope();
         List<String> names = List.of(arguments);
         names.forEach(scope::addInvocationVariable);
-        Map<String, Double> all = new HashMap<>(world);
+        Map<String, Double> all = new Object2DoubleOpenHashMap<>(world);
         all.putAll(variables);
         all.forEach((name, value) -> {
             if(!names.contains(name)) scope.create(name, value);
@@ -99,7 +112,7 @@ public class ExpressionEnvironment {
             return compile(expression, declared, scope, names);
         } catch(ParseException e) {
             // With all the samplers written into it there can be too much. Then they stay apart, as calls.
-            Map<String, Function> plain = new HashMap<>(declared);
+            Map<String, Function> plain = new Object2ObjectOpenHashMap<>(declared);
             plain.replaceAll((name, function) -> function instanceof ExpressionSource source ? source.plain() : function);
             if(plain.equals(declared)) throw e;
             try {
@@ -132,7 +145,7 @@ public class ExpressionEnvironment {
         // What moves the space moves the one of the whole expression, and here it has to be only its own.
         if(text == null || SPACE.matcher(text.expression()).find()) return plain;
         Scope scope = new Scope();
-        Map<String, Double> all = new HashMap<>(world);
+        Map<String, Double> all = new Object2DoubleOpenHashMap<>(world);
         all.putAll(text.variables());
         List<String> parameters = flat ? List.of("x", "z") : List.of("x", "y", "z");
         // In two dimensions y is 0, as when it is asked for by itself.

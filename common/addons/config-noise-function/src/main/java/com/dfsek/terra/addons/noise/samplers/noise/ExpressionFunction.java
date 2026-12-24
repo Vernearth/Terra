@@ -13,8 +13,8 @@ import com.dfsek.terra.addons.noise.paralithic.noise.SeedContext;
 import com.dfsek.terra.api.noise.InspectableSampler;
 import com.dfsek.terra.api.noise.NoiseSampler;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -30,6 +30,8 @@ public class ExpressionFunction extends NoiseFunction implements InspectableSamp
   private final Text text;
   private final CompiledExpression whole;
   private final CompiledExpression expression;
+  /** The last context: it never changes, so any thread can use the one of another. */
+  private SeedContext last = new SeedContext(0);
   
   /** @param output the part of it this sampler is, or null for its result */
   public ExpressionFunction(CompiledExpression whole, String output, Text text) {
@@ -51,23 +53,28 @@ public class ExpressionFunction extends NoiseFunction implements InspectableSamp
     return salt == 0 ? text : null;
   }
   
+  private SeedContext context(long seed, long world) {
+    SeedContext known = last;
+    return known.seed() == seed && known.world() == world ? known : (last = new SeedContext(seed, world));
+  }
+
   @Override
   public double getNoiseRaw(long seed, double x, double y) {
-    return expression.evaluate(new SeedContext(seed, seed - salt), x, 0, y);
+    return expression.evaluate(context(seed, seed - salt), x, 0, y);
   }
   
   @Override
   public double getNoiseRaw(long seed, double x, double y, double z) {
-    return expression.evaluate(new SeedContext(seed, seed - salt), x, y, z);
+    return expression.evaluate(context(seed, seed - salt), x, y, z);
   }
   
   /** From another expression, that knows the world whatever its salt is. */
   public double noise(SeedContext from, double x, double z) {
-    return expression.evaluate(new SeedContext(from.seed() + salt, from.world()), x, 0, z);
+    return expression.evaluate(context(from.seed() + salt, from.world()), x, 0, z);
   }
   
   public double noise(SeedContext from, double x, double y, double z) {
-    return expression.evaluate(new SeedContext(from.seed() + salt, from.world()), x, y, z);
+    return expression.evaluate(context(from.seed() + salt, from.world()), x, y, z);
   }
   
   @Override
@@ -77,7 +84,7 @@ public class ExpressionFunction extends NoiseFunction implements InspectableSamp
   
   @Override
   public List<String> parts() {
-    return new ArrayList<>(whole.variables());
+    return new ObjectArrayList<>(whole.variables());
   }
   
   @Override
@@ -90,6 +97,6 @@ public class ExpressionFunction extends NoiseFunction implements InspectableSamp
   public Map<String, Double> costs(long seed, double x, double z) {
     double[][] places = new double[16 * 96][];
     for (int i = 0; i < places.length; i++) places[i] = new double[] { x + i / 96 % 4 * 4, i % 96 * 4 - 64, z + i / 384 * 4 };
-    return new LinkedHashMap<>(whole.costs(new SeedContext(seed + salt, seed), places));
+    return new Object2ObjectLinkedOpenHashMap<>(whole.costs(new SeedContext(seed + salt, seed), places));
   }
 }

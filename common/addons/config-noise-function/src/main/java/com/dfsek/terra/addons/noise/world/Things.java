@@ -7,6 +7,9 @@
 
 package com.dfsek.terra.addons.noise.world;
 
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -38,11 +41,11 @@ final class Things {
     private final Registry<Palette> palettes;
     private final Registry<Feature> features;
     private final List<Biome> biomes;
-    private final Map<Biome, Integer> biomeNumbers = new IdentityHashMap<>();
-    private final Map<String, Integer> biomeNames = new HashMap<>(), blockNames = new HashMap<>(), plantNames = new HashMap<>();
+    private final Reference2IntOpenHashMap<Biome> biomeNumbers = new Reference2IntOpenHashMap<>();
+    private final Map<String, Integer> biomeNames = new Object2IntOpenHashMap<>(), blockNames = new Object2IntOpenHashMap<>(), plantNames = new Object2IntOpenHashMap<>();
 
     private final List<Palette> blocks = new CopyOnWriteArrayList<>();
-    private final List<Feature> plants = new ArrayList<>();
+    private final List<Feature> plants = new ObjectArrayList<>();
     /** Every state seen in the world, with the number of its block. */
     private final Map<Object, Integer> seen = new ConcurrentHashMap<>();
     private final Map<Integer, BlockState> examples = new ConcurrentHashMap<>();
@@ -53,6 +56,7 @@ final class Things {
         this.palettes = pack.getRegistry(Palette.class);
         this.features = pack.getRegistry(Feature.class);
         this.biomes = List.copyOf(pack.getRegistry(Biome.class).entries());
+        biomeNumbers.defaultReturnValue(-1);
         for(int i = 0; i < biomes.size(); i++) {
             biomeNumbers.put(biomes.get(i), i);
             biomeNames.put(biomes.get(i).getID(), i);
@@ -121,7 +125,7 @@ final class Things {
     }
 
     int number(Biome biome) {
-        return biomeNumbers.getOrDefault(biome, -1);
+        return biomeNumbers.getInt(biome);
     }
 
     Palette[] blocks() {
@@ -158,7 +162,7 @@ final class Things {
     }
 
     Collection<String> blockNames() {
-        List<String> names = new ArrayList<>(platform.getWorldHandle().blockNames());
+        List<String> names = new ObjectArrayList<>(platform.getWorldHandle().blockNames());
         if(palettes != null) palettes.keys().forEach(key -> names.add(key.getID()));
         return names;
     }

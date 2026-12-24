@@ -44,6 +44,7 @@ import org.jetbrains.annotations.NotNull;
 import org.slf4j.*;
 import org.yaml.snakeyaml.Yaml;
 
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.io.*;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -138,7 +139,7 @@ public abstract class AbstractPlatform implements Platform {
   }
   
   protected InternalAddon loadAddons() {
-    List<BaseAddon> addonList = new ArrayList<>();
+    List<BaseAddon> addonList = new ObjectArrayList<>();
     
     InternalAddon internalAddon = new InternalAddon();
     

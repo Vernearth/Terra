@@ -38,6 +38,7 @@ import org.incendo.cloud.paper.LegacyPaperCommandManager;
 import org.jetbrains.annotations.*;
 import org.slf4j.*;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
@@ -46,7 +47,7 @@ public class TerraBukkitPlugin extends JavaPlugin {
   private static final Logger logger = LoggerFactory.getLogger(TerraBukkitPlugin.class);
   
   private final PlatformImpl platform = new PlatformImpl(this);
-  private final Map<String, com.dfsek.terra.api.world.chunk.generation.ChunkGenerator> generatorMap = new HashMap<>();
+  private final Map<String, com.dfsek.terra.api.world.chunk.generation.ChunkGenerator> generatorMap = new Object2ObjectOpenHashMap<>();
   
   private final AsyncScheduler asyncScheduler = this.getServer().getAsyncScheduler();
   

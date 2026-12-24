@@ -25,9 +25,9 @@ import com.dfsek.tectonic.api.loader.ConfigLoader;
 import com.dfsek.tectonic.api.preprocessor.Result;
 import org.jetbrains.annotations.NotNull;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.lang.reflect.AnnotatedType;
 import java.lang.reflect.ParameterizedType;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -55,7 +55,7 @@ public class MetaMapPreprocessor extends MetaPreprocessor<Meta> {
                     Map<Object, Object> map = (Map<Object, Object>) c;
 
                     if(map.containsKey("<<")) {
-                        Map<Object, Object> newMap = new HashMap<>(map);
+                        Map<Object, Object> newMap = new Object2ObjectOpenHashMap<>(map);
 
                         List<String> keys = (List<String>) loader.loadType(STRING_LIST.getAnnotatedType(), map.get("<<"), depthTracker);
                         keys.forEach(key -> {

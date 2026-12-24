@@ -1,6 +1,6 @@
 package com.dfsek.terra.api.world.chunk.generation.util;
 
-import java.util.ArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -145,7 +145,7 @@ public final class TerrainBlend {
                             cache.put(key, side);
                         }
                         if (side.isEmpty()) continue;
-                        if (edges == null) edges = new ArrayList<>();
+                        if (edges == null) edges = new ObjectArrayList<>();
                         edges.addAll(side);
                     }
                 }
@@ -166,7 +166,7 @@ public final class TerrainBlend {
             int before = old.ground(x, z), now = generator.groundHeight(world, x, z, provider);
             difference[i] = before == NONE || now == NONE ? Double.NaN : before - now;
         }
-        List<Edge> edges = new ArrayList<>(length);
+        List<Edge> edges = new ObjectArrayList<>(length);
         for (int i = 0; i < length; i++) {
             // One odd column (the mouth of a cave, a well) is not the height of the terrain.
             double[] around = Arrays.stream(difference, Math.max(0, i - 3), Math.min(length, i + 4)).filter(value -> !Double.isNaN(value)).sorted().toArray();

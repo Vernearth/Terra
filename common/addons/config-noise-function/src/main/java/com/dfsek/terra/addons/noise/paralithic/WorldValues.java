@@ -7,11 +7,12 @@
 
 package com.dfsek.terra.addons.noise.paralithic;
 
+import com.dfsek.paralithic.eval.parser.Mode;
 import com.dfsek.tectonic.api.config.template.ConfigTemplate;
 import com.dfsek.tectonic.api.config.template.annotations.Default;
 import com.dfsek.tectonic.api.config.template.annotations.Value;
 
-import java.util.HashMap;
+import it.unimi.dsi.fastutil.objects.Object2DoubleOpenHashMap;
 import java.util.Map;
 
 
@@ -21,6 +22,10 @@ import java.util.Map;
  */
 @SuppressWarnings("FieldMayBeFinal")
 public class WorldValues implements ConfigTemplate {
+    @Value("id")
+    @Default
+    private String id = "";
+
     @Value("dimension.sea-level")
     @Default
     private int seaLevel = 63;
@@ -35,10 +40,25 @@ public class WorldValues implements ConfigTemplate {
 
     @Value("expressions.constants")
     @Default
-    private Map<String, Double> constants = new HashMap<>();
+    private Map<String, Double> constants = new Object2DoubleOpenHashMap<>();
+
+    @Value("expressions.mode")
+    @Default
+    private String mode = "normal";
+
+    /** The pack does not have its key yet when this is loaded. */
+    String pack() {
+        return id.substring(id.indexOf(':') + 1);
+    }
+
+    /** How much the expressions of the pack may change to be faster. */
+    Mode mode() {
+        for(Mode known : Mode.values()) if(known.name().equalsIgnoreCase(mode.trim())) return known;
+        throw new IllegalArgumentException("expressions.mode in the pack.yml is \"" + mode + "\", and it can be normal, fast or ultra");
+    }
 
     Map<String, Double> values() {
-        Map<String, Double> values = new HashMap<>();
+        Map<String, Double> values = new Object2DoubleOpenHashMap<>();
         values.put("seaLevel", (double) seaLevel);
         values.put("minHeight", (double) minHeight);
         values.put("maxHeight", (double) minHeight + height);

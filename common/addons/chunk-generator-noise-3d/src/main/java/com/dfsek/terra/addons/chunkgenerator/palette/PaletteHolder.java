@@ -7,10 +7,10 @@
 
 package com.dfsek.terra.addons.chunkgenerator.palette;
 
+import it.unimi.dsi.fastutil.ints.Int2ObjectRBTreeMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.TreeMap;
 
 import com.dfsek.terra.api.world.chunk.generation.util.Palette;
 
@@ -45,7 +45,7 @@ public class PaletteHolder {
 
 
     private static class PaletteHolderBuilder {
-        private final TreeMap<Integer, Palette> paletteMap = new TreeMap<>();
+        private final Int2ObjectRBTreeMap<Palette> paletteMap = new Int2ObjectRBTreeMap<>();
 
         public PaletteHolderBuilder add(int y, Palette palette) {
             paletteMap.put(y, palette);
@@ -57,8 +57,8 @@ public class PaletteHolder {
             int min = Math.min(paletteMap.keySet().stream().min(Integer::compareTo).orElse(0), 0);
             int max = Math.max(paletteMap.keySet().stream().max(Integer::compareTo).orElse(255), 255);
 
-            Palette[] palettes = new Palette[paletteMap.lastKey() + 1 - min];
-            for(int y = min; y <= Math.max(paletteMap.lastKey(), max); y++) {
+            Palette[] palettes = new Palette[paletteMap.lastIntKey() + 1 - min];
+            for(int y = min; y <= Math.max(paletteMap.lastIntKey(), max); y++) {
                 Palette d = null;
                 for(Entry<Integer, Palette> e : paletteMap.entrySet()) {
                     if(e.getKey() >= y) {

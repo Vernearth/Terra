@@ -14,7 +14,7 @@ import com.dfsek.paralithic.functions.Function;
 import com.dfsek.paralithic.lang.Definition;
 import com.dfsek.paralithic.node.Statefulness;
 
-import java.util.HashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 
@@ -32,7 +32,7 @@ public class UserDefinedFunction implements Definition.Source {
 
     public static UserDefinedFunction newInstance(FunctionTemplate template, ExpressionEnvironment environment, Map<String, Double> constants)
     throws ParseException {
-        Map<String, Function> nested = new HashMap<>();
+        Map<String, Function> nested = new Object2ObjectOpenHashMap<>();
         for(Entry<String, FunctionTemplate> entry : template.getFunctions().entrySet()) {
             nested.put(entry.getKey(), environment.defined(entry.getValue()));
         }

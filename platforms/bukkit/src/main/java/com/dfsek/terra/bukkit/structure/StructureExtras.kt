@@ -7,6 +7,7 @@ import com.dfsek.terra.api.util.Rotation
 import com.dfsek.terra.api.world.WritableWorld
 import com.dfsek.terra.api.world.chunk.Chunk
 import com.dfsek.terra.bukkit.world.BukkitProtoWorld
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.nbt.CompoundTag
@@ -85,7 +86,7 @@ class Extras(
   /** Where the containers are, with the loot table of each one. */
   fun containers(at: Placement): Map<Long, String> {
     if (loot.isEmpty()) return emptyMap()
-    val found = HashMap<Long, String>()
+    val found = Long2ObjectOpenHashMap<String>()
     for (i in at.model.containers) table(at, i, at.model.state(i))?.let { found[BlockPos.asLong(at.worldX(i), at.worldY(i), at.worldZ(i))] = it }
     return found
   }

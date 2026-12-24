@@ -1,5 +1,7 @@
 package com.dfsek.terra.bukkit.events
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import org.bukkit.scheduler.BukkitTask
@@ -57,13 +59,13 @@ object LingerTracker {
     if (entry.leaving < 0) entry.leaving = event.linger * 20
   }
 
-  private val active = HashMap<UUID, LinkedHashMap<LingeringEvent, Entry>>()
+  private val active = Object2ObjectOpenHashMap<UUID, Object2ObjectLinkedOpenHashMap<LingeringEvent, Entry>>()
   private var task: BukkitTask? = null
 
   /** Renews; returns true if it just started. */
   fun refresh(player: Player, event: LingeringEvent, expiresAt: Int): Boolean {
     ensureTask()
-    val map = active.getOrPut(player.uniqueId) { LinkedHashMap() }
+    val map = active.getOrPut(player.uniqueId) { Object2ObjectLinkedOpenHashMap() }
     map[event]?.let { it.expiresAt = expiresAt; it.leaving = -1; return false }
     map[event] = Entry(expiresAt)
     return true

@@ -7,19 +7,20 @@
 
 package com.dfsek.terra.api.profiler;
 
-import java.util.ArrayList;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 
 public class Timings {
-    private final Map<String, Timings> subItems = new HashMap<>();
+    private final Map<String, Timings> subItems = new Object2ObjectOpenHashMap<>();
 
-    private final List<Long> timings = new ArrayList<>();
+    private final List<Long> timings = new LongArrayList();
 
     public void addTime(long time) {
         timings.add(time);
@@ -53,8 +54,8 @@ public class Timings {
             .append((double) max() / 1000000).append("ms max (").append(timings.size()).append(" samples, ")
             .append((sum() / parent.sum()) * 100).append("% of parent)");
 
-        List<String> frames = new ArrayList<>();
-        Set<Integer> newBranches = new HashSet<>(branches);
+        List<String> frames = new ObjectArrayList<>();
+        Set<Integer> newBranches = new IntOpenHashSet(branches);
         newBranches.add(indent);
         subItems.forEach((id, timings) -> frames.add(id + ": " + timings.toString(indent + 1, this, newBranches)));
 

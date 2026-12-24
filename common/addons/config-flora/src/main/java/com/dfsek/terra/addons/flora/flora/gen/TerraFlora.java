@@ -16,6 +16,7 @@ import com.dfsek.terra.api.util.collection.*;
 import com.dfsek.terra.api.util.vector.Vector3Int;
 import com.dfsek.terra.api.world.WritableWorld;
 
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.*;
 
 
@@ -39,7 +40,7 @@ public class TerraFlora implements Structure {
         this.distribution = distribution;
         this.id = id;
 
-        this.layers = new ArrayList<>();
+        this.layers = new ObjectArrayList<>();
         layers.forEach(layer -> {
             for(int i = 0; i < layer.layers(); i++) {
                 this.layers.add(layer.blocks());
@@ -81,7 +82,7 @@ public class TerraFlora implements Structure {
             BlockState data = getStateCollection((ceiling ? lvl : size - lvl - 1)).get(distribution, pos.getX(), pos.getY(),
                 pos.getZ(), world.getSeed());
             if(doRotation) {
-                Direction oneFace = new ArrayList<>(faces).get(
+                Direction oneFace = new ObjectArrayList<>(faces).get(
                     new Random(pos.getX() ^ pos.getZ()).nextInt(faces.size())); // Get random face.
             }
             world.setBlockState(pos.mutable().add(0, i + c, 0).immutable(), data, physics);

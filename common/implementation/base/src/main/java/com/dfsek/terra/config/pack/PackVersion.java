@@ -1,5 +1,6 @@
 package com.dfsek.terra.config.pack;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectRBTreeMap;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -11,7 +12,6 @@ import java.security.NoSuchAlgorithmException;
 import java.util.Enumeration;
 import java.util.HexFormat;
 import java.util.Map;
-import java.util.TreeMap;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -27,7 +27,7 @@ public record PackVersion(String id) implements Properties {
     /** @param source folder or zip */
     public static PackVersion of(File source) {
         try {
-            Map<String, byte[]> configs = new TreeMap<>();
+            Map<String, byte[]> configs = new Object2ObjectRBTreeMap<>();
             if (source.isDirectory()) {
                 Path root = source.toPath();
                 try (Stream<Path> files = Files.walk(root)) {

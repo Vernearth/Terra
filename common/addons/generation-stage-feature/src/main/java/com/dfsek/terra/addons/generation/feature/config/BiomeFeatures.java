@@ -12,6 +12,8 @@ import com.dfsek.terra.api.properties.Properties;
 import com.dfsek.terra.api.structure.feature.Feature;
 import org.jetbrains.annotations.*;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.*;
 
 /**
@@ -39,8 +41,8 @@ public record BiomeFeatures(Map<FeatureGenerationStage, List<Feature>> features)
    * @return A new BiomeFeatures instance with the feature added
    */
   public BiomeFeatures withFeature(FeatureGenerationStage stage, Feature feature) {
-    Map<FeatureGenerationStage, List<Feature>> newFeatures = new HashMap<>(features);
-    newFeatures.computeIfAbsent(stage, k -> new ArrayList<>()).add(feature);
+    Map<FeatureGenerationStage, List<Feature>> newFeatures = new Object2ObjectOpenHashMap<>(features);
+    newFeatures.computeIfAbsent(stage, k -> new ObjectArrayList<>()).add(feature);
     return new BiomeFeatures(newFeatures);
   }
   

@@ -9,6 +9,9 @@ package com.dfsek.terra.addons.noise.world;
 
 import com.dfsek.paralithic.lang.Words;
 
+import it.unimi.dsi.fastutil.ints.IntLinkedOpenHashSet;
+import it.unimi.dsi.fastutil.objects.Object2IntLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -39,7 +42,7 @@ final class PackWords implements Words {
     /** Null where the names of the pack are not known yet. */
     private final Things things;
     private final AtomicInteger draws = new AtomicInteger();
-    private final Set<Integer> biomes = new LinkedHashSet<>();
+    private final Set<Integer> biomes = new IntLinkedOpenHashSet();
 
     PackWords(Where where, WorldMath world, NearbyBiomes nearby, Surface surface, Things things) {
         this.where = where;
@@ -57,7 +60,7 @@ final class PackWords implements Words {
     @Override
     public Map<String, Integer> things(String name) {
         if(!where.section()) return Map.of();
-        Map<String, Integer> found = new LinkedHashMap<>();
+        Map<String, Integer> found = new Object2IntLinkedOpenHashMap<>();
         Integer biome = things.biome(name);
         if(biome != null) {
             biomes.add(biome);
@@ -196,7 +199,7 @@ final class PackWords implements Words {
 
     @Override
     public Collection<String> names() {
-        List<String> names = new ArrayList<>(world.names());
+        List<String> names = new ObjectArrayList<>(world.names());
         if(where != Where.PACK) {
             names.addAll(RELIEF);
         }

@@ -9,6 +9,7 @@ import com.dfsek.terra.addons.chunkgenerator.generation.natural.AquiferSettings;
 import com.dfsek.terra.addons.chunkgenerator.generation.natural.NaturalSettings;
 import com.dfsek.terra.addons.chunkgenerator.generation.natural.RiverLevels;
 import com.dfsek.terra.addons.chunkgenerator.generation.natural.RiverSettings;
+import com.dfsek.terra.addons.chunkgenerator.generation.natural.Storeys;
 import com.dfsek.terra.addons.chunkgenerator.generation.natural.Tunnels;
 import com.dfsek.terra.api.block.state.BlockState;
 
@@ -86,6 +87,28 @@ public class NoiseChunkGeneratorPackConfigTemplate implements ConfigTemplate, Pr
     @Value("natural.tunnels.roof")
     @Default
     private @Meta NoiseSampler tunnelRoof = null;
+
+    /** Caves one over the other: the floors, the roofs and the heights of the water of each storey. See Storeys. */
+    @Value("natural.storeys.floors")
+    @Default
+    private @Meta List<@Meta NoiseSampler> storeyFloors = List.of();
+
+    @Value("natural.storeys.roofs")
+    @Default
+    private @Meta List<@Meta NoiseSampler> storeyRoofs = List.of();
+
+    @Value("natural.storeys.fluids")
+    @Default
+    private @Meta List<@Meta NoiseSampler> storeyFluids = List.of();
+
+    /** Which storey has the block of "molten" instead of water, counted from 0. -1 is none. */
+    @Value("natural.storeys.lava")
+    @Default
+    private @Meta int storeyLava = -1;
+
+    @Value("natural.storeys.molten")
+    @Default
+    private @Meta BlockState storeyMolten = null;
 
     @Value("natural.erosion.sampler")
     @Default
@@ -268,7 +291,8 @@ public class NoiseChunkGeneratorPackConfigTemplate implements ConfigTemplate, Pr
                 riverLevelsHeight, riverLevelsSmooth, riverLevelsSea, riverLevelsSource, riverLevelsFade, Math.max(1, riverLevelsDepth),
                 riverLevelsBank, riverLevelsTerrace, riverLevelsBed)
                            : null, Math.max(0, Math.min(16, paletteBlend)), waters, waterLayers,
-            tunnelFloor == null || tunnelRoof == null ? null : new Tunnels(tunnelFloor, tunnelRoof));
+            tunnelFloor == null || tunnelRoof == null ? null : new Tunnels(tunnelFloor, tunnelRoof),
+            storeyFloors.isEmpty() ? null : new Storeys(storeyFloors, storeyRoofs, storeyFluids, storeyMolten == null ? -1 : storeyLava, storeyMolten));
         return settings.any() ? settings : NaturalSettings.OFF;
     }
 }

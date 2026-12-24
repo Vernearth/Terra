@@ -14,7 +14,7 @@ import com.dfsek.terra.api.util.collection.ProbabilityCollection;
 import com.dfsek.terra.api.world.WritableWorld;
 
 
-import java.util.LinkedHashMap;
+import it.unimi.dsi.fastutil.objects.Object2IntLinkedOpenHashMap;
 import java.util.Map;
 
 
@@ -43,7 +43,7 @@ public class ConfiguredFeature implements Feature {
   
   @Override
   public Map<Structure, Integer> getStructures() {
-    Map<Structure, Integer> all = new LinkedHashMap<>();
+    Map<Structure, Integer> all = new Object2IntLinkedOpenHashMap<>();
     for (Structure structure : structures.getContents()) all.put(structure, structures.getProbability(structure));
     return all;
   }

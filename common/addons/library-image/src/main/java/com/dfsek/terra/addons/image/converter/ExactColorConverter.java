@@ -1,6 +1,6 @@
 package com.dfsek.terra.addons.image.converter;
 
-import java.util.HashSet;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.Map;
 import java.util.Set;
 
@@ -35,7 +35,7 @@ public class ExactColorConverter<T> implements ColorConverter<T> {
 
     @Override
     public Iterable<T> getEntries() {
-        Set<T> entries = new HashSet<>(map.values());
+        Set<T> entries = new ObjectOpenHashSet<>(map.values());
         entries.add(fallback);
         return entries;
     }

@@ -7,15 +7,16 @@
 
 package com.dfsek.terra.api.properties;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.*;
 import java.util.concurrent.atomic.*;
 
 
 public class Context {
   private static final AtomicInteger size = new AtomicInteger(0);
-  private static final Map<Class<? extends Properties>, PropertyKey<?>> properties = new HashMap<>();
+  private static final Map<Class<? extends Properties>, PropertyKey<?>> properties = new Object2ObjectOpenHashMap<>();
   
-  private final Map<Class<? extends Properties>, Properties> map = new HashMap<>();
+  private final Map<Class<? extends Properties>, Properties> map = new Object2ObjectOpenHashMap<>();
   private final AtomicReference<Properties[]> list = new AtomicReference<>(new Properties[size.get()]);
   
   public static <T extends Properties> PropertyKey<T> create(Class<T> clazz) {

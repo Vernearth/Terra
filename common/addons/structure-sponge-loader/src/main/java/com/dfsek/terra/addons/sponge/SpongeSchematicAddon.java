@@ -21,6 +21,7 @@ import com.dfsek.terra.api.util.vector.Vector3Int;
 import net.querz.nbt.io.NBTDeserializer;
 import net.querz.nbt.tag.*;
 
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.io.*;
 import java.util.*;
 import java.util.zip.GZIPInputStream;
@@ -100,7 +101,7 @@ public class SpongeSchematicAddon implements AddonInitializer {
       ByteArrayTag blocks = baseTag.getByteArrayTag("BlockData");
       
       CompoundTag palette = (CompoundTag) baseTag.get("Palette");
-      Map<Integer, String> data = new HashMap<>();
+      Map<Integer, String> data = new Int2ObjectOpenHashMap<>();
       
       for (Map.Entry<String, Tag<?>> entry : palette.entrySet()) {
         data.put(((IntTag) entry.getValue()).asInt(), entry.getKey());

@@ -7,7 +7,7 @@
 
 package com.dfsek.terra.addons.biome.pipeline;
 
-import java.util.ArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -59,7 +59,7 @@ public class BiomePipeline {
 
     public static final class BiomePipelineBuilder {
         private final int init;
-        private final List<Stage> stages = new ArrayList<>();
+        private final List<Stage> stages = new ObjectArrayList<>();
         private int expand;
 
         public BiomePipelineBuilder(int init) {

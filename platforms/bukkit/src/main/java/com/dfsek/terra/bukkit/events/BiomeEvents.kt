@@ -7,6 +7,7 @@ import com.dfsek.tectonic.api.loader.*
 import com.dfsek.tectonic.api.loader.type.*
 import com.dfsek.tectonic.impl.*
 import com.dfsek.terra.api.properties.*
+import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import java.lang.reflect.*
 
 /**
@@ -19,7 +20,7 @@ class BiomeEvents : ConfigTemplate, Properties {
    */
   @Value("events")
   @Default
-  var events: MutableList<BiomeEvent> = ArrayList()
+  var events: MutableList<BiomeEvent> = ObjectArrayList()
 
   /** The events of every second that need the main thread, and the ones that do not. */
   val onMain by lazy { events.filter { it.trigger == EventTrigger.TICK && !it.offMain } }

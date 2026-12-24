@@ -60,6 +60,7 @@ final class Inspector {
         steps();
         blocks();
         borders(map);
+        trunks();
         shows();
         return places;
     }
@@ -171,8 +172,79 @@ final class Inspector {
         report("too high", "%.0f blocks up within " + within + " (the most is " + (int) most + ")", how, 0);
     }
 
+    /** Wood that does not reach the ground: trees that touch it nowhere, and upright trunks that stop above a plant or in the air. Roots and leaning trunks may. */
+    private void trunks() {
+        Set<String> except = except("trunks");
+        int layer = size * size;
+        var seen = new java.util.BitSet(world.blocks.length);
+        var todo = new it.unimi.dsi.fastutil.ints.IntArrayList();
+        int loose = 0, hanging = 0, roots = 0;
+        Map<String, Integer> under = new HashMap<>();
+        int[] first = null;
+        for(int start = 0; start < world.blocks.length; start++) {
+            if((States.flags(world.blocks[start]) & States.LOG) == 0 || seen.get(start)) continue;
+            seen.set(start);
+            todo.add(start);
+            int wood = 0, low = start;
+            boolean stands = false, cut = false;
+            while(!todo.isEmpty()) {
+                int block = todo.popInt(), y = block / layer + world.minY, z = block % layer / size, x = block % size;
+                wood++;
+                if(block / layer < low / layer) low = block;
+                cut |= x < 2 || z < 2 || x > size - 3 || z > size - 3;
+                int below = world.flags(x, y - 1, z);
+                if((below & States.OCCLUDES) != 0 && (below & States.LOG) == 0) stands = true;
+                else if((below & (States.LOG | States.LEAVES | States.FLUID)) == 0 && near(x, y - 1, z)) {
+                    boolean upright = true;
+                    for(int up = 1; up <= 3; up++) upright &= (world.flags(x, y + up, z) & States.LOG) != 0;
+                    String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(world.local(x, y - 1, z).getBlock()).getPath();
+                    if(!upright) roots++;
+                    else if(!except.contains(name)) {
+                        hanging++;
+                        under.merge(name, 1, Integer::sum);
+                        if(first == null) first = new int[]{ x, y, z };
+                    }
+                }
+                for(int dy = -1; dy <= 1; dy++) for(int dz = -1; dz <= 1; dz++) for(int dx = -1; dx <= 1; dx++) {
+                    if((world.flags(x + dx, y + dy, z + dz) & States.LOG) == 0) continue;
+                    int next = block + dy * layer + dz * size + dx;
+                    if(seen.get(next)) continue;
+                    seen.set(next);
+                    todo.add(next);
+                }
+            }
+            if(stands || cut || wood < 4 || !near(low % size, low / layer + world.minY - 1, low % layer / size)) continue;
+            if(loose++ == 0) first = new int[]{ low % size, low / layer + world.minY, low % layer / size };
+        }
+        if(first == null) return;
+        String kinds = under.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(6).map(e -> e.getKey() + " " + e.getValue()).collect(java.util.stream.Collectors.joining(", "));
+        places.add(new Place("trunk off the ground", loose + " trees touch the ground nowhere; " + hanging + " blocks of upright trunk stop above it (" + kinds + "); " + roots + " roots and leaning blocks have a plant or air under them, that is no mistake",
+            first[0], first[1], first[2], 12, loose + hanging, true));
+    }
+
+    /** Whether a place is just over the land as it was before the plants. What hangs in a cave is something else. */
+    private boolean near(int x, int y, int z) {
+        if(x < 0 || z < 0 || x >= size || z >= size) return false;
+        int over = y - world.ground[at(x, z)];
+        return over > 0 && over < 4;
+    }
+
     /** Rivers that end without reaching the sea or a lake. */
     private void rivers() {
+        // Under an arch or a crown nobody sees the river from above, and a lake of the world file is no river however long it is
+        int[] water = this.water.clone();
+        boolean[] lake = new boolean[size * size];
+        var context = world.getPack().getContext();
+        var maps = context.has(com.dfsek.terra.api.world.landscape.Landscape.class) ? context.get(com.dfsek.terra.api.world.landscape.Landscape.class).overview().maps() : Map.<String, com.dfsek.terra.api.noise.NoiseSampler>of();
+        var pools = maps.get("pools");
+        var rivers = maps.get("water");
+        IntStream.range(0, size).parallel().forEach(z -> { for(int x = 0; x < size; x++) {
+            int i = z * size + x;
+            if(pools != null) lake[i] = pools.noise(world.getSeed(), world.minX + x, world.minZ + z) > 0;
+            if(rivers == null || water[i] >= 62) continue;
+            double level = rivers.noise(world.getSeed(), world.minX + x, world.minZ + z);
+            if(level > 0) water[i] = (int) Math.ceil(level);
+        } });
         int[] part = new int[size * size];
         List<int[]> ends = new ArrayList<>();
         int number = 0;
@@ -193,11 +265,11 @@ final class Inspector {
                 minZ = Math.min(minZ, z);
                 maxZ = Math.max(maxZ, z);
                 cells.add(i);
-                for(int[] side : new int[][]{ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) {
+                for(int[] side : new int[][]{ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 } }) { // a brook of one block goes on at a corner
                     int bx = x + side[0], bz = z + side[1];
                     if(bx < 0 || bz < 0 || bx >= size || bz >= size) continue;
                     int near = at(bx, bz);
-                    if(water[near] == Integer.MIN_VALUE) continue;
+                    if(water[near] < 0) continue;
                     if(water[near] <= 62) sea = true;
                     else if(part[near] == 0) {
                         part[near] = number;
@@ -210,6 +282,7 @@ final class Inspector {
             boolean leaves = false;
             for(int i : cells) {
                 if(water[i] > water[lowest] + 1) continue;
+                sea |= lake[i];
                 int x = i % size, z = i / size, free = 0;
                 leaves |= x < 3 || z < 3 || x > size - 4 || z > size - 4;
                 while(free < 20 && x - free > 0 && z - free > 0 && x + free < size - 1 && z + free < size - 1 && water[at(x - free, z)] >= 62 && water[at(x + free, z)] >= 62 && water[at(x, z - free)] >= 62 && water[at(x, z + free)] >= 62) free++;
@@ -220,7 +293,7 @@ final class Inspector {
         if(ends.isEmpty()) return;
         ends.sort(Comparator.comparingInt(e -> -e[1]));
         int[] worst = ends.getFirst();
-        places.add(new Place("river without an end", "a river " + worst[1] + " blocks long does not reach a lake or the sea: " + ends.size() + " of them", worst[0] % size, water[worst[0]], worst[0] / size, 45, worst[1], true));
+        places.add(new Place("river without an end", "a river " + worst[1] + " blocks long does not reach a lake or the sea: " + ends.size() + " of them" + ends.stream().limit(6).map(e -> " " + (world.minX + e[0] % size) + "," + (world.minZ + e[0] / size)).collect(java.util.stream.Collectors.joining(";", " (", ")")), worst[0] % size, water[worst[0]], worst[0] / size, 45, worst[1], true));
     }
 
     /** How rivers go down: every step between two columns of water, in eighths of a block, and how much of them stands still. */

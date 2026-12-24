@@ -13,6 +13,11 @@ import com.dfsek.terra.api.world.landscape.Landscape
 import com.dfsek.terra.api.world.landscape.PlantSection
 import com.dfsek.terra.api.world.landscape.Relief
 import com.dfsek.terra.bukkit.nms.NMSAddon
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
+import it.unimi.dsi.fastutil.objects.Object2DoubleOpenHashMap
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet
 import net.minecraft.core.registries.BuiltInRegistries
 import org.bukkit.TreeType
 import java.util.WeakHashMap
@@ -64,8 +69,8 @@ class TreeLook(val id: String, val kinds: Map<String, Double>, val height: Int, 
 
     /** @param blocks the name of each block and its height, without the air. Null when it is not a living tree */
     fun of(id: String, blocks: List<Pair<String, Int>>): TreeLook? {
-      val wood = HashMap<String, Int>()
-      val leaves = HashMap<String, Int>()
+      val wood = Object2IntOpenHashMap<String>()
+      val leaves = Object2IntOpenHashMap<String>()
       val heights = java.util.TreeMap<Int, Int>()
       var tree = 0
       for ((name, y) in blocks) {
@@ -81,7 +86,7 @@ class TreeLook(val id: String, val kinds: Map<String, Double>, val height: Int, 
       // The lowest layer has the roots. A bush has nothing but it.
       val trunk = heights[bottom + 1] ?: 0
       if (height < 4 || trunk == 0) return null
-      val kinds = HashMap<String, Double>()
+      val kinds = Object2DoubleOpenHashMap<String>()
       wood.maxByOrNull { it.value }?.let { kinds[it.key] = 1.0 }
       val most = leaves.values.max()
       for ((kind, count) in leaves) kinds.merge(kind, if (count == most) 1.0 else 0.35, ::maxOf)
@@ -131,7 +136,7 @@ object Trees {
 
   /** Every tree of the groups in the order to try them: by chance inside a group, the common ones more often first. */
   fun <T> order(groups: List<List<Choice<T>>>, random: java.util.Random, each: Int = 4): List<T> {
-    val order = LinkedHashSet<T>()
+    val order = ObjectLinkedOpenHashSet<T>()
     for (group in groups) group.map { it.tree to Math.pow(random.nextDouble(), 1 / it.weight.coerceAtLeast(1e-6)) }.sortedByDescending { it.second }.take(each).forEach { order += it.first }
     return order.toList()
   }
@@ -141,7 +146,7 @@ object Trees {
 
   fun of(pack: ConfigPack): Map<Structure, TreeLook> = synchronized(known) {
     known.getOrPut(pack) {
-      val trees = LinkedHashMap<Structure, TreeLook>()
+      val trees = Object2ObjectLinkedOpenHashMap<Structure, TreeLook>()
       pack.getRegistry(Structure::class.java).forEach { key, structure -> look(key.id, structure)?.let { trees[structure] = it } }
       trees
     }
@@ -169,7 +174,7 @@ object Trees {
    * @param place false to know only what the biome has
    */
   fun around(pack: ConfigPack, world: WritableWorld, biome: Biome, x: Int, z: Int, place: Boolean = true): Map<Structure, Double> {
-    val features = HashMap<Feature, Double>()
+    val features = Object2DoubleOpenHashMap<Feature>()
     val landscape = landscape(pack)
     val land = landscape?.relief()?.let { BareLand(world, it) }
     for ((stage, of) in own(biome)) {
@@ -179,14 +184,14 @@ object Trees {
         continue
       }
       for (px in x - SEEN..x + SEEN) for (pz in z - SEEN..z + SEEN) {
-        for (feature in section.at(world.seed, land, px, pz, land!!.surface(px, pz), biome)) {
+        for (feature in section.at(world.seed, land, px, pz, land!!.surface(px, pz), biome, true)) {
           // Those have their own distributor, that says no almost always; the ones of the section already are what is planted.
           if (feature === PlantSection.OF_THE_BIOME) of.forEach { features.merge(it, 0.01, Double::plus) } else features.merge(feature, 1.0, Double::plus)
         }
       }
     }
     val trees = of(pack)
-    val found = HashMap<Structure, Double>()
+    val found = Object2DoubleOpenHashMap<Structure>()
     for ((feature, often) in features) {
       val all = feature.structures
       val total = all.values.sum().toDouble()
@@ -208,7 +213,7 @@ object Trees {
 
   /** The land as the pack makes it, with grass on it and nothing else. */
   private class BareLand(private val world: WritableWorld, private val relief: Relief) : WritableWorld by world {
-    private val surfaces = HashMap<Long, IntArray>()
+    private val surfaces = Long2ObjectOpenHashMap<IntArray>()
 
     fun surface(x: Int, z: Int): Int =
       surfaces.getOrPut(Placement.column(x shr 4, z shr 4)) { relief.surfaces(world.seed, x shr 4, z shr 4) }[(x and 15) shl 4 or (z and 15)]

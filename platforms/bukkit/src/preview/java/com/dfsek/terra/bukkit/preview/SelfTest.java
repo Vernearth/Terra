@@ -46,6 +46,7 @@ final class SelfTest {
             }
         }
         if(prefix.isEmpty()) {
+            notes.add(Vanilla.structures(pack));
             String wrong = ChunkTest.run();
             if(wrong == null) notes.add(Main.note("OK", ChunkTest.times()));
             notes.add(wrong == null ? Main.note("OK", "Blocks written straight into a chunk end the same as through the server.") : Main.note("FAIL", "Writing into a chunk: " + wrong));

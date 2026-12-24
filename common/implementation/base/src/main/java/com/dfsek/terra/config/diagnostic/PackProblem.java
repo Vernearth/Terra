@@ -1,6 +1,6 @@
 package com.dfsek.terra.config.diagnostic;
 
-import java.util.ArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 
 
@@ -25,7 +25,7 @@ public record PackProblem(String pack, boolean warning, String title, String fil
     
     /** For the console. */
     public List<String> plain() {
-        List<String> out = new ArrayList<>();
+        List<String> out = new ObjectArrayList<>();
         out.add((warning ? "WARNING  " : "ERROR  ") + title);
         if (file != null) out.add("  Where    " + place() + (column > 0 ? " (column " + column + ")" : ""));
         if (!snippet.isEmpty()) {

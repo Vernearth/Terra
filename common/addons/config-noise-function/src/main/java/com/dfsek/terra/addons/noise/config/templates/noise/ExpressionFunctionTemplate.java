@@ -16,6 +16,7 @@ import com.dfsek.terra.addons.noise.paralithic.ExpressionEnvironment;
 import com.dfsek.terra.api.config.meta.Meta;
 import com.dfsek.terra.api.noise.NoiseSampler;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.*;
 
 import static com.dfsek.terra.addons.noise.paralithic.FunctionUtil.convertFunctionsAndSamplers;
@@ -30,7 +31,7 @@ public class ExpressionFunctionTemplate extends SamplerTemplate<ExpressionFuncti
   
   @Value("variables")
   @Default
-  private @Meta Map<String, @Meta Double> vars = new HashMap<>();
+  private @Meta Map<String, @Meta Double> vars = new Object2ObjectOpenHashMap<>();
   
   @Value("expression")
   private @Meta String expression;
@@ -42,11 +43,11 @@ public class ExpressionFunctionTemplate extends SamplerTemplate<ExpressionFuncti
   
   @Value("samplers")
   @Default
-  private @Meta LinkedHashMap<String, @Meta DimensionApplicableNoiseSampler> samplers = new LinkedHashMap<>();
+  private @Meta LinkedHashMap<String, @Meta DimensionApplicableNoiseSampler> samplers = new LinkedHashMap<>(); // java.util: the loader goes by this class
   
   @Value("functions")
   @Default
-  private @Meta LinkedHashMap<String, @Meta FunctionTemplate> functions = new LinkedHashMap<>();
+  private @Meta LinkedHashMap<String, @Meta FunctionTemplate> functions = new LinkedHashMap<>(); // java.util: the loader goes by this class
   
   public ExpressionFunctionTemplate(Map<String, DimensionApplicableNoiseSampler> globalSamplers, Map<String, FunctionTemplate> globalFunctions, ExpressionEnvironment environment) {
     this.globalSamplers = globalSamplers;
@@ -56,9 +57,9 @@ public class ExpressionFunctionTemplate extends SamplerTemplate<ExpressionFuncti
   
   @Override
   public NoiseSampler get() {
-    var mergedFunctions = new HashMap<>(globalFunctions);
+    var mergedFunctions = new Object2ObjectOpenHashMap<>(globalFunctions);
     mergedFunctions.putAll(functions);
-    var mergedSamplers = new HashMap<>(globalSamplers);
+    var mergedSamplers = new Object2ObjectOpenHashMap<>(globalSamplers);
     mergedSamplers.putAll(samplers);
     try {
       var converted = convertFunctionsAndSamplers(mergedFunctions, mergedSamplers, environment);

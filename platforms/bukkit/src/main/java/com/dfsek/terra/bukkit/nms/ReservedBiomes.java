@@ -1,14 +1,14 @@
 package com.dfsek.terra.bukkit.nms;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -24,7 +24,7 @@ public final class ReservedBiomes {
     private static final int FREE = 32;
     
     /** Reserved id to the biome that took it, or to an empty string. */
-    private final Map<String, String> places = Collections.synchronizedMap(new LinkedHashMap<>());
+    private final Map<String, String> places = Collections.synchronizedMap(new Object2ObjectLinkedOpenHashMap<>());
     private final Map<String, String> byBiome = new ConcurrentHashMap<>();
     private final Path file;
     
@@ -73,7 +73,7 @@ public final class ReservedBiomes {
     public synchronized String take(String biome) {
         String place = byBiome.get(biome);
         if(place != null) return place;
-        for(var entry : new ArrayList<>(places.entrySet())) {
+        for(var entry : new ObjectArrayList<>(places.entrySet())) {
             if(!entry.getValue().isEmpty()) continue;
             put(entry.getKey(), biome);
             save();
@@ -88,7 +88,7 @@ public final class ReservedBiomes {
     }
     
     private void save() {
-        List<String> lines = new ArrayList<>();
+        List<String> lines = new ObjectArrayList<>();
         lines.add("# Biomes that a reload added, and the place each one took until the restart. Saved chunks depend on it: do not edit or delete.");
         places.forEach((place, biome) -> lines.add(place + "=" + biome));
         try {

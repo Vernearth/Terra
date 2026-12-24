@@ -24,6 +24,8 @@ import com.dfsek.terra.api.util.reflection.TypeKey;
 import com.dfsek.terra.api.world.biome.Biome;
 import com.dfsek.terra.api.world.chunk.generation.stage.GenerationStage;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.*;
 import java.util.function.Supplier;
 
@@ -58,7 +60,7 @@ public class FeatureGenerationAddon implements AddonInitializer {
         if (event.is(Biome.class)) {
           DynamicTemplate.Builder templateBuilder = DynamicTemplate.builder();
           
-          List<FeatureGenerationStage> featureGenerationStages = new ArrayList<>();
+          List<FeatureGenerationStage> featureGenerationStages = new ObjectArrayList<>();
           event.getPack().getStages().forEach(stage -> {
             if (stage instanceof FeatureGenerationStage featureGenerationStage) {
               featureGenerationStages.add(featureGenerationStage);
@@ -74,7 +76,7 @@ public class FeatureGenerationAddon implements AddonInitializer {
           
           DynamicTemplate template = event.load(templateBuilder.build());
           
-          Map<FeatureGenerationStage, List<Feature>> features = new HashMap<>();
+          Map<FeatureGenerationStage, List<Feature>> features = new Object2ObjectOpenHashMap<>();
           
           featureGenerationStages.forEach(stage -> features.put(stage, template.get(stage.getID(), List.class)));
           

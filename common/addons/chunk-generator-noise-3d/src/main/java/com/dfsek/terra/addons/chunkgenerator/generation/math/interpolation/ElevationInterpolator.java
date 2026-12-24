@@ -36,8 +36,12 @@ public class ElevationInterpolator {
             }
         }
 
+        // What each biome says of this column: those around it are mostly the same two or three
+        BiomeNoiseProperties[] asked = new BiomeNoiseProperties[8];
+        double[] answers = new double[8];
         for(int x = -1; x <= 16; x++) {
             for(int z = -1; z <= 16; z++) {
+                int known = 0;
                 double noise = 0;
                 double div = 0;
 
@@ -60,7 +64,18 @@ public class ElevationInterpolator {
                     for(int xi = -smooth; xi <= smooth; xi++) {
                         for(int zi = -smooth; zi <= smooth; zi++) {
                             BiomeNoiseProperties gen = gens[x + 1 + smooth + xi][z + 1 + smooth + zi];
-                            noise += gen.elevation().noise(seed, xOrigin + x, zOrigin + z) * gen.elevationWeight();
+                            int at = 0;
+                            while(at < known && asked[at] != gen) at++;
+                            double elevation;
+                            if(at < known) elevation = answers[at];
+                            else {
+                                elevation = gen.elevation().noise(seed, xOrigin + x, zOrigin + z);
+                                if(known < asked.length) {
+                                    asked[known] = gen;
+                                    answers[known++] = elevation;
+                                }
+                            }
+                            noise += elevation * gen.elevationWeight();
                             div += gen.elevationWeight();
                         }
                     }

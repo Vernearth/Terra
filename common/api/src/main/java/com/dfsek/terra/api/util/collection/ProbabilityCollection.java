@@ -13,12 +13,14 @@ import com.dfsek.terra.api.util.mutable.MutableInteger;
 import com.dfsek.terra.api.util.vector.*;
 import org.jetbrains.annotations.NotNull;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.*;
 import java.util.function.Function;
 
 
 public class ProbabilityCollection<E> implements Collection<E> {
-  protected final Map<E, MutableInteger> cont = new HashMap<>();
+  protected final Map<E, MutableInteger> cont = new Object2ObjectOpenHashMap<>();
   private Object[] array = new Object[0];
   private int size;
   /** All slots are the same item: a layer of only stone, for one. Then nothing has to be calculated to choose. */
@@ -182,7 +184,7 @@ public class ProbabilityCollection<E> implements Collection<E> {
   }
   
   public Set<E> getContents() {
-    return new HashSet<>(cont.keySet());
+    return new ObjectOpenHashSet<>(cont.keySet());
   }
   
   public static final class Singleton<T> extends ProbabilityCollection<T> {

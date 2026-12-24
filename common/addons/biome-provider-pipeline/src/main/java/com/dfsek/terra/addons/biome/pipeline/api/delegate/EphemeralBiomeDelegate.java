@@ -1,6 +1,6 @@
 package com.dfsek.terra.addons.biome.pipeline.api.delegate;
 
-import java.util.HashSet;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.Set;
 
 import com.dfsek.terra.api.world.biome.Biome;
@@ -12,7 +12,7 @@ final class EphemeralBiomeDelegate implements BiomeDelegate {
 
     public EphemeralBiomeDelegate(String id) {
         this.id = id;
-        tags = new HashSet<>();
+        tags = new ObjectOpenHashSet<>();
         tags.add(id);
         tags.add("ALL");
     }

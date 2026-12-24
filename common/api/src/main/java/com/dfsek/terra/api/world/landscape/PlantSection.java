@@ -24,6 +24,7 @@ public interface PlantSection {
      *
      * @param surface the height of the ground, from {@link Relief}
      * @param biome   the biome whose plants this place has
+     * @param near    whether something that is built can be close: false saves looking for it
      */
-    List<Feature> at(long seed, WritableWorld world, int x, int z, int surface, Biome biome);
+    List<Feature> at(long seed, WritableWorld world, int x, int z, int surface, Biome biome, boolean near);
 }

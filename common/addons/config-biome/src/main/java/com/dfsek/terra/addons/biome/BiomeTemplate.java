@@ -12,8 +12,8 @@ import com.dfsek.tectonic.api.config.template.annotations.Default;
 import com.dfsek.tectonic.api.config.template.annotations.Final;
 import com.dfsek.tectonic.api.config.template.annotations.Value;
 
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -46,7 +46,7 @@ public class BiomeTemplate implements AbstractableTemplate, ValidatedConfigTempl
     private @Meta int color = 0;
     @Value("tags")
     @Default
-    private @Meta Set<@Meta String> tags = new HashSet<>();
+    private @Meta Set<@Meta String> tags = new ObjectOpenHashSet<>();
 
     public BiomeTemplate(ConfigPack pack, Platform platform) {
         this.pack = pack;

@@ -30,6 +30,15 @@ final class Fingerprint {
             double time = new PreviewWorld(pack, pack.getBiomeProvider(), seed, 300, 170, side, -64, 320, null).time();
             return Map.of("notes", List.of(Main.note("OK", "%.2f ms for each of %d chunks".formatted(time, side * side))), "ms", Map.of("(whole chunk)", time));
         }
+        if(prefix.startsWith("~")) {
+            // A flight over a strip, #~40 for 40 chunks to a side: the number at the end changes with any block
+            int side = Integer.parseInt(prefix.substring(1));
+            new PreviewWorld(pack, pack.getBiomeProvider(), seed, -4200, -4200, 16, -64, 320, null).fly(8);
+            var world = new PreviewWorld(pack, pack.getBiomeProvider(), seed, 300, 170, side, -64, 320, null);
+            double[] time = world.fly(8);
+            return Map.of("notes", List.of(Main.note("OK", "%.2f ms for each of %d chunks: %.2f the land, %.2f what is planted; blocks %08x"
+                .formatted(time[0] + time[1], side * side, time[0], time[1], Arrays.hashCode(world.blocks)))));
+        }
         List<Biome> biomes = new ArrayList<>();
         biomes.addAll(pack.getRegistry(Biome.class).entries());
         biomes.removeIf(biome -> !biome.getID().toUpperCase(Locale.ROOT).startsWith(prefix) || !biome.getContext().has(TerrainSamplers.class));

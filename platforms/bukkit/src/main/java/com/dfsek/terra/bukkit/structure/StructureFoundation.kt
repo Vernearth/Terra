@@ -4,6 +4,7 @@ import com.dfsek.terra.api.block.state.BlockState
 import com.dfsek.terra.bukkit.structure.Placement.Companion.column
 import com.dfsek.terra.bukkit.structure.Placement.Companion.columnX
 import com.dfsek.terra.bukkit.structure.Placement.Companion.columnZ
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap
 import it.unimi.dsi.fastutil.longs.*
 import net.minecraft.core.Direction
 import net.minecraft.world.level.block.*
@@ -137,8 +138,8 @@ class StructureFoundation(
   /** The base with what it surrounds. */
   private fun filled(at: Placement): LongLinkedOpenHashSet {
     val result = LongLinkedOpenHashSet(at.base.keys)
-    val xs = HashMap<Int, IntArray>()
-    val zs = HashMap<Int, IntArray>()
+    val xs = Int2ObjectOpenHashMap<IntArray>()
+    val zs = Int2ObjectOpenHashMap<IntArray>()
     for (c in at.base.keys.toLongArray()) {
       val x = columnX(c)
       val z = columnZ(c)
@@ -153,7 +154,14 @@ class StructureFoundation(
   fun build(at: Placement) {
     when (type) {
       Type.NONE -> Unit
-      Type.PILLAR -> for ((c, state) in at.base) if (StructureModel.holds(state) || StructureModel.isWood(state)) down(at, c, at.floor - 1, depth) { block(at, it, c) ?: state }
+      Type.PILLAR -> {
+        for ((c, state) in at.base) if (StructureModel.holds(state) || StructureModel.isWood(state)) down(at, c, at.floor - 1, depth) { block(at, it, c) ?: state }
+        for (i in at.model.feet) {
+          val c = column(at.worldX(i), at.worldZ(i))
+          // Over a hole it stays as it is: only the ground under the trunk is looked for
+          if (!at.base.containsKey(c)) down(at, c, at.worldY(i) - 1, depth, true) { block(at, it, c) ?: at.model.state(i) }
+        }
+      }
       Type.PILLAR_OLD -> for ((c, state) in at.base) for (y in at.floor - 1 downTo at.world.minHeight + 1) {
         if (at.get(columnX(c), y, columnZ(c))?.isSolid != false) break
         at.set(columnX(c), y, columnZ(c), state)
@@ -197,12 +205,13 @@ class StructureFoundation(
    * Fills a column down to the ground. Over a hole deeper than [depth] it only goes a few blocks, in a point, instead of
    * leaving a pole in the middle of a cave.
    */
-  private inline fun down(at: Placement, column: Long, from: Int, depth: Int, block: (Int) -> BlockState) {
+  private inline fun down(at: Placement, column: Long, from: Int, depth: Int, whole: Boolean = false, block: (Int) -> BlockState) {
     val x = columnX(column)
     val z = columnZ(column)
     if (!at.reaches(x, z)) return
     var end = from
     while (end > from - depth && end > at.world.minHeight && open(at, x, end, z)) end--
+    if (end == from - depth && whole) return
     if (end == from - depth) end = from - 2 - (noise(at.seed, x, 0, z, 42) * 3).toInt()
     for (y in from downTo end + 1) at.set(x, y, z, block(y))
   }
@@ -370,7 +379,7 @@ class StructureFoundation(
       val dz = near(z, minZ, maxZ)
       val own = { y: Int -> block(at, y, c) ?: at.base.get(c)?.takeIf { StructureModel.holds(it) } ?: material(at) }
       if (dx < 1.0 && dz < 1.0) {
-        down(at, c, at.floor - 1, depth, own)
+        down(at, c, at.floor - 1, depth, block = own)
         continue
       }
       // Along the sides there is a wall that opens in an arch; in the middle, a vault.

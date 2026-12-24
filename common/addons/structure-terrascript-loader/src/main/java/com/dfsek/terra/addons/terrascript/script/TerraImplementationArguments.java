@@ -7,7 +7,7 @@
 
 package com.dfsek.terra.addons.terrascript.script;
 
-import java.util.HashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
 import java.util.Random;
 
@@ -22,7 +22,7 @@ public class TerraImplementationArguments implements ImplementationArguments {
     private final Rotation rotation;
     private final Random random;
     private final WritableWorld world;
-    private final Map<Vector3, String> marks = new HashMap<>();
+    private final Map<Vector3, String> marks = new Object2ObjectOpenHashMap<>();
     private final int recursions;
     private final Vector3Int origin;
     private boolean waterlog = false;

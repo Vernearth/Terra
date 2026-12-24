@@ -4,6 +4,7 @@ package com.dfsek.terra.addons.terrascript.parser.lang;
 import com.dfsek.terra.addons.terrascript.parser.lang.Returnable.ReturnType;
 import com.dfsek.terra.api.util.generic.pair.Pair;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.*;
 
 
@@ -48,7 +49,7 @@ public class Scope {
     private ScopeBuilder parent;
     
     public ScopeBuilder() {
-      this.indices = new HashMap<>();
+      this.indices = new Object2ObjectOpenHashMap<>();
     }
     
     private ScopeBuilder(ScopeBuilder parent) {
@@ -56,7 +57,7 @@ public class Scope {
       this.numSize = parent.numSize;
       this.boolSize = parent.boolSize;
       this.strSize = parent.strSize;
-      this.indices = new HashMap<>(parent.indices);
+      this.indices = new Object2ObjectOpenHashMap<>(parent.indices);
     }
     
     public Scope build() {

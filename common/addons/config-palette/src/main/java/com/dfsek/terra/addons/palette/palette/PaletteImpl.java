@@ -12,6 +12,7 @@ import com.dfsek.terra.api.noise.NoiseSampler;
 import com.dfsek.terra.api.util.collection.ProbabilityCollection;
 import com.dfsek.terra.api.world.chunk.generation.util.Palette;
 
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.*;
 
 /**
@@ -22,7 +23,7 @@ public class PaletteImpl implements Palette {
   private final PaletteLayer[] layers;
   
   public PaletteImpl(List<PaletteLayerHolder> layers, NoiseSampler defaultSampler) {
-    List<PaletteLayer> layerArray = new ArrayList<>();
+    List<PaletteLayer> layerArray = new ObjectArrayList<>();
     
     for (PaletteLayerHolder holder : layers) {
       PaletteLayer layer;

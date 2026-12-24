@@ -1,5 +1,6 @@
 package com.dfsek.terra.bukkit.structure
 
+import it.unimi.dsi.fastutil.objects.Object2IntLinkedOpenHashMap
 import net.minecraft.SharedConstants
 import net.minecraft.core.BlockPos
 import net.minecraft.nbt.*
@@ -66,7 +67,7 @@ object StructureSaver {
     require(width <= 1023 && length <= 1023 && height <= 2047) { "the box is ${width}x${height}x$length: the most is 1023x2047x1023" }
     require(width.toLong() * height * length <= 8_000_000) { "the box has more than 8 million blocks" }
 
-    val palette = LinkedHashMap<String, Int>()
+    val palette = Object2IntLinkedOpenHashMap<String>()
     val data = java.io.ByteArrayOutputStream()
     val entities = ListTag()
     for (y in 0 until height) for (z in 0 until length) for (x in 0 until width) {

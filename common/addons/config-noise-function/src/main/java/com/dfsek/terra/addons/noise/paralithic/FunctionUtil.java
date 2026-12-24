@@ -3,7 +3,7 @@ package com.dfsek.terra.addons.noise.paralithic;
 import com.dfsek.paralithic.eval.tokenizer.ParseException;
 import com.dfsek.paralithic.functions.Function;
 
-import java.util.HashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
 
 import com.dfsek.terra.addons.noise.config.DimensionApplicableNoiseSampler;
@@ -19,7 +19,7 @@ public class FunctionUtil {
                                                                     Map<String, DimensionApplicableNoiseSampler> samplers,
                                                                     ExpressionEnvironment environment)
     throws ParseException {
-        Map<String, Function> functionMap = new HashMap<>();
+        Map<String, Function> functionMap = new Object2ObjectOpenHashMap<>();
         for(Map.Entry<String, FunctionTemplate> entry : functions.entrySet()) {
             try {
                 functionMap.put(entry.getKey(), environment.defined(entry.getValue()));

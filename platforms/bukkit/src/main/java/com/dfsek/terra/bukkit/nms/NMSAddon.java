@@ -31,6 +31,8 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.npc.villager.VillagerType;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.*;
 import java.util.function.Supplier;
 
@@ -145,6 +147,7 @@ public class NMSAddon extends BukkitAddon {
         var types = event.getPack().getOrCreateRegistry(STAGE_TYPE_KEY);
         types.register(this.key("FEATURE"), () -> new FeatureStageTemplate(terraBukkitPlugin, BIOME_FEATURES_KEY));
         types.register(this.key("SITE"), com.dfsek.terra.bukkit.structure.SiteStage.Template::new);
+        types.register(this.key("STEPS"), com.dfsek.terra.bukkit.feature.StepStage.Template::new);
       })
       .failThrough().global();
     
@@ -154,6 +157,7 @@ public class NMSAddon extends BukkitAddon {
       .then(event -> {
         com.dfsek.terra.bukkit.structure.Assembly.prepareAll(event.getPack());
         com.dfsek.terra.bukkit.structure.SiteStage.prepareAll(event.getPack());
+        com.dfsek.terra.bukkit.feature.StepStage.prepareAll(event.getPack());
       })
       .failThrough().global();
     
@@ -164,7 +168,7 @@ public class NMSAddon extends BukkitAddon {
         if (event.is(Biome.class)) {
           DynamicTemplate.Builder templateBuilder = DynamicTemplate.builder();
           
-          List<FeatureGenerationStage> featureGenerationStages = new ArrayList<>();
+          List<FeatureGenerationStage> featureGenerationStages = new ObjectArrayList<>();
           event.getPack().getStages().forEach(stage -> {
             if (stage instanceof FeatureGenerationStage featureGenerationStage) {
               featureGenerationStages.add(featureGenerationStage);
@@ -180,7 +184,7 @@ public class NMSAddon extends BukkitAddon {
           
           DynamicTemplate template = event.load(templateBuilder.build());
           
-          Map<String, List<Feature>> features = new HashMap<>();
+          Map<String, List<Feature>> features = new Object2ObjectOpenHashMap<>();
           
           featureGenerationStages.forEach(stage -> features.put(stage.getID(), template.get(stage.getID(), List.class)));
           

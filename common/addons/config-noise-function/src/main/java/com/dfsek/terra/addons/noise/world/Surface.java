@@ -19,17 +19,19 @@ final class Surface {
     private static final int REACH = 2;
 
     private final Landscape landscape;
-    private final Tiles<int[]> heights = new Tiles<>(6, (seed, x, z) -> relief().surfaces(seed, x, z));
-    private final Tiles<int[]> waters = new Tiles<>(6, (seed, x, z) -> relief().waters(seed, x, z, heights(seed, x, z)));
-    private final Tiles<Shore> shores = new Tiles<>(5, this::shore);
+    private final Tiles<int[]> heights = new Tiles<>(12, (seed, x, z) -> relief().surfaces(seed, x, z));
+    private final Tiles<int[]> waters = new Tiles<>(12, (seed, x, z) -> relief().waters(seed, x, z, heights(seed, x, z)));
+    private final Tiles<Shore> shores = new Tiles<>(11, this::shore);
 
     private record Shore(float[] distance, int[] level) {
     }
 
 
+    private final Kept shades = new Kept(this::shadeOf);
+
     final PlaceFunction surface = function("surface", (seed, x, z) -> height(seed, x, z));
-    final PlaceFunction slope = function("slope", (seed, x, z) -> Math.hypot(eastward(seed, x, z), southward(seed, x, z)));
-    final PlaceFunction facing = function("facing", (seed, x, z) -> {
+    final PlaceFunction slope = kept("slope", (seed, x, z) -> Math.hypot(eastward(seed, x, z), southward(seed, x, z)));
+    final PlaceFunction facing = kept("facing", (seed, x, z) -> {
         double east = -eastward(seed, x, z), south = -southward(seed, x, z);
         if(east == 0 && south == 0) return 0;
         double degrees = Math.toDegrees(Math.atan2(east, -south));
@@ -44,8 +46,8 @@ final class Surface {
     });
 
     final PlaceFunction shade = function("shade", this::shade);
-    final PlaceFunction wind = function("wind", this::wind);
-    final PlaceFunction moisture = function("moisture", this::moisture);
+    final PlaceFunction wind = kept("wind", this::wind);
+    final PlaceFunction moisture = kept("moisture", this::moisture);
 
     /** Where the sun is during a day, how high it stands there in degrees, and how much of the light of the day comes from there. */
     private static final double[][] SUN = { { 1, 0, 18, 0.12 }, { 0.71, 0.71, 38, 0.22 }, { 0, 1, 52, 0.32 }, { -0.71, 0.71, 38, 0.22 }, { -1, 0, 18, 0.12 } };
@@ -62,6 +64,29 @@ final class Surface {
 
     private static PlaceFunction function(String name, OfColumn of) {
         return PlaceFunction.column(name, Stage.RELIEF, (context, args) -> of.at(context.world(), (int) Math.floor(args[0]), (int) Math.floor(args[1])));
+    }
+
+    /** One that takes a while, and that the ground and every stage of plants ask for the same column. */
+    private static PlaceFunction kept(String name, OfColumn of) {
+        return function(name, new Kept(of));
+    }
+
+    private static final class Kept extends ColumnValues implements OfColumn {
+        private final OfColumn of;
+
+        private Kept(OfColumn of) {
+            this.of = of;
+        }
+
+        @Override
+        double make(long seed, int x, int z) {
+            return of.at(seed, x, z);
+        }
+
+        @Override
+        public double at(long seed, int x, int z) {
+            return super.at(seed, x, z);
+        }
     }
 
     private Relief relief() {
@@ -97,6 +122,10 @@ final class Surface {
 
     /** From 0, in the sun all day, to 1, behind a wall or at the foot of a slope that looks north. */
     private double shade(long seed, int x, int z) {
+        return shades.at(seed, x, z);
+    }
+
+    private double shadeOf(long seed, int x, int z) {
         double here = height(seed, x, z), dark = 0;
         for(double[] sun : SUN) {
             double most = 0;

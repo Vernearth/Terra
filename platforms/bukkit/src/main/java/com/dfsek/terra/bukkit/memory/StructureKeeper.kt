@@ -4,6 +4,10 @@ import com.dfsek.terra.bukkit.mythic.MythicBridge
 import com.dfsek.terra.bukkit.regen.ChunkRegen
 import com.dfsek.terra.bukkit.util.Loot
 import com.dfsek.terra.bukkit.world.BukkitAdapter
+import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.sound.Sound
 import net.kyori.adventure.text.Component
@@ -60,10 +64,10 @@ object StructureKeeper : Listener {
 
   private var plugin: Plugin? = null
   private val bossKey by lazy { NamespacedKey("terra", "structure-boss") }
-  private val bosses = HashMap<String, UUID>()
-  private val warned = HashMap<UUID, Long>()
-  private val stood = HashMap<UUID, Long>()
-  private val broken = HashSet<String>()
+  private val bosses = Object2ObjectOpenHashMap<String, UUID>()
+  private val warned = Object2LongOpenHashMap<UUID>()
+  private val stood = Object2LongOpenHashMap<UUID>()
+  private val broken = ObjectOpenHashSet<String>()
 
   @JvmStatic
   fun enable(plugin: Plugin) {
@@ -233,7 +237,7 @@ object StructureKeeper : Listener {
   private fun bosses(world: World) {
     val players = world.players.filter { it.gameMode != GameMode.SPECTATOR && !it.isDead }
     if (players.isEmpty()) return
-    val near = LinkedHashSet<StructureRecord>()
+    val near = ObjectLinkedOpenHashSet<StructureRecord>()
     players.forEach { near += StructureMemory.nearest(it.location, 96) }
     for (record in near) {
       val structure = StructureMemory.structure(world, record) ?: continue

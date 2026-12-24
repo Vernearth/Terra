@@ -14,13 +14,13 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.ChunkLoadEvent;
 
-import java.util.HashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
 
 
 /** After the restart, gives the chunks that have a reserved biome the one that took its place. */
 final class ReservedBiomeListener implements Listener {
-    private final Map<Holder<Biome>, Holder<Biome>> own = new HashMap<>();
+    private final Map<Holder<Biome>, Holder<Biome>> own = new Object2ObjectOpenHashMap<>();
     
     ReservedBiomeListener() {
         var registry = RegistryFetcher.biomeRegistry();

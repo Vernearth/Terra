@@ -11,12 +11,13 @@ import com.dfsek.terra.addons.terrascript.parser.exceptions.ParseException;
 import com.dfsek.terra.addons.terrascript.parser.lang.Returnable;
 import com.dfsek.terra.addons.terrascript.tokenizer.Token;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.*;
 
 
 public class ParserUtil {
 
-    private static final Map<Token.Type, Map<Token.Type, Boolean>> PRECEDENCE = new HashMap<>(); // If second has precedence, true.
+    private static final Map<Token.Type, Map<Token.Type, Boolean>> PRECEDENCE = new Object2ObjectOpenHashMap<>(); // If second has precedence, true.
     private static final List<Token.Type> ARITHMETIC = Arrays.asList(Token.Type.ADDITION_OPERATOR, Token.Type.SUBTRACTION_OPERATOR,
         Token.Type.MULTIPLICATION_OPERATOR, Token.Type.DIVISION_OPERATOR,
         Token.Type.MODULO_OPERATOR);

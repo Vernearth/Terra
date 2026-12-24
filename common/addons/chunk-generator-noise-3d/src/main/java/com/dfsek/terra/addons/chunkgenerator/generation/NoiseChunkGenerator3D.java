@@ -19,6 +19,7 @@ import com.dfsek.terra.addons.chunkgenerator.generation.natural.AquiferSettings;
 import com.dfsek.terra.addons.chunkgenerator.generation.natural.NaturalSettings;
 import com.dfsek.terra.addons.chunkgenerator.generation.natural.RiverLevels;
 import com.dfsek.terra.addons.chunkgenerator.generation.natural.RiverSettings;
+import com.dfsek.terra.addons.chunkgenerator.generation.natural.Storeys;
 import com.dfsek.terra.addons.chunkgenerator.generation.natural.Tunnels;
 import com.dfsek.terra.api.noise.NoiseSampler;
 import com.dfsek.terra.addons.chunkgenerator.palette.BiomePaletteInfo;
@@ -64,6 +65,8 @@ public class NoiseChunkGenerator3D implements ChunkGenerator {
   private final LandRelief relief;
   
   private final NaturalSettings natural;
+  /** Whether any biome of the pack opens caves with its carving. Without it there is nothing to ask block by block. */
+  private final boolean carves;
   private final boolean naturalColumns;
   
   public NoiseChunkGenerator3D(ConfigPack pack, Platform platform, int elevationBlend, int carverHorizontalResolution,
@@ -83,7 +86,7 @@ public class NoiseChunkGenerator3D implements ChunkGenerator {
                                NaturalSettings natural) {
     this.natural = natural;
     this.naturalColumns = natural.paletteDepth() != null || natural.aquifers() != null || natural.carverEdge() != null ||
-                          natural.rivers() != null || natural.riverLevels() != null || natural.waters() != null || natural.tunnels() != null;
+                          natural.rivers() != null || natural.riverLevels() != null || natural.waters() != null || natural.tunnels() != null || natural.storeys() != null;
     this.platform = platform;
     this.air = platform.getWorldHandle().air();
     this.waters = natural.waters() == null ? null : new Waters(natural.waters(), natural.waterLayers(), platform);
@@ -93,6 +96,11 @@ public class NoiseChunkGenerator3D implements ChunkGenerator {
     this.noisePropertiesKey = noisePropertiesKey;
     this.slantCalculationMethod = slantCalculationMethod;
     this.useSlantPalettes = useSlantPalettes;
+    // The rough edge is also around a carving of 0, so with it every block counts.
+    this.carves = natural.carverEdge() != null || pack
+      .getBiomeProvider()
+      .stream()
+      .anyMatch(biome -> biome.getContext().get(noisePropertiesKey).carving() != NoiseSampler.zero());
     int maxBlend = pack
       .getBiomeProvider()
       .stream()
@@ -214,7 +222,7 @@ public class NoiseChunkGenerator3D implements ChunkGenerator {
     
     long seed = world.getSeed();
     
-    LazilyEvaluatedInterpolator carver = new LazilyEvaluatedInterpolator(pack,
+    LazilyEvaluatedInterpolator carver = !carves ? null : new LazilyEvaluatedInterpolator(pack,
       chunkX,
       chunkZ,
       world.getMaxHeight(),
@@ -252,7 +260,7 @@ public class NoiseChunkGenerator3D implements ChunkGenerator {
           Palette seaPalette = paletteInfo.ocean();
           
           if (sampler.sample(x, y, z) > 0) {
-            if (blend != null && blend.isClosed(x, y, z) || carver.sample(x, y, z) <= 0) {
+            if (blend != null && blend.isClosed(x, y, z) || carver == null || carver.sample(x, y, z) <= 0) {
               data = decided(opened, above, cx, y, cz, seed, biome);
               if (data == null) data = paletteAt(x, y, z, sampler, paletteInfo, paletteLevel).get(paletteLevel, cx, y, cz, seed);
               soil = above + 1;
@@ -291,6 +299,7 @@ public class NoiseChunkGenerator3D implements ChunkGenerator {
     Waters.Chunk pools = waters == null ? null : waters.chunk(seed, xOrig, zOrig, minY);
     int maxY = world.getMaxHeight();
     Tunnels.Chunk tunnels = natural.tunnels() == null ? null : natural.tunnels().chunk(seed, xOrig, zOrig);
+    Storeys.Chunk storeys = natural.storeys() == null ? null : natural.storeys().chunk(seed, xOrig, zOrig, minY, maxY);
     for (int x = 0; x < 16; x++) {
       for (int z = 0; z < 16; z++) {
         int cx = xOrig + x;
@@ -342,6 +351,7 @@ public class NoiseChunkGenerator3D implements ChunkGenerator {
         Column<Biome> paletteColumn = paletteColumn(biomeProvider, biomeColumn, cx, cz, world, seed);
         // A river has water and banks above the ground: there every block counts.
         boolean pooled = pools != null && pools.column(x, z);
+        int held = 0; // blocks of rock in a row under the water
         Tunnels.Column tunnel = tunnels == null ? null : tunnels.column(x, z);
         int start = stepped.active() || river ? maxY - 1 : highest(sampler, x, z, maxY);
         for (int y = pooled ? Math.min(maxY - 1, Math.max(start, pools.top())) : start; y >= minY; y--) {
@@ -385,8 +395,18 @@ public class NoiseChunkGenerator3D implements ChunkGenerator {
           
           double density = sampler.sample(x, y, z);
           boolean hollow = tunnel != null && tunnel.open(y) && !(blend != null && blend.isClosed(x, y, z));
+          int storey = storeys == null || hollow || density <= 0 || blend != null && blend.isClosed(x, y, z) ? Storeys.CLOSED : storeys.at(x, y, z);
+          if (storey >= Storeys.WATER) {
+            chunk.setBlock(x, y, z, storey == Storeys.LAVA ? natural.storeys().molten() : seaPalette.get(0, cx, y, cz, seed));
+            cave = true;
+            paletteLevel = paletteInfo.updatePaletteWhenCarving() ? 0 : paletteLevel + 1;
+            continue;
+          }
+          if (storey == Storeys.OPEN) hollow = true;
           boolean covered = hollow && density > 0;
-          if (pooled) {
+          // A cave under the bed of a river is no part of it: neither its water nor the rock of its banks goes on down there
+          if (pooled && held < BED && y <= pools.top()) held = density > 0 && !hollow ? held + 1 : 0;
+          if (pooled && !(covered && held >= BED)) {
             // Lakes at any height: what is done here stays as it is when the game lets the water flow.
             if (pools.air(y) && (tunnel == null || y <= tunnel.roof())) {
               cave = covered || opened;
@@ -423,11 +443,13 @@ public class NoiseChunkGenerator3D implements ChunkGenerator {
           }
           
           if (density > 0) {
-            double carve = carver.sample(x, y, z);
+            double carve = carver == null ? 0 : carver.sample(x, y, z);
             boolean carved;
             if (hollow) {
               carved = true;
             } else if (pooled && !pools.caves(y) && (tunnel == null || !tunnel.caves(y))) {
+              carved = false;
+            } else if (storeys != null && !storeys.caves(x, y, z)) {
               carved = false;
             } else if (carverEdge != null && Math.abs(carve) < edgeWidth) {
               carved = carve > carverEdge.noise(seed, cx, y, cz) * edgeWidth; // (8) rough cave walls
@@ -437,6 +459,7 @@ public class NoiseChunkGenerator3D implements ChunkGenerator {
             if (!carved || blend != null && blend.isClosed(x, y, z)) {
               BlockState data = decided(opened, above, cx, y, cz, seed, biome);
               if (data == null && tunnels != null && paletteLevel >= SOIL) data = lining(tunnels.lining(x, y, z), cx, y, cz, seed, biome);
+              if (data == null && storeys != null && paletteLevel >= SOIL) data = lining(storeys.lining(x, y, z), cx, y, cz, seed, biome);
               if (data == null) {
                 int level = depthScale == 1 ? paletteLevel : (int) (paletteLevel / depthScale);
                 data = paletteAt(x, y, z, sampler, paletteInfo, level).get(level, cx, y, cz, seed);
@@ -476,6 +499,9 @@ public class NoiseChunkGenerator3D implements ChunkGenerator {
     return Math.min(maxY - 1, Math.max(sampler.top(x, z), highestSea));
   }
   
+  /** How much rock holds the water of a river over a cave. */
+  private static final int BED = 4;
+
   private static boolean isAquifer(AquiferSettings aquifers, int level, int cover, long seed, int x, int y, int z) {
     return aquifers != null && y <= level && cover >= aquifers.minCover() &&
            aquifers.presence().noise(seed, x, y, z) > aquifers.threshold();

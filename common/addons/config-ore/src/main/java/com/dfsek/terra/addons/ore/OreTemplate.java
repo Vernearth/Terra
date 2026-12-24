@@ -14,6 +14,7 @@ import com.dfsek.terra.api.config.AbstractableTemplate;
 import com.dfsek.terra.api.config.meta.Meta;
 import com.dfsek.terra.api.util.collection.MaterialSet;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.*;
 
 
@@ -28,7 +29,7 @@ public class OreTemplate implements AbstractableTemplate {
   
   @Value("material-overrides")
   @Default
-  private @Meta Map<@Meta BlockType, @Meta BlockState> materials = new HashMap<>();
+  private @Meta Map<@Meta BlockType, @Meta BlockState> materials = new Object2ObjectOpenHashMap<>();
   
   @Value("replace")
   private @Meta MaterialSet replaceable;

@@ -2,6 +2,9 @@ package com.dfsek.terra.bukkit.structure
 
 import com.dfsek.terra.api.block.state.BlockState
 import com.dfsek.terra.api.world.WritableWorld
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap
+import it.unimi.dsi.fastutil.objects.ObjectArrayList
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap
 import net.minecraft.core.BlockPos
 import net.minecraft.tags.BlockTags
@@ -53,12 +56,12 @@ class Growth(private val world: WritableWorld, private val y: Int, private val s
   /** The blocks of the tree, or null when it has no room or reaches where nothing is loaded. */
   fun blocks(): Map<BlockPos, BlockState>? {
     if (outside || wood == 0 || stopped * 25 > wood) return null
-    val tree = LinkedHashMap<BlockPos, BlockState>()
+    val tree = Object2ObjectLinkedOpenHashMap<BlockPos, BlockState>()
     // What a block in the way cut off does not hang in the air.
     val open = ArrayDeque<BlockPos>()
     made.keys.map { BlockPos.of(it) }.filter { StructureModel.isWood(made[it.asLong()]) }
       .minByOrNull { at -> saplings.minOf { at.distSqr(BlockPos(Placement.columnX(it), y, Placement.columnZ(it))) } }?.let { open += it }
-    val seen = HashSet(open)
+    val seen = ObjectOpenHashSet(open)
     while (open.isNotEmpty()) {
       val at = open.removeFirst()
       tree[at] = made[at.asLong()]
@@ -76,9 +79,9 @@ class Growth(private val world: WritableWorld, private val y: Int, private val s
   /** The leaves of a tree in a file never fall. The ones that the game would keep on this tree become its leaves, and go when it is cut. */
   private fun decay(tree: MutableMap<BlockPos, BlockState>) {
     var edge = tree.filterValues { it.game().`is`(BlockTags.LOGS) }.keys.toList()
-    val seen = HashSet(edge)
+    val seen = ObjectOpenHashSet(edge)
     for (distance in 1..LeavesBlock.DECAY_DISTANCE - 1) {
-      val next = ArrayList<BlockPos>()
+      val next = ObjectArrayList<BlockPos>()
       for (at in edge) for (side in net.minecraft.core.Direction.entries) {
         val to = at.relative(side)
         val state = tree[to]?.game() ?: continue

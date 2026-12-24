@@ -95,7 +95,9 @@ final class Tour {
         String moves = scene.water;
         Main.step("inspected");
         notes.add(Main.note(moves.startsWith("OK") ? "OK" : "FAIL", "water that would flow: " + (moves.startsWith("OK") ? "none" : moves)));
+        notes.add(Vanilla.structures(pack));
         String run = WaterRun.check(world);
+        Main.step("let the water run");
         if(run != null) notes.add(Main.note(run.startsWith("OK") ? "OK" : "FAIL", "the water of the game in the rivers: " + (run.startsWith("OK") ? run.substring(3) : run)));
         Map<String, Integer> share = new HashMap<>();
         for(String biome : scene.biomes) share.merge(biome, 1, Integer::sum);

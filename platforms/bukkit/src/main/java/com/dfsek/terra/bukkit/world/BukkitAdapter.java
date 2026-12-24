@@ -244,8 +244,12 @@ public final class BukkitAdapter {
     return new BukkitPlayer(player);
   }
   
+  private static final BukkitBlockTypeAndItem[] TYPES = new BukkitBlockTypeAndItem[Material.values().length];
+
   public static BukkitBlockTypeAndItem adapt(Material material) {
-    return new BukkitBlockTypeAndItem(material);
+    // One for each: this is asked for every block that an ore or a plant looks at
+    BukkitBlockTypeAndItem known = TYPES[material.ordinal()];
+    return known == null ? TYPES[material.ordinal()] = new BukkitBlockTypeAndItem(material) : known;
   }
   
   public static Material adapt(BlockType type) {

@@ -20,6 +20,7 @@ package com.dfsek.terra.transform;
 import com.dfsek.terra.api.transform.Transform;
 import com.dfsek.terra.api.transform.exception.TransformException;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.*;
 
 
@@ -31,7 +32,7 @@ public class MapTransform<F, T> implements Transform<F, T> {
   }
   
   public MapTransform() {
-    this.map = new HashMap<>();
+    this.map = new Object2ObjectOpenHashMap<>();
   }
   
   public MapTransform<F, T> add(F from, T to) {

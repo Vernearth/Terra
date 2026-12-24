@@ -156,10 +156,10 @@ class ChunkInterpolatorRegressionTest {
     void naturalOptionsChangeTerrainAndStayFinite() {
         BiomeProvider provider = provider();
         NaturalSettings[] options = {
-            new NaturalSettings(true, false, null, 0, null, 0, null, 0, null, null, 0, null, null, 0, null, false, null),
-            new NaturalSettings(false, true, null, 0, null, 0, null, 0, null, null, 0, null, null, 0, null, false, null),
-            new NaturalSettings(false, false, sampler(0.05, 0.05), 6, null, 0, null, 0, null, null, 0, null, null, 0, null, false, null),
-            new NaturalSettings(false, false, null, 0, null, 0, sampler(0.02, 0.03), 0.5, null, null, 0, null, null, 0, null, false, null),
+            new NaturalSettings(true, false, null, 0, null, 0, null, 0, null, null, 0, null, null, 0, null, false, null, null),
+            new NaturalSettings(false, true, null, 0, null, 0, null, 0, null, null, 0, null, null, 0, null, false, null, null),
+            new NaturalSettings(false, false, sampler(0.05, 0.05), 6, null, 0, null, 0, null, null, 0, null, null, 0, null, false, null, null),
+            new NaturalSettings(false, false, null, 0, null, 0, sampler(0.02, 0.03), 0.5, null, null, 0, null, null, 0, null, false, null, null),
         };
         Sampler3D vanilla = new Sampler3D(1, 1, 9, -64, 320, provider, 4, KEY, 32);
         for(NaturalSettings option : options) {

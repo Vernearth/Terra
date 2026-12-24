@@ -6,8 +6,8 @@ import com.dfsek.tectonic.api.loader.ConfigLoader;
 import com.dfsek.tectonic.api.loader.type.TypeLoader;
 import org.jetbrains.annotations.NotNull;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.lang.reflect.AnnotatedType;
-import java.util.HashMap;
 import java.util.Map;
 
 import com.dfsek.terra.api.registry.Registry;
@@ -15,7 +15,7 @@ import com.dfsek.terra.api.tectonic.ShortcutLoader;
 
 
 public class ShortcutHolder<T> implements TypeLoader<T> {
-    private final Map<String, ShortcutLoader<T>> shortcuts = new HashMap<>();
+    private final Map<String, ShortcutLoader<T>> shortcuts = new Object2ObjectOpenHashMap<>();
     private final Registry<T> back;
 
     public ShortcutHolder(Registry<T> back) {

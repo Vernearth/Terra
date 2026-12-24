@@ -17,6 +17,7 @@ import com.dfsek.terra.api.world.biome.Biome;
 import com.dfsek.terra.api.world.biome.generation.BiomeProvider;
 import com.github.benmanes.caffeine.cache.*;
 
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.*;
 import java.util.stream.StreamSupport;
 
@@ -39,13 +40,13 @@ public class BiomePipelineProvider implements BiomeProvider {
             .build(key -> pipeline.getBiomes(key.x, key.z, key.seed));
         this.pipeline = pipeline;
 
-        Set<BiomeDelegate> biomeSet = new HashSet<>();
+        Set<BiomeDelegate> biomeSet = new ObjectOpenHashSet<>();
         pipeline.getSource().getBiomes().forEach(biomeSet::add);
         Iterable<BiomeDelegate> result = biomeSet;
         for(Stage stage : pipeline.getStages()) {
             result = stage.getBiomes(result); // pass through all stages
         }
-        this.biomes = new HashSet<>();
+        this.biomes = new ObjectOpenHashSet<>();
         Iterable<BiomeDelegate> finalResult = result;
         result.forEach(biomeDelegate -> {
             if(biomeDelegate.isEphemeral()) {

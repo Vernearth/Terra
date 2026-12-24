@@ -17,6 +17,8 @@ import net.minecraft.world.entity.npc.villager.VillagerType;
 import net.minecraft.world.level.biome.Biome;
 import org.slf4j.*;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -24,7 +26,7 @@ import java.util.stream.Collectors;
 public class AwfulBukkitHacks {
     private static final Logger LOGGER = LoggerFactory.getLogger(AwfulBukkitHacks.class);
     
-    private static final Map<Identifier, List<Identifier>> terraBiomeMap = new HashMap<>();
+    private static final Map<Identifier, List<Identifier>> terraBiomeMap = new Object2ObjectOpenHashMap<>();
     
     public static Identifier getLocation(ConfigPack pack, RegistryKey key) {
         var namespace = pack.isNamesMinimized() ? pack.getID().toLowerCase() : "terra";
@@ -59,7 +61,7 @@ public class AwfulBukkitHacks {
             
             // Register the terra biomes to the registry
             ReservedBiomes reserved = ReservedBiomes.start(layouts.resolve("biome-reserved.txt"));
-            Map<String, java.util.function.Consumer<Identifier>> biomes = new HashMap<>();
+            Map<String, java.util.function.Consumer<Identifier>> biomes = new Object2ObjectOpenHashMap<>();
             configRegistry.forEach(pack -> pack.getRegistry(com.dfsek.terra.api.world.biome.Biome.class).forEach((key, biome) -> biomes.put(getLocation(pack, key).toString(), location -> {
                 try {
                     var platformBiome = (BukkitPlatformBiome) biome.getPlatformBiome();
@@ -93,7 +95,7 @@ public class AwfulBukkitHacks {
                     throw new RuntimeException(e);
                 }
             })));
-            List<String> present = new ArrayList<>(biomes.keySet());
+            List<String> present = new ObjectArrayList<>(biomes.keySet());
             present.addAll(reserved.ids());
             for (String id : BiomeOrder.of(layouts.resolve("biome-order.txt"), present)) {
                 String taken = reserved.biomeOf(id);
@@ -106,7 +108,7 @@ public class AwfulBukkitHacks {
             
             LOGGER.info("Doing tag garbage....");
             Map<TagKey<Biome>, List<Holder<Biome>>> collect = biomeRegistry.getTags() // streamKeysAndEntries
-                .collect(HashMap::new, (map, pair) -> map.put(pair.key(), new ArrayList<>(Reflection.HOLDER_SET.invokeContents(pair).stream().toList())), HashMap::putAll);
+                .<Map<TagKey<Biome>, List<Holder<Biome>>>>collect(() -> new Object2ObjectOpenHashMap<>(), (map, pair) -> map.put(pair.key(), new ObjectArrayList<>(Reflection.HOLDER_SET.invokeContents(pair).stream().toList())), Map::putAll);
             
             terraBiomeMap.forEach((vb, terraBiomes) ->
                 NMSBiomeInjector.getEntry(biomeRegistry, vb)
@@ -114,7 +116,7 @@ public class AwfulBukkitHacks {
                         NMSBiomeInjector.getEntry(biomeRegistry, tb)
                             .ifPresentOrElse(terra -> {
                 LOGGER.debug("{} (vanilla for {}): {}", vanilla.unwrapKey().orElseThrow().identifier(), terra.unwrapKey().orElseThrow().identifier(), vanilla.tags().toList());
-                vanilla.tags().forEach(tag -> collect.computeIfAbsent(tag, t -> new ArrayList<>()).add(terra));
+                vanilla.tags().forEach(tag -> collect.computeIfAbsent(tag, t -> new ObjectArrayList<>()).add(terra));
             }, () -> LOGGER.error("No such biome: {}", tb))), () -> LOGGER.error("No vanilla biome: {}", vb)));
             
             resetTags(biomeRegistry);
@@ -126,8 +128,8 @@ public class AwfulBukkitHacks {
     }
     
     private static <T> void bindTags(MappedRegistry<T> registry, Map<TagKey<T>, List<Holder<T>>> tagEntries) {
-        Map<Reference<T>, List<TagKey<T>>> map = new IdentityHashMap<>();
-        Reflection.MAPPED_REGISTRY.getByKey(registry).values().forEach(entry -> map.put(entry, new ArrayList<>()));
+        Map<Reference<T>, List<TagKey<T>>> map = new Reference2ObjectOpenHashMap<>();
+        Reflection.MAPPED_REGISTRY.getByKey(registry).values().forEach(entry -> map.put(entry, new ObjectArrayList<>()));
         tagEntries.forEach((tag, entries) -> {
             for (Holder<T> holder : entries) {
                 
@@ -139,7 +141,7 @@ public class AwfulBukkitHacks {
             }
         });
         
-        Map<TagKey<T>, Named<T>> map2 = new IdentityHashMap<>(registry.getTags().collect(Collectors.toMap(Named::key, (named) -> named)));
+        Map<TagKey<T>, Named<T>> map2 = new Reference2ObjectOpenHashMap<>(registry.getTags().collect(Collectors.toMap(Named::key, (named) -> named)));
         tagEntries.forEach((tag, entries) -> Reflection.HOLDER_SET.invokeBind(map2.computeIfAbsent(tag, key -> Reflection.MAPPED_REGISTRY.invokeCreateTag(registry, key)), entries));
         map.forEach(Reflection.HOLDER_REFERENCE::invokeBindTags);
         Reflection.MAPPED_REGISTRY.setAllTags(registry, Reflection.MAPPED_REGISTRY_TAG_SET.invokeFromMap(map2));

@@ -2,6 +2,7 @@ package com.dfsek.terra.api.util;
 
 import com.dfsek.terra.api.util.function.*;
 
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.*;
 import java.util.function.Consumer;
 
@@ -57,7 +58,7 @@ public interface Column<T> {
   }
   
   default List<? extends T> asList() {
-    List<T> list = new ArrayList<>();
+    List<T> list = new ObjectArrayList<>();
     forEach((Consumer<T>) list::add);
     return list;
   }

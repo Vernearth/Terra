@@ -35,6 +35,7 @@ import com.dfsek.terra.api.noise.*;
 import com.dfsek.terra.api.registry.CheckedRegistry;
 import com.dfsek.terra.api.util.reflection.TypeKey;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import java.util.*;
 import java.util.function.Supplier;
 
@@ -134,10 +135,11 @@ public class NoiseAddon implements AddonInitializer {
       
       
       var environment = new ExpressionEnvironment(expressionParseOptions, event.getPack(), event.loadTemplate(new WorldValues()));
+      event.getPack().getContext().put(environment.params());
       String worldFile = event.loadTemplate(new WorldTemplate()).path();
       WorldMath world = worldFile == null ? null : new WorldMath(event.getPack(), plugin, environment, worldFile);
-      Map<String, DimensionApplicableNoiseSampler> packSamplers = new LinkedHashMap<>();
-      Map<String, FunctionTemplate> packFunctions = new LinkedHashMap<>();
+      Map<String, DimensionApplicableNoiseSampler> packSamplers = new Object2ObjectLinkedOpenHashMap<>();
+      Map<String, FunctionTemplate> packFunctions = new Object2ObjectLinkedOpenHashMap<>();
       noiseRegistry.register(addon.key("EXPRESSION"), () -> new ExpressionFunctionTemplate(packSamplers, packFunctions, environment));
       noiseRegistry.register(addon.key("EXPRESSION_NORMALIZER"), () -> new ExpressionNormalizerTemplate(packSamplers, packFunctions, environment));
       

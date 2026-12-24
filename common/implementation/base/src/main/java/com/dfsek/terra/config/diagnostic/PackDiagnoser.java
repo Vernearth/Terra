@@ -4,12 +4,14 @@ import org.yaml.snakeyaml.error.Mark;
 import org.yaml.snakeyaml.error.MarkedYAMLException;
 import org.yaml.snakeyaml.nodes.ScalarNode;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -60,9 +62,9 @@ public final class PackDiagnoser {
 
     private final String pack;
     private final PackSource source;
-    private final List<PackProblem> problems = new ArrayList<>();
+    private final List<PackProblem> problems = new ObjectArrayList<>();
     /** Configs that failed: who uses them fails too, and that is not worth telling. */
-    private final Set<String> failed = new LinkedHashSet<>();
+    private final Set<String> failed = new ObjectLinkedOpenHashSet<>();
 
     /** @param source folder or zip of the pack */
     public PackDiagnoser(String pack, File source) {
@@ -100,11 +102,11 @@ public final class PackDiagnoser {
 
     /** Configs of the same type with the same id: only the last one loaded exists. */
     public List<PackProblem> duplicates() {
-        Map<String, List<Definition>> byId = new LinkedHashMap<>();
+        Map<String, List<Definition>> byId = new Object2ObjectLinkedOpenHashMap<>();
         for (Definition definition : source.definitions()) {
             if (definition.type() == null) continue;
             String type = definition.type().substring(definition.type().indexOf(':') + 1);
-            byId.computeIfAbsent(type + " " + definition.id(), key -> new ArrayList<>()).add(definition);
+            byId.computeIfAbsent(type + " " + definition.id(), key -> new ObjectArrayList<>()).add(definition);
         }
         byId.values().stream().filter(same -> same.size() > 1).forEach(same -> {
             Definition last = same.getLast();
@@ -156,7 +158,7 @@ public final class PackDiagnoser {
         explain(error, type, config);
         for (int i = before; i < problems.size(); i++) {
             PackProblem found = problems.get(i);
-            List<String> why = new ArrayList<>(found.why());
+            List<String> why = new ObjectArrayList<>(found.why());
             why.add(consequence);
             problems.set(i, new PackProblem(found.pack(), true, found.title(), found.file(), found.line(), found.column(), found.snippet(), List.copyOf(why),
                 found.fix(), found.route(), found.others(), found.cause()));
@@ -166,11 +168,11 @@ public final class PackDiagnoser {
     
     /** The same mistake in several places is one problem. */
     private List<PackProblem> merged() {
-        Map<String, PackProblem> merged = new LinkedHashMap<>();
+        Map<String, PackProblem> merged = new Object2ObjectLinkedOpenHashMap<>();
         for (PackProblem problem : problems) {
             merged.merge(problem.title() + (problem.file() == null ? problem.why() : ""), problem, (first, again) -> {
                 if (Objects.equals(first.place(), again.place())) return first;
-                Set<String> others = new LinkedHashSet<>(first.others());
+                Set<String> others = new ObjectLinkedOpenHashSet<>(first.others());
                 others.add(again.place());
                 return new PackProblem(first.pack(), first.warning(), first.title(), first.file(), first.line(), first.column(), first.snippet(),
                     first.why(), first.fix(), first.route(), List.copyOf(others), first.cause());
@@ -187,12 +189,12 @@ public final class PackDiagnoser {
         int line = mark == null ? 0 : Math.clamp(mark.getLine() + 1, 1, Math.max(1, doc.lines().size()));
         String text = line > 0 && line <= doc.lines().size() ? doc.lines().get(line - 1) : "";
 
-        List<String> why = new ArrayList<>(List.of(sentence(error.getProblem())));
+        List<String> why = new ObjectArrayList<>(List.of(sentence(error.getProblem())));
         if (error.getContext() != null) {
             int start = error.getContextMark() == null ? line : error.getContextMark().getLine() + 1;
             why.add("It happened " + error.getContext() + (start != line ? ", which starts at line " + start : "") + ".");
         }
-        List<String> fix = new ArrayList<>();
+        List<String> fix = new ObjectArrayList<>();
         if (text.contains("\t")) fix.add("This line has a tab. YAML only accepts spaces.");
         fix.add("Check the spaces at the start of this line and the one above, and look for a missing \":\", quote or bracket.");
         problems.add(new PackProblem(pack, false, "Invalid YAML", doc.path(), line, mark == null ? 0 : mark.getColumn() + 1, snippet(doc, line),
@@ -200,7 +202,7 @@ public final class PackDiagnoser {
     }
 
     private void explain(Throwable error, String type, String config) {
-        List<Throwable> chain = new ArrayList<>();
+        List<Throwable> chain = new ObjectArrayList<>();
         for (Throwable t = error; t != null && !chain.contains(t) && chain.size() < 20; t = t.getCause()) chain.add(t);
 
         // The outer exception has the path. The reason may only be in an inner one.
@@ -227,7 +229,7 @@ public final class PackDiagnoser {
         } else if ((m = NO_BIOME.matcher(message)).find()) {
             biome(m.group(1), walk, error);
         } else if ((m = NO_SUCH.matcher(message)).find()) {
-            List<String> known = new ArrayList<>();
+            List<String> known = new ObjectArrayList<>();
             for (Matcher listed = LISTED.matcher(message); listed.find(); ) known.add(listed.group(1));
             if (failed.contains(m.group(2)) && !known.contains(m.group(2))) return true;
             name(kind(m.group(1)), m.group(2), known, walk, error);
@@ -239,7 +241,7 @@ public final class PackDiagnoser {
         } else if ((m = NO_META_KEY.matcher(message)).find()) {
             reference(m.group(1).trim(), m.group(2).trim().replace('\\', '/'), walk, error);
         } else if ((m = MISSING.matcher(message)).find()) {
-            List<String> accepted = new ArrayList<>();
+            List<String> accepted = new ObjectArrayList<>();
             for (Matcher listed = LISTED.matcher(message); listed.find(); ) accepted.add(listed.group(1).substring(listed.group(1).indexOf(':') + 1));
             missing(m.group(1), accepted, walk, type, error);
         } else if ((m = NO_PARENT.matcher(message)).find()) {
@@ -280,10 +282,10 @@ public final class PackDiagnoser {
         String at = definedAt(name);
         if (!at.isEmpty()) found.why(name + " is defined" + at + ", but it is not a " + what + " or did not load either.");
 
-        Set<String> names = new LinkedHashSet<>(); // "PACK:NAME" in the message, NAME in the files
+        Set<String> names = new ObjectLinkedOpenHashSet<>(); // "PACK:NAME" in the message, NAME in the files
         for (String key : known) names.add(key.substring(key.indexOf(':') + 1));
         // The right one may be missing from the registry only because it failed too.
-        Set<String> candidates = new LinkedHashSet<>(names);
+        Set<String> candidates = new ObjectLinkedOpenHashSet<>(names);
         candidates.addAll(ids(kind.replace(' ', '_').toUpperCase(Locale.ROOT), false));
         found.fix(suggest(name, kind.equals("Structure") ? withScripts(candidates) : candidates, this::definedAt));
         if (kind.equals("Addon")) found.fix("Check \"addons\" in the pack.yml and the files in plugins/Terra/addons.");
@@ -458,7 +460,7 @@ public final class PackDiagnoser {
         /** Rest of the path, when the files don't have it. */
         private String missing;
         /** References followed from one file to another. */
-        private final List<String> route = new ArrayList<>();
+        private final List<String> route = new ObjectArrayList<>();
     }
 
     private Walk walk(String message, String config, String type) {
@@ -519,8 +521,8 @@ public final class PackDiagnoser {
     private List<String> route(Spot spot, Walk walk) {
         if (walk.start == null || walk.start.doc() == spot.doc()) return List.of();
         // The search may end deeper than the path did: the rest comes from who mentions each file.
-        List<String> tail = new ArrayList<>();
-        Set<String> seen = new LinkedHashSet<>();
+        List<String> tail = new ObjectArrayList<>();
+        Set<String> seen = new ObjectLinkedOpenHashSet<>();
         for (Doc doc = spot.doc(); doc != walk.spot.doc() && doc != walk.start.doc() && seen.add(doc.path()); ) {
             String target = doc.path();
             List<Spot> users = source.occurrences(target).stream().filter(user -> !user.doc().path().equals(target)).toList();
@@ -529,14 +531,14 @@ public final class PackDiagnoser {
             tail.addFirst(user.place());
             doc = user.doc();
         }
-        Set<String> route = new LinkedHashSet<>(walk.route);
+        Set<String> route = new ObjectLinkedOpenHashSet<>(walk.route);
         route.addAll(tail);
         route.add(spot.place());
         return route.size() < 2 ? List.of() : List.copyOf(route);
     }
 
     private static List<PackProblem.Line> snippet(Doc doc, int line) {
-        List<PackProblem.Line> shown = new ArrayList<>();
+        List<PackProblem.Line> shown = new ObjectArrayList<>();
         for (int i = Math.max(1, line - 2); line > 0 && i <= Math.min(doc.lines().size(), line + 2); i++) {
             String text = doc.lines().get(i - 1).replace("\t", "  ").stripTrailing();
             shown.add(new PackProblem.Line(i, text.length() > 100 ? text.substring(0, 97) + "..." : text, i == line));
@@ -548,8 +550,8 @@ public final class PackDiagnoser {
     private final class Found {
         private final String title;
         private final Spot spot;
-        private final List<String> why = new ArrayList<>();
-        private final List<String> fix = new ArrayList<>();
+        private final List<String> why = new ObjectArrayList<>();
+        private final List<String> fix = new ObjectArrayList<>();
         private List<String> others = List.of();
         private List<String> route = List.of();
         private boolean warning;
@@ -627,7 +629,7 @@ public final class PackDiagnoser {
     
     /** Scripts have no id inside: it is the name of the file. */
     private List<String> withScripts(Collection<String> ids) {
-        List<String> all = new ArrayList<>(ids);
+        List<String> all = new ObjectArrayList<>(ids);
         source.docs().keySet().stream().filter(path -> path.endsWith(".tesf")).map(PackDiagnoser::script).forEach(all::add);
         return all;
     }

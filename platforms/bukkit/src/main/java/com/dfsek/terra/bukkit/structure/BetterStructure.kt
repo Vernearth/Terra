@@ -69,7 +69,7 @@ class BetterStructure(val models: List<StructureModel>, private val weights: Int
     options.tree?.let { tree -> return tree.grow(seed, NearLand.around(world, x, z)) }
     var model = pick(seed)
     if (model.size == 0) return model
-    val turn = if (options.isAllowRotation) Rotation.VALUES[(noise(seed, 0, 0, 0, 1) * 4).toInt()] else rotation
+    val turn = if (options.isAllowRotation) turnOf(seed) else rotation
     model = model.turn(turn, options.variation.mirror && noise(seed, 0, 0, 0, 2) < 0.5)
     val sizes = options.variation.sizes
     if (sizes.isNotEmpty()) {
@@ -78,6 +78,14 @@ class BetterStructure(val models: List<StructureModel>, private val weights: Int
       model = model.scaled(sizes.at(age))
     }
     return model
+  }
+
+  private fun turnOf(seed: Long) = Rotation.VALUES[(noise(seed, 0, 0, 0, 1) * 4).toInt()]
+
+  /** A seed made of this one whose structure is turned like this: the turn is never written down, it always comes from the seed. */
+  fun seedFor(seed: Long, turn: Rotation): Long {
+    if (!options.isAllowRotation) return seed
+    return generateSequence(seed) { it * 6364136223846793005L + 1442695040888963407L }.take(256).firstOrNull { turnOf(it) == turn } ?: seed
   }
 
   override val memory get() = options.memory

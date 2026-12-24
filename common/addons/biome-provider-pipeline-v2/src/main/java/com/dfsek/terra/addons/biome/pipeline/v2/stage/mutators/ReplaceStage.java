@@ -9,7 +9,7 @@ package com.dfsek.terra.addons.biome.pipeline.v2.stage.mutators;
 
 import com.dfsek.terra.addons.biome.pipeline.v2.stable.StableWeights;
 import com.dfsek.terra.addons.biome.pipeline.v2.stable.Weighted;
-import java.util.HashSet;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -47,8 +47,8 @@ public class ReplaceStage implements Stage, Weighted {
 
     @Override
     public Iterable<PipelineBiome> getBiomes(Iterable<PipelineBiome> biomes) {
-        Set<PipelineBiome> biomeSet = new HashSet<>();
-        Set<PipelineBiome> reject = new HashSet<>();
+        Set<PipelineBiome> biomeSet = new ObjectOpenHashSet<>();
+        Set<PipelineBiome> reject = new ObjectOpenHashSet<>();
         biomes.forEach(biome -> {
             if(!biome.getTags().contains(replaceableTag)) {
                 biomeSet.add(biome);

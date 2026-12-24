@@ -1,5 +1,10 @@
 package com.dfsek.terra.bukkit.memory
 
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap
+import it.unimi.dsi.fastutil.objects.ObjectArrayList
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet
 import java.io.IOException
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
@@ -75,12 +80,12 @@ class StructureRecord(val id: String, val x: Int, val y: Int, val z: Int, val se
  */
 class StructureBook(private val folder: Path, private val problem: (String, Throwable?) -> Unit = { _, _ -> }) {
   private class Page(val file: Path) {
-    val records = LinkedHashMap<String, StructureRecord>()
+    val records = Object2ObjectLinkedOpenHashMap<String, StructureRecord>()
   }
 
-  private val pages = HashMap<Long, Page>()
-  private val byChunk = HashMap<Long, ArrayList<StructureRecord>>()
-  private val unsaved = LinkedHashSet<StructureRecord>()
+  private val pages = Long2ObjectOpenHashMap<Page>()
+  private val byChunk = Long2ObjectOpenHashMap<ObjectArrayList<StructureRecord>>()
+  private val unsaved = ObjectLinkedOpenHashSet<StructureRecord>()
 
   /** How many structures are known in the pages that were read. */
   val size: Int @Synchronized get() = pages.values.sumOf { it.records.size }
@@ -141,7 +146,7 @@ class StructureBook(private val folder: Path, private val problem: (String, Thro
   @Synchronized
   fun around(x: Int, z: Int, distance: Int): List<StructureRecord> {
     for (px in (x - distance - MOST shr REGION)..(x + distance + MOST shr REGION)) for (pz in (z - distance - MOST shr REGION)..(z + distance + MOST shr REGION)) page(px, pz)
-    val found = LinkedHashSet<StructureRecord>()
+    val found = ObjectLinkedOpenHashSet<StructureRecord>()
     if (distance > 512) pages.values.forEach { page -> found += page.records.values }
     else for (cx in (x - distance shr 4)..(x + distance shr 4)) for (cz in (z - distance shr 4)..(z + distance shr 4)) byChunk[chunk(cx, cz)]?.let { found += it }
     return found.filter { it.box.has(x, it.box.minY, z, distance) }.sortedBy { (it.x - x).toDouble() * (it.x - x) + (it.z - z).toDouble() * (it.z - z) }
@@ -271,10 +276,10 @@ class StructureBook(private val folder: Path, private val problem: (String, Thro
     }
   }
 
-  private fun index(record: StructureRecord) = chunks(record) { byChunk.getOrPut(it) { ArrayList(1) } += record }
+  private fun index(record: StructureRecord) = chunks(record) { byChunk.getOrPut(it) { ObjectArrayList(1) } += record }
 
   private fun chunks(record: StructureRecord, each: (Long) -> Unit) {
-    val seen = HashSet<Long>()
+    val seen = LongOpenHashSet()
     for (box in record.boxes) for (cx in (box.minX shr 4)..(box.maxX shr 4)) for (cz in (box.minZ shr 4)..(box.maxZ shr 4)) {
       if (seen.add(chunk(cx, cz))) each(chunk(cx, cz))
     }

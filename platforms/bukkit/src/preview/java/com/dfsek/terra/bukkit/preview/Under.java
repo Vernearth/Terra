@@ -101,6 +101,44 @@ final class Under {
         return new LinkedHashMap<>(Map.of("notes", notes));
     }
 
+    /**
+     * {@code ^storeys,x,z[,size]}: the highest place of each kind of cave in each storey, and the holes to the sky. The world file has to call its maps
+     * {@code hallFloor1}, {@code hallRoof1} and so on, {@code underkind}, {@code abysskind} and {@code skyFloor}.
+     */
+    static Map<String, Object> storeys(ConfigPack pack, long seed, String[] a) {
+        int x0 = Integer.parseInt(a[1]), z0 = Integer.parseInt(a[2]), size = a.length > 3 ? Integer.parseInt(a[3]) : 1500, side = size / STEP;
+        if(pack.getContext().get(Landscape.class).relief() == null) pack.getGeneratorProvider().newInstance(pack);
+        Map<String, NoiseSampler> maps = pack.getContext().get(Landscape.class).overview().maps();
+        List<Map<String, String>> notes = new ArrayList<>();
+        for(int storey = 1; maps.containsKey("hallFloor" + storey); storey++) {
+            NoiseSampler floor = maps.get("hallFloor" + storey), roof = maps.get("hallRoof" + storey), fluid = maps.get("hallFluid" + storey), kind = maps.get(storey == 3 ? "abysskind" : "underkind");
+            Map<Integer, double[]> best = new java.util.TreeMap<>();
+            int open = 0, wet = 0;
+            for(int i = 0; i < side; i++) for(int j = 0; j < side; j++) {
+                double x = x0 + (i - side / 2) * STEP, z = z0 + (j - side / 2) * STEP, top = roof.noise(seed, x, z);
+                if(top <= -1000) continue;
+                double low = floor.noise(seed, x, z), level = fluid.noise(seed, x, z);
+                open++;
+                if(level > low) wet++;
+                double[] most = best.computeIfAbsent((int) kind.noise(seed, x, z), k -> new double[4]);
+                if(top - low > most[0]) System.arraycopy(new double[]{ top - low, x, Math.max(low, level), z }, 0, most, 0, 4);
+            }
+            notes.add(Main.note("OK", String.format(Locale.ROOT, "storey %d: open under %.1f%% of the land, %.0f%% of it with water or lava", storey, 100.0 * open / side / side, 100.0 * wet / Math.max(1, open))));
+            best.forEach((k, b) -> notes.add(Main.note("OK", String.format(Locale.ROOT, "  kind %d: %.0f high at %.0f %.0f %.0f", k, b[0], b[1], b[2] + 1, b[3]))));
+        }
+        NoiseSampler sky = maps.get("skyFloor");
+        StringBuilder holes = new StringBuilder("holes to the sky:");
+        List<double[]> seen = new ArrayList<>();
+        for(int i = 0; i < side && seen.size() < 14; i++) for(int j = 0; j < side; j++) {
+            double x = x0 + (i - side / 2) * STEP, z = z0 + (j - side / 2) * STEP, low = sky.noise(seed, x, z);
+            if(low > 9000 || seen.stream().anyMatch(s -> Math.hypot(s[0] - x, s[1] - z) < 90)) continue;
+            seen.add(new double[]{ x, z });
+            holes.append(String.format(Locale.ROOT, " %.0f %.0f %.0f (kind %.0f),", x, low, z, maps.get("underkind").noise(seed, x, z)));
+        }
+        notes.add(Main.note("OK", holes.toString()));
+        return new LinkedHashMap<>(Map.of("notes", notes));
+    }
+
     private static int[] place(int x0, int z0, int side, int at, double[] low) {
         return new int[]{ x0 + (at / side - side / 2) * STEP, (int) Math.floor(low[at]) + 1, z0 + (at % side - side / 2) * STEP };
     }
@@ -126,12 +164,27 @@ final class Under {
         var scene = Tour.scene(pack, seed, Math.floorDiv((int) Math.floor(x), 16) - chunks / 2, Math.floorDiv((int) Math.floor(z), 16) - chunks / 2, chunks, true);
         var world = scene.world();
         double[] eye = { x - world.minX, y, z - world.minZ };
+        String moved = null;
+        int ix = (int) Math.floor(eye[0]), iy = (int) Math.floor(y), iz = (int) Math.floor(eye[2]);
+        if(iy > world.minY && iy < world.maxY && world.local(ix, iy, iz).canOcclude()) {
+            // Nothing is seen from inside of the rock
+            int[] free = CaveVisit.nearest(world, ix, iy, iz);
+            if(free == null) moved = "the eye is inside of the rock, and there is no cave within 40 blocks";
+            else {
+                eye = new double[]{ free[0] + 0.5, free[1] + 0.5, free[2] + 0.5 };
+                y = eye[1];
+                int turn = CaveVisit.view(world, free[0], free[1] - 1, free[2]).yaw();
+                yaw = Math.toRadians(turn);
+                moved = "that place is inside of the rock: taken from " + (free[0] + world.minX) + " " + free[1] + " " + (free[2] + world.minZ) + " instead, looking " + turn;
+            }
+        }
         double[] target = { eye[0] - Math.sin(yaw) * Math.cos(pitch), y - Math.sin(pitch), eye[2] + Math.cos(yaw) * Math.cos(pitch) };
         var camera = scene.camera(models, (int) eye[0], (int) eye[2]).torch();
         Path file = out.resolve("in-" + arguments.substring(3).replaceAll("[^0-9A-Za-z-]+", "_") + ".png");
         Pictures.write(camera.perspective(eye, target, fov, 1280, 720, world.size * 0.6, world.size * 3.0), file);
         String water = scene.water();
-        return new LinkedHashMap<>(Map.of("image", file.toAbsolutePath().toString(), "notes",
-            List.of(Main.note(water.startsWith("OK") ? "OK" : "FAIL", "Water that would move: " + (water.startsWith("OK") ? "none" : water)))));
+        var notes = new ArrayList<>(List.of(Main.note(water.startsWith("OK") ? "OK" : "FAIL", "Water that would move: " + (water.startsWith("OK") ? "none" : water))));
+        if(moved != null) notes.add(Main.note("WARN", moved));
+        return new LinkedHashMap<>(Map.of("image", file.toAbsolutePath().toString(), "notes", notes));
     }
 }

@@ -3,6 +3,7 @@ package com.dfsek.terra.config.diagnostic;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -12,7 +13,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -135,7 +135,7 @@ public final class PackReports {
 
     private static synchronized void add(String header, List<PackProblem> problems) {
         PROBLEMS.addAll(problems);
-        List<String> out = new ArrayList<>(List.of(header));
+        List<String> out = new ObjectArrayList<>(List.of(header));
         for (PackProblem problem : problems) {
             out.add("");
             out.addAll(problem.plain());

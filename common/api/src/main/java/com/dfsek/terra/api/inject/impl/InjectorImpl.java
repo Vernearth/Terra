@@ -7,9 +7,9 @@
 
 package com.dfsek.terra.api.inject.impl;
 
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
-import java.util.HashSet;
 import java.util.Set;
 
 import com.dfsek.terra.api.inject.Injector;
@@ -20,7 +20,7 @@ import com.dfsek.terra.api.util.reflection.ReflectionUtil;
 
 public class InjectorImpl<T> implements Injector<T> {
     private final T value;
-    private final Set<Class<? extends T>> targets = new HashSet<>();
+    private final Set<Class<? extends T>> targets = new ObjectOpenHashSet<>();
 
     /**
      * Instantiate an Injector with a value to inject

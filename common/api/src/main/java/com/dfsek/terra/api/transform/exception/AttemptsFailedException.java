@@ -8,8 +8,8 @@
 package com.dfsek.terra.api.transform.exception;
 
 
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.io.Serial;
-import java.util.ArrayList;
 import java.util.List;
 
 
@@ -27,6 +27,6 @@ public class AttemptsFailedException extends RuntimeException {
     }
 
     public List<Throwable> getCauses() {
-        return new ArrayList<>(causes);
+        return new ObjectArrayList<>(causes);
     }
 }

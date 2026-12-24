@@ -7,6 +7,11 @@
 
 package com.dfsek.terra.api.util.collection;
 
+import it.unimi.dsi.fastutil.objects.ObjectIterator;
+import it.unimi.dsi.fastutil.objects.ObjectIterators;
+import it.unimi.dsi.fastutil.objects.ObjectSpliterator;
+import it.unimi.dsi.fastutil.objects.ObjectSpliterators;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import com.dfsek.terra.api.block.BlockType;
 import com.dfsek.terra.api.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
@@ -16,7 +21,7 @@ import java.util.*;
 import java.util.function.*;
 
 
-public class MaterialSet extends HashSet<BlockType> {
+public class MaterialSet extends ObjectOpenHashSet<BlockType> {
   @Serial
   private static final long serialVersionUID = 3056512763631017301L;
   
@@ -51,35 +56,8 @@ public class MaterialSet extends HashSet<BlockType> {
       element = e;
     }
     
-    public @NotNull Iterator<BlockType> iterator() {
-      return new Iterator<>() {
-        private boolean hasNext = true;
-        
-        public boolean hasNext() {
-          return hasNext;
-        }
-        
-        public BlockType next() {
-          if (hasNext) {
-            hasNext = false;
-            return element;
-          }
-          throw new NoSuchElementException();
-        }
-        
-        public void remove() {
-          throw new UnsupportedOperationException();
-        }
-        
-        @Override
-        public void forEachRemaining(Consumer<? super BlockType> action) {
-          Objects.requireNonNull(action);
-          if (hasNext) {
-            hasNext = false;
-            action.accept(element);
-          }
-        }
-      };
+    public @NotNull ObjectIterator<BlockType> iterator() {
+      return ObjectIterators.singleton(element);
     }
     
     public int size() {
@@ -97,44 +75,8 @@ public class MaterialSet extends HashSet<BlockType> {
     }
     
     @Override
-    public @NotNull Spliterator<BlockType> spliterator() {
-      return new Spliterator<>() {
-        long est = 1;
-        
-        @Override
-        public Spliterator<BlockType> trySplit() {
-          return null;
-        }
-        
-        @Override
-        public boolean tryAdvance(Consumer<? super BlockType> consumer) {
-          Objects.requireNonNull(consumer);
-          if (est > 0) {
-            est--;
-            consumer.accept(element);
-            return true;
-          }
-          return false;
-        }
-        
-        @Override
-        public void forEachRemaining(Consumer<? super BlockType> consumer) {
-          tryAdvance(consumer);
-        }
-        
-        @Override
-        public long estimateSize() {
-          return est;
-        }
-        
-        @Override
-        public int characteristics() {
-          int value = (element != null) ? NONNULL : 0;
-          
-          return value | SIZED | SUBSIZED | IMMUTABLE |
-            DISTINCT | ORDERED;
-        }
-      };
+    public @NotNull ObjectSpliterator<BlockType> spliterator() {
+      return ObjectSpliterators.singleton(element);
     }
     
     @Override

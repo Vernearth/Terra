@@ -20,8 +20,8 @@ package com.dfsek.terra.profiler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
-import java.util.HashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Stack;
@@ -36,14 +36,14 @@ public class ProfilerImpl implements Profiler {
     private static final Logger logger = LoggerFactory.getLogger(ProfilerImpl.class);
 
     private static final ThreadLocal<Stack<Frame>> THREAD_STACK = ThreadLocal.withInitial(Stack::new);
-    private static final ThreadLocal<Map<String, List<Long>>> TIMINGS = ThreadLocal.withInitial(HashMap::new);
+    private static final ThreadLocal<Map<String, List<Long>>> TIMINGS = ThreadLocal.withInitial(Object2ObjectOpenHashMap::new);
     private static final ThreadLocal<Boolean> SAFE = ThreadLocal.withInitial(() -> false);
     private static final ThreadLocal<MutableInteger> STACK_SIZE = ThreadLocal.withInitial(() -> new MutableInteger(0));
     // whether this thread's TIMINGS map is already in accessibleThreadMaps. Checking timingsMap.isEmpty() instead
     // re-added the map after every reset(), so each thread was counted twice, three times... after resets.
     private static final ThreadLocal<Boolean> REGISTERED = ThreadLocal.withInitial(() -> false);
     private static boolean instantiated = false;
-    private final List<Map<String, List<Long>>> accessibleThreadMaps = new ArrayList<>();
+    private final List<Map<String, List<Long>>> accessibleThreadMaps = new ObjectArrayList<>();
     private volatile boolean running = false;
 
     public ProfilerImpl() {
@@ -85,7 +85,7 @@ public class ProfilerImpl implements Profiler {
                 if(!stack.isEmpty() ? !top.getId().endsWith("." + frame) : !top.getId().equals(frame))
                     throw new MalformedStackException("Expected " + frame + ", found " + top);
 
-                List<Long> timings = timingsMap.computeIfAbsent(top.getId(), id -> new ArrayList<>());
+                List<Long> timings = timingsMap.computeIfAbsent(top.getId(), id -> new ObjectArrayList<>());
 
                 timings.add(time - top.getStart());
             }
@@ -116,7 +116,7 @@ public class ProfilerImpl implements Profiler {
 
     @Override
     public Map<String, Timings> getTimings() {
-        Map<String, Timings> map = new HashMap<>();
+        Map<String, Timings> map = new Object2ObjectOpenHashMap<>();
         synchronized(accessibleThreadMaps) {
             accessibleThreadMaps.forEach(smap -> smap.forEach((key, list) -> {
                 String[] keys = key.split("\\.");
@@ -124,7 +124,7 @@ public class ProfilerImpl implements Profiler {
                 for(int i = 1; i < keys.length; i++) {
                     timings = timings.getSubItem(keys[i]);
                 }
-                new ArrayList<>(list).forEach(timings::addTime);
+                new ObjectArrayList<>(list).forEach(timings::addTime);
             }));
         }
         return map;

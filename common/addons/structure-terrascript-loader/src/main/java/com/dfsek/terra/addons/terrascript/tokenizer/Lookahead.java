@@ -8,9 +8,9 @@
 package com.dfsek.terra.addons.terrascript.tokenizer;
 
 
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.io.IOException;
 import java.io.Reader;
-import java.util.ArrayList;
 import java.util.List;
 
 
@@ -18,7 +18,7 @@ import java.util.List;
  * Stream-like data structure that allows viewing future elements without consuming current.
  */
 public class Lookahead {
-    private final List<Char> buffer = new ArrayList<>();
+    private final List<Char> buffer = new ObjectArrayList<>();
     private final Reader input;
     private int index = 0;
     private int line = 0;

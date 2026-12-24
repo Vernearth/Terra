@@ -5,6 +5,8 @@ import com.dfsek.terra.api.world.WritableWorld
 import com.dfsek.terra.api.world.biome.Biome
 import com.dfsek.terra.api.world.landscape.Landscape
 import com.dfsek.terra.bukkit.memory.Box
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
 import it.unimi.dsi.fastutil.ints.*
 import it.unimi.dsi.fastutil.longs.*
 import net.minecraft.tags.BlockTags
@@ -71,7 +73,7 @@ class Placement(
 
   /** The columns with something of the file below the [floor], and the lowest height of it. */
   val deep: Map<Long, Int> by lazy {
-    val deep = HashMap<Long, Int>()
+    val deep = Long2IntOpenHashMap()
     if (layer != model.bottom) for (i in 0 until model.size) if (model.y(i) < layer) deep.merge(column(worldX(i), worldZ(i)), worldY(i), ::min)
     deep
   }
@@ -171,7 +173,7 @@ class Placement(
   }
 
   private val shape by lazy { world.pack.context.let { if (it.has(Landscape::class.java)) it.get(Landscape::class.java).relief() else null } }
-  private val surfaces = HashMap<Long, IntArray>()
+  private val surfaces = Long2ObjectOpenHashMap<IntArray>()
 
   private fun look(x: Int, z: Int, near: Int, up: Int, down: Int): Int? {
     for (y in min(near + up, world.maxHeight - 2) downTo max(near - down, world.minHeight)) {
@@ -215,9 +217,12 @@ class Placement(
       val state = get(px, py, pz) ?: continue
       if (foundation.wet) {
         if (!state.isLiquid) set(px, py, pz, WATER)
-      } else if (!state.isAir) set(px, py, pz, air(world))
+      } else if (model.isUnder(place) && (wet(state) || wet(get(px, py + 1, pz)))) continue // between the piles of a house over the water, and its bed
+      else if (!state.isAir) set(px, py, pz, air(world))
     }
   }
+
+  private fun wet(state: BlockState?): Boolean = state != null && !state.game().fluidState.isEmpty
 
   private fun blocks() {
     val replacements = structure.replacements
@@ -251,7 +256,9 @@ class Placement(
       val top = worldY(i)
       for (py in top - copies..top) {
         if (py < world.minHeight || py >= world.maxHeight) continue
-        if (!allowed(world.getBlock(px, py, pz), harder)) continue
+        val there = world.getBlock(px, py, pz)
+        if (!allowed(there, harder)) continue
+        if (state.isAir && !there.game().fluidState.isEmpty && model.isOpenBelow(i)) continue
         write(px, py, pz, state, update)
       }
     }
@@ -310,9 +317,12 @@ class Placement(
       return softly(game).also { soft[id] = if (it) 1 else 2 }
     }
 
+    /** Plants that something can stand on in the game, but no trunk should. */
+    private val PLANTS = setOf(Blocks.MOSS_CARPET, Blocks.PALE_MOSS_CARPET, Blocks.AZALEA, Blocks.FLOWERING_AZALEA)
+
     private fun softly(game: net.minecraft.world.level.block.state.BlockState): Boolean {
       @Suppress("DEPRECATION")
-      return game.isAir || game.canBeReplaced() || game.`is`(Blocks.SNOW) || game.`is`(Blocks.POWDER_SNOW) ||
+      return game.isAir || game.canBeReplaced() || game.block in PLANTS || game.`is`(Blocks.SNOW) || game.`is`(Blocks.POWDER_SNOW) ||
         game.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, net.minecraft.core.BlockPos.ZERO).isEmpty && game.block !is BaseRailBlock
     }
 

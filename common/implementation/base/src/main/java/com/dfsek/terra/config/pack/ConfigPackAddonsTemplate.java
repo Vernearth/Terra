@@ -22,7 +22,7 @@ import com.dfsek.tectonic.api.config.template.ConfigTemplate;
 import com.dfsek.tectonic.api.config.template.annotations.Default;
 import com.dfsek.tectonic.api.config.template.annotations.Value;
 
-import java.util.HashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
 
 import com.dfsek.terra.api.addon.BaseAddon;
@@ -32,7 +32,7 @@ import com.dfsek.terra.api.addon.BaseAddon;
 public class ConfigPackAddonsTemplate implements ConfigTemplate {
     @Value("addons")
     @Default
-    private Map<BaseAddon, VersionRange> addons = new HashMap<>();
+    private Map<BaseAddon, VersionRange> addons = new Object2ObjectOpenHashMap<>();
 
 
     public Map<BaseAddon, VersionRange> getAddons() {

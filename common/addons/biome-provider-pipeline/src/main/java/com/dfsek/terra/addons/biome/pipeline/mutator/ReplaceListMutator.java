@@ -7,7 +7,7 @@
 
 package com.dfsek.terra.addons.biome.pipeline.mutator;
 
-import java.util.HashSet;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -48,9 +48,9 @@ public class ReplaceListMutator implements BiomeMutator {
 
     @Override
     public Iterable<BiomeDelegate> getBiomes(Iterable<BiomeDelegate> biomes) {
-        Set<BiomeDelegate> biomeSet = new HashSet<>();
+        Set<BiomeDelegate> biomeSet = new ObjectOpenHashSet<>();
 
-        Set<BiomeDelegate> reject = new HashSet<>();
+        Set<BiomeDelegate> reject = new ObjectOpenHashSet<>();
 
         biomes.forEach(biome -> {
             if(!biome.getTags().contains(defaultTag) && !replace.containsKey(biome)) {

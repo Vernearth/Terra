@@ -7,6 +7,7 @@ import com.dfsek.terra.bukkit.structure.Trees
 import com.dfsek.terra.bukkit.structure.game
 import com.dfsek.terra.bukkit.util.getPack
 import com.dfsek.terra.bukkit.world.BukkitAdapter
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import net.minecraft.core.BlockPos
 import net.minecraft.world.level.block.SaplingBlock
 import org.bukkit.Bukkit
@@ -35,7 +36,7 @@ class SaplingListener(private val plugin: Plugin) : Listener {
   private val places = object : LinkedHashMap<Place, Map<Structure, Double>>(64, 0.75f, true) {
     override fun removeEldestEntry(eldest: Map.Entry<Place, Map<Structure, Double>>) = size > 2048
   }
-  private val asked = HashSet<Place>()
+  private val asked = ObjectOpenHashSet<Place>()
 
   @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
   fun StructureGrowEvent.onSaplingGrow() {

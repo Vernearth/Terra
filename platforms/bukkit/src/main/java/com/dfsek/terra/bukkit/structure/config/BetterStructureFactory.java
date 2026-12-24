@@ -10,6 +10,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.querz.nbt.io.NBTDeserializer;
 import net.querz.nbt.tag.*;
 
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.io.*;
 import java.util.zip.GZIPInputStream;
 
@@ -24,7 +25,7 @@ public class BetterStructureFactory implements ConfigFactory<BetterStructureTemp
     } catch(IllegalArgumentException e) {
       throw new IllegalArgumentException("replace can't be \"" + config.getReplaceText() + "\". Use one of: DEFAULT, AIR, SOFT, ALL");
     }
-    var models = new java.util.ArrayList<com.dfsek.terra.bukkit.structure.StructureModel>();
+    var models = new ObjectArrayList<com.dfsek.terra.bukkit.structure.StructureModel>();
     var weights = new it.unimi.dsi.fastutil.ints.IntArrayList();
     // A few of a tree that grows by rule, on flat land: for what asks how it looks (saplings)
     if(config.getTree() != null) for(int i = 0; i < 4; i++) {
@@ -40,7 +41,7 @@ public class BetterStructureFactory implements ConfigFactory<BetterStructureTemp
       }
     }
     var extras = new com.dfsek.terra.bukkit.structure.Extras(config.getLoot().getTables(), config.getMarkers().getMarkers(), config.getPieces().getPieces(), pack);
-    var doors = new java.util.ArrayList<java.util.List<com.dfsek.terra.bukkit.structure.Door>>();
+    var doors = new ObjectArrayList<java.util.List<com.dfsek.terra.bukkit.structure.Door>>();
     models.replaceAll(model -> {
       var clean = model.withoutJigsaws(platform.getWorldHandle());
       doors.add(clean.getSecond());

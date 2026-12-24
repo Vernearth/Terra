@@ -1,6 +1,10 @@
 package com.dfsek.terra.bukkit.structure
 
 import com.dfsek.terra.bukkit.memory.Box
+import it.unimi.dsi.fastutil.ints.IntArrayList
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap
+import it.unimi.dsi.fastutil.objects.ObjectArrayList
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import java.util.Random
 import kotlin.math.abs
 import kotlin.math.max
@@ -41,7 +45,7 @@ class PieceRule(val id: String, val files: List<PieceFile>, val weight: Int = 1,
 /** A piece in its place: [x], [y], [z] is its lowest corner, after it was turned. */
 class PlacedPiece(val rule: PieceRule, val file: Int, val turn: Int, val x: Int, val y: Int, val z: Int, val depth: Int, val box: Box) {
   /** Its doors that lead nowhere, in the world. */
-  val open = ArrayList<Door>()
+  val open = ObjectArrayList<Door>()
 
   fun door(door: Door): Door {
     val shape = rule.files[file]
@@ -100,8 +104,8 @@ class Layout(private val start: List<PieceRule>, private val rules: List<PieceRu
 
   private inner class Attempt(private val random: Random, private val x: Int, private val y: Int, private val z: Int, private val land: Land?,
                               private val above: Land?, private val cover: Int) {
-    val pieces = ArrayList<PlacedPiece>()
-    private val count = HashMap<PieceRule, Int>()
+    val pieces = ObjectArrayList<PlacedPiece>()
+    private val count = Object2IntOpenHashMap<PieceRule>()
     private val target = size.at(random.nextDouble())
     private var filled = 0
 
@@ -137,13 +141,13 @@ class Layout(private val start: List<PieceRule>, private val rules: List<PieceRu
       for ((piece, door) in open()) piece.open += door
     }
 
-    private val closed = HashSet<Door>()
+    private val closed = ObjectOpenHashSet<Door>()
 
     /** The doors with nothing behind them, the oldest first. */
     private fun open(): List<Pair<PlacedPiece, Door>> {
       val all = pieces.flatMap { piece -> piece.rule.files[piece.file].doors.map { piece to piece.door(it) } }
       // Two doors that look at each other are one, however they came there
-      val places = all.mapTo(HashSet()) { (_, door) -> if (land == null) listOf(door.x, door.y, door.z, door.side.ordinal) else listOf(door.x, 0, door.z, door.side.ordinal) }
+      val places = all.mapTo(ObjectOpenHashSet()) { (_, door) -> if (land == null) listOf(door.x, door.y, door.z, door.side.ordinal) else listOf(door.x, 0, door.z, door.side.ordinal) }
       return all.filter { (_, door) ->
         door !in closed && listOf(door.x + door.side.dx, if (land == null) door.y + door.side.dy else 0, door.z + door.side.dz, door.side.opposite.ordinal) !in places
       }
@@ -158,13 +162,13 @@ class Layout(private val start: List<PieceRule>, private val rules: List<PieceRu
     /** A piece behind a door, or null when none fits there. */
     private fun join(from: PlacedPiece, door: Door, choices: List<PieceRule>): PlacedPiece? {
       val depth = from.depth + 1
-      val left = choices.filterTo(ArrayList()) { rule ->
+      val left = choices.filterTo(ObjectArrayList()) { rule ->
         (count[rule] ?: 0) < rule.count.last && depth in rule.depth && rule.files.any { file -> file.doors.any { it.name == door.target } }
       }
       while (left.isNotEmpty()) {
         val rule = pick(left) ?: return null
         left -= rule
-        val ways = ArrayList<Triple<Int, Door, Int>>()
+        val ways = ObjectArrayList<Triple<Int, Door, Int>>()
         for ((index, file) in rule.files.withIndex()) for (own in file.doors) if (own.name == door.target) {
           for (turn in 0..3) if (own.side.turn(turn) == door.side.opposite) ways += Triple(index, own, turn)
         }
@@ -209,7 +213,7 @@ class Layout(private val start: List<PieceRule>, private val rules: List<PieceRu
       val shape = rule.files[file]
       val width = if (turn and 1 == 0) shape.width else shape.length
       val length = if (turn and 1 == 0) shape.length else shape.width
-      val heights = ArrayList<Int>()
+      val heights = IntArrayList()
       val step = if (rule.lay) 1 else 3
       var before = 0
       for (px in (0 until width step step) + (width - 1)) for ((i, pz) in ((0 until length step step) + (length - 1)).withIndex()) {
